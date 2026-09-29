@@ -361,10 +361,14 @@ de-volta-a-minha-terra/
 
 ```mermaid
 stateDiagram-v2
-  [*] --> PUBLICADA: motorista anuncia (RF03) ou o job gera (RF04)
-  PUBLICADA --> PUBLICADA: reserva feita (RF07) ou cancelada (RF12)
-  PUBLICADA --> CANCELADA: motorista cancela (RF12)
-  PUBLICADA --> CONCLUIDA: a data de partida passou
+  [*] --> PUBLICADA: motorista anuncia (RF03)<br/>ou o job gera (RF04)
+  PUBLICADA --> CANCELADA: motorista cancela<br/>(RF12)
+  PUBLICADA --> CONCLUIDA: a data de partida<br/>passou
+  note left of PUBLICADA
+    Reservas feitas (RF07) e
+    canceladas (RF12) não
+    mudam o estado da viagem
+  end note
   CANCELADA --> [*]
   CONCLUIDA --> [*]
 ```
