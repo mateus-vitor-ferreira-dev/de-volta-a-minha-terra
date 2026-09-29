@@ -8,6 +8,7 @@ Tudo o que é preciso para chamar cada rota da API no **Insomnia** ou no **Postm
 | [`csrf.md`](csrf.md) | `GET /api/csrf`: o token que toda requisição de escrita precisa |
 | [`usuarios.md`](usuarios.md) | Cadastro e usuário logado |
 | [`sessoes.md`](sessoes.md) | Login e logout |
+| [`cidades.md`](cidades.md) | Autocompletar dos municípios do IBGE |
 | [`_modelo.md`](_modelo.md) | Molde para documentar uma rota nova |
 
 ## ⚡ Começando em 1 minuto
