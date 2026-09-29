@@ -51,7 +51,7 @@ Plataforma web de caronas intermunicipais para **estudantes universitários**. O
 - [👥 Equipe](#-equipe)
 
 > [!NOTE]
-> **Este README é a porta de entrada do projeto**, desenvolvido como trabalho prático de *Empreendedorismo em Sistemas de Informação* (UFLA, 2026/2). **O que o grupo precisa entregar, e quando, está em [`docs/trabalho-pratico.md`](docs/trabalho-pratico.md).** A especificação completa está em dois documentos: o **[documento de requisitos](docs/requisitos.md)** ([PDF](docs/requisitos.pdf)), com os critérios de aceitação de cada requisito e os padrões do projeto, e a **[arquitetura](docs/arquitetura.md)** ([PDF](docs/arquitetura.pdf)), com stack, modelo de dados, API e roadmap. As decisões que mudaram algo importante ficam em **[docs/adr/](docs/adr/)**. As tarefas estão no **[board do projeto][board]**.
+> **Este README é a porta de entrada do projeto**, desenvolvido como trabalho prático de *Empreendedorismo em Sistemas de Informação* (UFLA, 2026/2). **O que o grupo precisa entregar, e quando, está em [`trabalho-pratico/`](trabalho-pratico/).** A especificação completa está em dois documentos: o **[documento de requisitos](docs/requisitos.md)** ([PDF](docs/requisitos.pdf)), com os critérios de aceitação de cada requisito e os padrões do projeto, e a **[arquitetura](docs/arquitetura.md)** ([PDF](docs/arquitetura.pdf)), com stack, modelo de dados, API e roadmap. As decisões que mudaram algo importante ficam em **[docs/adr/](docs/adr/)**. As tarefas estão no **[board do projeto][board]**.
 
 ---
 
@@ -84,11 +84,11 @@ flowchart LR
 
 ## 🎓 Trabalho prático
 
-O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informação** (UFLA, 2026/2). A disciplina avalia o caminho inteiro — **problema → evidências → proposta de valor → modelo de negócio → MVP → validação → pitch** —, e não só o software: um MVP pequeno e fundamentado em entrevistas reais vale mais que muitas funcionalidades. O [guia do trabalho](docs/trabalho-pratico.md) resume o [enunciado](docs/enunciado/Tp_Empreendedorismo_2026_2.pdf) e liga cada exigência a uma tarefa do board.
+O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informação** (UFLA, 2026/2). A disciplina avalia o caminho inteiro — **problema → evidências → proposta de valor → modelo de negócio → MVP → validação → pitch** —, e não só o software: um MVP pequeno e fundamentado em entrevistas reais vale mais que muitas funcionalidades. O [guia do trabalho](trabalho-pratico/README.md) resume o [enunciado](trabalho-pratico/enunciado.pdf) e liga cada exigência a uma tarefa do board.
 
 | Marco | Data | Tema | Situação |
 |---|---|---|:-:|
-| **E1** | 29/09 | Problema e oportunidade — [documento](docs/entrega-01/entrega-01.md) | 🔄 em revisão |
+| **E1** | 29/09 | Problema e oportunidade — [documento](trabalho-pratico/entregas/entrega-01/entrega-01.md) | 🔄 em revisão |
 | **E2** | 13/10 | Validação do problema e mercado: ≥ 8 interações reais e ≥ 5 concorrentes | ⬜ |
 | **E3** | 27/10 | Proposta de valor, Business Model Canvas e escopo do MVP | ⬜ |
 | **E4** | 10/11 | MVP funcional, publicado e testado com ≥ 5 pessoas do público-alvo | ⬜ |
@@ -97,7 +97,7 @@ O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informaç�
 **Situação atual (29/09):** estrutura do software pronta (API, front, CI e deploy em preparação); Entrega 1 escrita, com evidências secundárias; entrevistas da Entrega 2 começam na semana 2. **Aplicação online:** ainda não publicada — o deploy é a tarefa [#3] da semana 1.
 
 > [!WARNING]
-> **O maior risco do projeto é legal, não técnico.** O DER-MG trata carona entre desconhecidos como transporte clandestino, e decisões judiciais usaram "rotas repetidas" e "atividade habitual" como critério — exatamente o que a viagem recorrente faz. Isso é hipótese H5 da [Entrega 1](docs/entrega-01/entrega-01.md) e será investigado nas entrevistas antes de a recorrência entrar no produto.
+> **O maior risco do projeto é legal, não técnico.** O DER-MG trata carona entre desconhecidos como transporte clandestino, e decisões judiciais usaram "rotas repetidas" e "atividade habitual" como critério — exatamente o que a viagem recorrente faz. Isso é hipótese H5 da [Entrega 1](trabalho-pratico/entregas/entrega-01/entrega-01.md) e será investigado nas entrevistas antes de a recorrência entrar no produto.
 
 ---
 
@@ -256,13 +256,14 @@ Tudo sob `/api`, JSON em camelCase, valores em centavos e datas em UTC. Erros nu
 
 > **Esta seção responde uma pergunta só: *"peguei uma tarefa, em qual pasta eu mexo?"*.** A explicação de cada pasta vem logo depois, em [📂 Estrutura de pastas](#-estrutura-de-pastas).
 
-### O projeto em três pastas
+### O projeto em quatro pastas
 
 | Pasta | O que é | Pense nela como |
 |---|---|---|
 | 📁 **`backend/`** | A API em Kotlin: regras, banco, segurança, e-mails, agendador | **O cartório.** Decide se há vaga, quem vê o Pix de quem e quanto é justo cobrar |
 | 📁 **`frontend/`** | As telas em Vue: o que o estudante vê no celular | **O balcão.** Mostra o que o cartório decidiu e leva os pedidos até ele |
-| 📁 **`docs/`** | Requisitos, arquitetura e decisões (ADRs) | **O contrato.** O que foi combinado, e por quê |
+| 📁 **`docs/`** | Requisitos, arquitetura, decisões (ADRs), moldes da API e marca | **O contrato.** O que foi combinado, e por quê |
+| 📁 **`trabalho-pratico/`** | O que a disciplina pede: guia, enunciado, entregas e a pesquisa com pessoas reais | **O caderno da disciplina.** Não tem código; é onde fica a nota |
 
 Na dúvida entre backend e frontend, pergunte: **"isso é uma regra?"** Se for, é backend. O front pode calcular para mostrar (a calculadora de divisão, por exemplo), mas **o servidor sempre recalcula e decide**.
 
@@ -280,7 +281,7 @@ Na dúvida entre backend e frontend, pergunte: **"isso é uma regra?"** Se for, 
 | Reservar, cancelar, remover passageiro | `backend/.../reserva/` e `frontend/src/features/reservas/` | [#13], [#14], [#16] |
 | Minha rota (página inicial) | `backend/.../rota/` e `frontend/src/features/minha-rota/` | [#18] |
 | E-mails | `backend/.../compartilhado/` (saída de e-mails) e `backend/src/main/resources/templates/email/` | [#7], [#17] |
-| Testar uma rota no Insomnia ou no Postman, ou documentar uma rota nova | `rotas-api/` (coleção para importar + um `.md` por recurso) | toda tarefa com rota |
+| Testar uma rota no Insomnia ou no Postman, ou documentar uma rota nova | `docs/api/` (coleção para importar + um `.md` por recurso) | toda tarefa com rota |
 | Chamar a API a partir de uma tela | `frontend/src/lib/api.ts` (já cuida do CSRF e dos erros) | — |
 | Formatar dinheiro, telefone, data | `frontend/src/lib/utils/` | — |
 | Um componente usado por **mais de uma** tela | `frontend/src/components/ui/` | — |
@@ -342,18 +343,16 @@ de-volta-a-minha-terra/
 │           ├── autenticacao/ · perfil/ · verificacao/
 │           ├── viagens/ · reservas/
 │           └── minha-rota/paginas/PaginaInicial.vue
-├── docs/
-│   ├── trabalho-pratico.md                 o que o grupo precisa entregar, e quando
-│   ├── enunciado/                          PDF do trabalho prático
-│   ├── entrega-01/ … entrega-05/           documento de cada entrega (md + PDF enviado)
-│   ├── relatorio-final/ · apresentacao/    relatório, slides e vídeo (E5)
+├── docs/                                   SOBRE O SOFTWARE
 │   ├── requisitos.md · arquitetura.md      produto e software (md + PDF)
-│   ├── uso-de-ia.md                        registro do uso de IA (exigido pelo enunciado)
-│   └── adr/                                decisões de arquitetura
-├── evidencias/                             entrevistas e testes com pessoas reais (anonimizados)
-├── prototipo/                              wireframes (E3)
-├── testes/                                 roteiro e resultados dos testes do MVP (E4)
-├── rotas-api/                              molde de cada rota + coleção do Insomnia/Postman
+│   ├── adr/                                decisões de arquitetura
+│   ├── api/                                molde de cada rota + coleção do Insomnia/Postman
+│   └── marca/                              logo em SVG
+├── trabalho-pratico/                       SOBRE A DISCIPLINA
+│   ├── README.md                           o que o grupo precisa entregar, e quando
+│   ├── enunciado.pdf · uso-de-ia.md        o trabalho e o registro do uso de IA
+│   ├── entregas/                           documento de cada entrega (md + PDF enviado)
+│   └── pesquisa/                           entrevistas, testes do MVP e protótipo
 ├── .github/                                CI, modelo de PR e modelos de issue
 └── docker-compose.yml                      Postgres local na porta 5434
 ```

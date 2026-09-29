@@ -1,6 +1,6 @@
 # Sessões
 
-Login e logout. A sessão fica guardada no banco e é identificada pelo cookie `SESSION` ([ADR 0002](../docs/adr/0002-sessao-em-vez-de-jwt.md)). Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/sessao/`.
+Login e logout. A sessão fica guardada no banco e é identificada pelo cookie `SESSION` ([ADR 0002](../adr/0002-sessao-em-vez-de-jwt.md)). Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/sessao/`.
 
 ---
 

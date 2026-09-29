@@ -1,6 +1,6 @@
 # Participante NN
 
-<!-- Copie para participante-NN.md e preencha no dia da entrevista, ou gere pelo entrevista.html. Sem nome, telefone ou e-mail da pessoa. Nada inventado. -->
+<!-- Copie para ../participante-NN.md (a pasta entrevistas/) e preencha no dia da entrevista, ou gere pelo entrevista.html. Sem nome, telefone ou e-mail da pessoa. Nada inventado. -->
 
 **Data:** AAAA-MM-DD · **Entrevistador:** · **Formato:** presencial / chamada · **Duração:** min · **Gravação:** sim / não · **Consentimento:** sim
 

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "De volta à minha terra — API",
-    "description": "Rotas da API. Ordem: 'Obter token CSRF' → 'Cadastrar usuário' ou 'Entrar' → demais rotas. Os cookies XSRF-TOKEN e SESSION vão sozinhos. Guia completo: rotas-api/README.md",
+    "description": "Rotas da API. Ordem: 'Obter token CSRF' → 'Cadastrar usuário' ou 'Entrar' → demais rotas. Os cookies XSRF-TOKEN e SESSION vão sozinhos. Guia completo: docs/api/README.md",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -33,7 +33,7 @@
                 "csrf"
               ]
             },
-            "description": "Grava o cookie XSRF-TOKEN e devolve o token. Rode antes de qualquer POST, PATCH, PUT ou DELETE. Detalhes: rotas-api/csrf.md"
+            "description": "Grava o cookie XSRF-TOKEN e devolve o token. Rode antes de qualquer POST, PATCH, PUT ou DELETE. Detalhes: docs/api/csrf.md"
           },
           "event": [
             {
@@ -64,7 +64,7 @@
                     "csrf"
                   ]
                 },
-                "description": "Grava o cookie XSRF-TOKEN e devolve o token. Rode antes de qualquer POST, PATCH, PUT ou DELETE. Detalhes: rotas-api/csrf.md"
+                "description": "Grava o cookie XSRF-TOKEN e devolve o token. Rode antes de qualquer POST, PATCH, PUT ou DELETE. Detalhes: docs/api/csrf.md"
               },
               "status": "OK",
               "code": 200,
@@ -157,7 +157,7 @@
                 "usuarios"
               ]
             },
-            "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: rotas-api/usuarios.md",
+            "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: docs/api/usuarios.md",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\",\n  \"aceitouTermos\": true\n}",
@@ -194,7 +194,7 @@
                     "usuarios"
                   ]
                 },
-                "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: rotas-api/usuarios.md",
+                "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: docs/api/usuarios.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\",\n  \"aceitouTermos\": true\n}",
@@ -241,7 +241,7 @@
                     "usuarios"
                   ]
                 },
-                "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: rotas-api/usuarios.md",
+                "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: docs/api/usuarios.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\",\n  \"aceitouTermos\": true\n}",
@@ -288,7 +288,7 @@
                     "usuarios"
                   ]
                 },
-                "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: rotas-api/usuarios.md",
+                "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: docs/api/usuarios.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\",\n  \"aceitouTermos\": true\n}",
@@ -337,7 +337,7 @@
                 "sessoes"
               ]
             },
-            "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: rotas-api/sessoes.md",
+            "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: docs/api/sessoes.md",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\"\n}",
@@ -374,7 +374,7 @@
                     "sessoes"
                   ]
                 },
-                "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: rotas-api/sessoes.md",
+                "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: docs/api/sessoes.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\"\n}",
@@ -421,7 +421,7 @@
                     "sessoes"
                   ]
                 },
-                "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: rotas-api/sessoes.md",
+                "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: docs/api/sessoes.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\"\n}",
@@ -468,7 +468,7 @@
                     "sessoes"
                   ]
                 },
-                "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: rotas-api/sessoes.md",
+                "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: docs/api/sessoes.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\"\n}",
@@ -508,7 +508,7 @@
                 "eu"
               ]
             },
-            "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: rotas-api/usuarios.md"
+            "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: docs/api/usuarios.md"
           },
           "response": [
             {
@@ -527,7 +527,7 @@
                     "eu"
                   ]
                 },
-                "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: rotas-api/usuarios.md"
+                "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: docs/api/usuarios.md"
               },
               "status": "OK",
               "code": 200,
@@ -556,7 +556,7 @@
                     "eu"
                   ]
                 },
-                "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: rotas-api/usuarios.md"
+                "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: docs/api/usuarios.md"
               },
               "status": "Unauthorized",
               "code": 401,
@@ -593,7 +593,7 @@
                 "atual"
               ]
             },
-            "description": "Logout: apaga a sessão no banco. Detalhes: rotas-api/sessoes.md"
+            "description": "Logout: apaga a sessão no banco. Detalhes: docs/api/sessoes.md"
           },
           "response": [
             {
@@ -618,7 +618,7 @@
                     "atual"
                   ]
                 },
-                "description": "Logout: apaga a sessão no banco. Detalhes: rotas-api/sessoes.md"
+                "description": "Logout: apaga a sessão no banco. Detalhes: docs/api/sessoes.md"
               },
               "status": "No Content",
               "code": 204,
@@ -655,7 +655,7 @@
                 }
               ]
             },
-            "description": "Autocompletar de cidades do IBGE (até 10). Público. Detalhes: rotas-api/cidades.md"
+            "description": "Autocompletar de cidades do IBGE (até 10). Público. Detalhes: docs/api/cidades.md"
           },
           "response": [
             {
@@ -680,7 +680,7 @@
                     }
                   ]
                 },
-                "description": "Autocompletar de cidades do IBGE (até 10). Público. Detalhes: rotas-api/cidades.md"
+                "description": "Autocompletar de cidades do IBGE (até 10). Público. Detalhes: docs/api/cidades.md"
               },
               "status": "OK",
               "code": 200,
@@ -715,7 +715,7 @@
                     }
                   ]
                 },
-                "description": "Autocompletar de cidades do IBGE (até 10). Público. Detalhes: rotas-api/cidades.md"
+                "description": "Autocompletar de cidades do IBGE (até 10). Público. Detalhes: docs/api/cidades.md"
               },
               "status": "Bad Request",
               "code": 400,
@@ -763,7 +763,7 @@
                 }
               ]
             },
-            "description": "Faculdades com curso presencial na cidade, das com mais cursos para as com menos. Público. Detalhes: rotas-api/faculdades.md"
+            "description": "Faculdades com curso presencial na cidade, das com mais cursos para as com menos. Público. Detalhes: docs/api/faculdades.md"
           },
           "response": [
             {
@@ -794,7 +794,7 @@
                     }
                   ]
                 },
-                "description": "Faculdades com curso presencial na cidade, das com mais cursos para as com menos. Público. Detalhes: rotas-api/faculdades.md"
+                "description": "Faculdades com curso presencial na cidade, das com mais cursos para as com menos. Público. Detalhes: docs/api/faculdades.md"
               },
               "status": "OK",
               "code": 200,
@@ -835,7 +835,7 @@
                     }
                   ]
                 },
-                "description": "Faculdades com curso presencial na cidade, das com mais cursos para as com menos. Público. Detalhes: rotas-api/faculdades.md"
+                "description": "Faculdades com curso presencial na cidade, das com mais cursos para as com menos. Público. Detalhes: docs/api/faculdades.md"
               },
               "status": "Bad Request",
               "code": 400,

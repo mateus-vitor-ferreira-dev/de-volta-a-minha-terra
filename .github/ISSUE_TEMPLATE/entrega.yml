@@ -44,6 +44,6 @@ body:
     id: pasta
     attributes:
       label: Onde fica
-      placeholder: docs/entrega-02/
+      placeholder: trabalho-pratico/entregas/entrega-02/
     validations:
       required: false

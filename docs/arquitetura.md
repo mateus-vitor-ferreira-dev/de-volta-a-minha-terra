@@ -270,7 +270,7 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | GET | `/api/usuarios/eu/viagens` | autenticado | viagens anunciadas com passageiros e contatos | RF08, RF12 |
 | GET | `/api/usuarios/eu/reservas` | autenticado | reservas do passageiro | RF12 |
 
-Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há vagas suficientes" }`) com status HTTP coerente: 400 validação, 401 sem sessão, 403 sem permissão, 404 inexistente, 409 conflito de regra de negócio, 423 login bloqueado (RNF02). Corpo, cabeçalhos e respostas de cada rota, prontos para o Insomnia e o Postman, ficam em [`rotas-api/`](../rotas-api/).
+Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há vagas suficientes" }`) com status HTTP coerente: 400 validação, 401 sem sessão, 403 sem permissão, 404 inexistente, 409 conflito de regra de negócio, 423 login bloqueado (RNF02). Corpo, cabeçalhos e respostas de cada rota, prontos para o Insomnia e o Postman, ficam em [`docs/api/`](api/).
 
 ## 7. Segurança e conformidade
 

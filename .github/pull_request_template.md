@@ -18,4 +18,4 @@
 - [ ] Lint e checagem de tipos passam sem erros
 - [ ] `.env.example` atualizado se surgiu variável nova
 - [ ] Migration revisada e reversível
-- [ ] Rota nova ou alterada documentada em `rotas-api/` (`.md` do recurso + coleção)
+- [ ] Rota nova ou alterada documentada em `docs/api/` (`.md` do recurso + coleção)
