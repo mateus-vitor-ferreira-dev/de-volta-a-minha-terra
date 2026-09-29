@@ -325,7 +325,7 @@ Quando deixa de bastar: o limite de **100 e-mails/dia** da Resend é o primeiro 
 2. Gerar o backend: `curl https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=kotlin -d javaVersion=21 -d groupId=br.com.devoltaaminhaterra -d artifactId=backend -d packageName=br.com.devoltaaminhaterra -d dependencies=web,data-jpa,postgresql,flyway,validation,security,session-jdbc,mail,actuator,testcontainers -o backend.zip`.
 3. Gerar o frontend: `npx create-vue@latest --ts --router --pinia --vitest --eslint --prettier --bare frontend` e adicionar Tailwind: `npm i -D tailwindcss @tailwindcss/vite`.
 4. Adicionar o ktlint ao Gradle e o workflow `ci.yml` rodando lint e testes dos dois projetos em todo PR.
-5. Subir um Postgres local: `docker run -d --name devolta-db -e POSTGRES_PASSWORD=devolta -p 5432:5432 postgres:17`.
+5. Subir o Postgres local com `docker compose up -d --wait` (porta **5434**, para não colidir com outros Postgres da máquina).
 6. Escrever `V001__criar_tabela_cidades.sql` e o script do IBGE que gera `V002__carregar_cidades_ibge.sql`.
 7. `feature/rf01-cadastro-e-login-de-usuarios`: `V003`, `V004`, configuração de segurança, cadastro, login e logout com testes de integração.
 8. Criar os projetos na Vercel (raiz `frontend/`, `vercel.json` com o rewrite) e no Railway (raiz `backend/`, Dockerfile, Postgres, variáveis).
