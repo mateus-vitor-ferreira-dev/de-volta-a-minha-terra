@@ -1,6 +1,6 @@
 import { api } from '@/lib/api'
 
-/** Chamadas de conta e sessão. Detalhes em docs/api/sessoes.md e docs/api/usuarios.md. */
+/** Chamadas de conta e sessão. Detalhes em rotas-api/autenticacao/. */
 export interface Usuario {
   id: number
   nome: string

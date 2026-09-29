@@ -1,0 +1,130 @@
+{
+  "info": {
+    "name": "De volta à minha terra · Faculdades",
+    "description": "Faculdades de uma cidade (e-MEC). Público, sem cookie nem token. Guia: rotas-api/README.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Faculdades da cidade",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/faculdades?cidadeId=3138203",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "faculdades"
+          ],
+          "query": [
+            {
+              "key": "cidadeId",
+              "value": "3138203",
+              "description": "Código IBGE da cidade (id de GET /api/cidades)"
+            },
+            {
+              "key": "busca",
+              "value": "",
+              "description": "Opcional: nome ou sigla, sem diferenciar acento",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Faculdades com curso presencial na cidade, das com mais cursos para as com menos. Público. Detalhes: rotas-api/faculdades/README.md"
+      },
+      "response": [
+        {
+          "name": "200 · faculdades de Lavras",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/faculdades?cidadeId=3138203",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "faculdades"
+              ],
+              "query": [
+                {
+                  "key": "cidadeId",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade (id de GET /api/cidades)"
+                },
+                {
+                  "key": "busca",
+                  "value": "",
+                  "description": "Opcional: nome ou sigla, sem diferenciar acento",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Faculdades com curso presencial na cidade, das com mais cursos para as com menos. Público. Detalhes: rotas-api/faculdades/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": 592,\n    \"nome\": \"Universidade Federal de Lavras\",\n    \"sigla\": \"UFLA\"\n  },\n  {\n    \"id\": 3372,\n    \"nome\": \"Centro Universitário de Lavras\",\n    \"sigla\": \"UNILAVRAS\"\n  }\n]"
+        },
+        {
+          "name": "400 · sem a cidade",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/faculdades?cidadeId=3138203",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "faculdades"
+              ],
+              "query": [
+                {
+                  "key": "cidadeId",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade (id de GET /api/cidades)"
+                },
+                {
+                  "key": "busca",
+                  "value": "",
+                  "description": "Opcional: nome ou sigla, sem diferenciar acento",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Faculdades com curso presencial na cidade, das com mais cursos para as com menos. Público. Detalhes: rotas-api/faculdades/README.md"
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Informe a cidade (cidadeId)\"\n}"
+        }
+      ]
+    }
+  ]
+}

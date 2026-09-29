@@ -1,0 +1,112 @@
+{
+  "info": {
+    "name": "De volta à minha terra · Cidades",
+    "description": "Autocompletar das cidades do IBGE. Público, sem cookie nem token. Guia: rotas-api/README.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Buscar cidades",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cidades?busca=lav",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cidades"
+          ],
+          "query": [
+            {
+              "key": "busca",
+              "value": "lav",
+              "description": "De 2 a 60 letras; ignora acento, maiúscula, hífen e apóstrofo"
+            }
+          ]
+        },
+        "description": "Autocompletar de cidades do IBGE (até 10). Público. Detalhes: rotas-api/cidades/README.md"
+      },
+      "response": [
+        {
+          "name": "200 · cidades encontradas",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cidades?busca=lav",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cidades"
+              ],
+              "query": [
+                {
+                  "key": "busca",
+                  "value": "lav",
+                  "description": "De 2 a 60 letras; ignora acento, maiúscula, hífen e apóstrofo"
+                }
+              ]
+            },
+            "description": "Autocompletar de cidades do IBGE (até 10). Público. Detalhes: rotas-api/cidades/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  {\n    \"id\": 3526506,\n    \"nome\": \"Lavínia\",\n    \"uf\": \"SP\"\n  }\n]"
+        },
+        {
+          "name": "400 · trecho curto demais",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cidades?busca=lav",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cidades"
+              ],
+              "query": [
+                {
+                  "key": "busca",
+                  "value": "lav",
+                  "description": "De 2 a 60 letras; ignora acento, maiúscula, hífen e apóstrofo"
+                }
+              ]
+            },
+            "description": "Autocompletar de cidades do IBGE (até 10). Público. Detalhes: rotas-api/cidades/README.md"
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Digite de 2 a 60 letras do nome da cidade\"\n}"
+        }
+      ]
+    }
+  ]
+}

@@ -2,30 +2,30 @@
 
 Tudo o que é preciso para chamar cada rota da API no **Insomnia** ou no **Postman**: método, URL, cabeçalhos, corpo de exemplo e as respostas possíveis. Serve para testar uma rota enquanto ela é desenvolvida e para o front saber exatamente o que mandar e o que vai receber.
 
-| Arquivo | O que tem |
-|---|---|
-| [`de-volta-a-minha-terra.postman_collection.json`](de-volta-a-minha-terra.postman_collection.json) | Coleção pronta para importar, no Insomnia ou no Postman |
-| [`csrf.md`](csrf.md) | `GET /api/csrf`: o token que toda requisição de escrita precisa |
-| [`usuarios.md`](usuarios.md) | Cadastro e usuário logado |
-| [`sessoes.md`](sessoes.md) | Login e logout |
-| [`cidades.md`](cidades.md) | Autocompletar dos municípios do IBGE |
-| [`faculdades.md`](faculdades.md) | Faculdades de uma cidade, do e-MEC |
-| [`_modelo.md`](_modelo.md) | Molde para documentar uma rota nova |
+Uma pasta por assunto. Cada uma tem a documentação das rotas e uma coleção só daquele assunto, para importar no Insomnia ou no Postman.
+
+| Pasta | Rotas | Precisa de login? |
+|---|---|---|
+| [`autenticacao/`](autenticacao/) | CSRF, cadastro, login, logout e usuário logado | Cadastro e login não; as outras, sim |
+| [`cidades/`](cidades/) | Autocompletar dos municípios do IBGE | Não |
+| [`faculdades/`](faculdades/) | Faculdades de uma cidade, do e-MEC | Não |
+
+[`_modelo.md`](_modelo.md) é o molde para documentar uma rota nova.
 
 ## ⚡ Começando em 1 minuto
 
-1. Suba o banco e a API (veja [Rodando localmente](../../README.md#-rodando-localmente)): a API fica em `http://localhost:8080`.
-2. Importe a coleção:
-   - **Insomnia:** *Import* → *From File* → escolha o `.json` desta pasta.
-   - **Postman:** *Import* → arraste o `.json` desta pasta.
-3. Rode as requisições **nesta ordem**:
-   1. `Preparação › Obter token CSRF`: grava o token na variável `csrfToken` da coleção.
-   2. `Conta e sessão › Cadastrar usuário` (ou `Entrar`, se a conta já existe): abre a sessão.
-   3. Qualquer outra rota. O cookie da sessão vai sozinho.
+1. Suba o banco e a API (veja [Rodando localmente](../README.md#-rodando-localmente)): a API fica em `http://localhost:8080`.
+2. Importe a coleção do assunto que vai testar, o arquivo `.postman_collection.json` dentro da pasta dele:
+   - **Insomnia:** *Import* → *From File*. Dá para escolher vários arquivos de uma vez.
+   - **Postman:** *Import* → arraste os arquivos.
+3. Rotas públicas (cidades, faculdades) funcionam direto. Para as que exigem login, rode na coleção **Autenticação**, nesta ordem:
+   1. `Obter token CSRF`: grava o token na variável `csrfToken`.
+   2. `Cadastrar usuário` (ou `Entrar`, se a conta já existe): abre a sessão.
+   3. Qualquer rota que precise de login. O cookie da sessão vai sozinho, inclusive para as outras coleções.
 
 ## 🔐 Como a autenticação funciona
 
-A API **não usa JWT nem `Authorization: Bearer`** ([ADR 0002](../adr/0002-sessao-em-vez-de-jwt.md)). Ela usa dois cookies, que o Insomnia e o Postman guardam e reenviam sozinhos, como um navegador:
+A API **não usa JWT nem `Authorization: Bearer`** ([ADR 0002](../docs/adr/0002-sessao-em-vez-de-jwt.md)). Ela usa dois cookies, que o Insomnia e o Postman guardam e reenviam sozinhos, como um navegador:
 
 | Cookie | Quem cria | Para que serve |
 |---|---|---|
@@ -42,16 +42,16 @@ Na prática, cada requisição leva:
 | `POST`, `PATCH`, `PUT`, `DELETE` autenticada | `Content-Type: application/json` (se tiver corpo) e `X-XSRF-TOKEN: {{csrfToken}}` | `XSRF-TOKEN` e `SESSION` |
 
 > [!TIP]
-> **Recebeu `403 CSRF_INVALIDO`?** Rode de novo o `Obter token CSRF`. Isso acontece quando o cookie `XSRF-TOKEN` foi apagado (limpou os cookies, trocou de ambiente) ou quando o script que grava a variável `csrfToken` não rodou. Nesse caso, copie o `token` da resposta e cole na variável `csrfToken` da coleção.
+> **Recebeu `403 CSRF_INVALIDO`?** Rode de novo o `Obter token CSRF`. Isso acontece quando o cookie `XSRF-TOKEN` foi apagado (limpou os cookies, trocou de ambiente) ou quando o script que grava a variável `csrfToken` não rodou. Nesse caso, copie o `token` da resposta e cole na variável `csrfToken` da coleção Autenticação.
 >
 > **Recebeu `401 NAO_AUTENTICADO`?** Faça login de novo. A sessão acaba no logout ou depois de 7 dias sem uso.
 
-### Variáveis da coleção
+### Variáveis das coleções
 
 | Variável | Valor padrão | Observação |
 |---|---|---|
 | `baseUrl` | `http://localhost:8080` | Para testar pelo proxy do front, use `http://localhost:5173`. Em produção, a URL da Vercel |
-| `csrfToken` | vazio | Preenchida pelo `Obter token CSRF` |
+| `csrfToken` | vazio | Só na coleção Autenticação. Preenchida pelo `Obter token CSRF`. Uma coleção de assunto novo com escrita (POST, PATCH, DELETE) precisa da mesma variável |
 
 ## ❌ Formato de erro
 
@@ -87,6 +87,7 @@ Código novo entra nesta tabela no mesmo PR que o cria.
 
 Rota criada ou alterada só está pronta quando esta pasta também foi atualizada:
 
-1. Copie o [`_modelo.md`](_modelo.md) para `<recurso>.md` (ex.: `viagens.md`), ou acrescente a rota no arquivo do recurso, se ele já existe.
-2. Adicione a requisição na coleção, dentro da pasta do recurso. O jeito mais fácil: monte a requisição no Insomnia ou no Postman, exporte a coleção como **Postman Collection v2.1** e substitua o `.json` desta pasta.
-3. Os exemplos usam **dados fictícios**, nunca dados reais de ninguém (LGPD).
+1. **Assunto que já tem pasta:** acrescente a rota no `.md` da pasta e a requisição na coleção dela.
+2. **Assunto novo** (ex.: viagens): crie a pasta `viagens/` com um `README.md`, copiado do [`_modelo.md`](_modelo.md), e a coleção `viagens.postman_collection.json`. Acrescente a pasta na tabela do começo deste arquivo.
+3. Para a coleção, o jeito mais fácil é montar as requisições no Insomnia ou no Postman e exportar como **Postman Collection v2.1**.
+4. Os exemplos usam **dados fictícios**, nunca dados reais de ninguém (LGPD).

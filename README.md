@@ -256,13 +256,14 @@ Tudo sob `/api`, JSON em camelCase, valores em centavos e datas em UTC. Erros nu
 
 > **Esta seção responde uma pergunta só: *"peguei uma tarefa, em qual pasta eu mexo?"*.** A explicação de cada pasta vem logo depois, em [📂 Estrutura de pastas](#-estrutura-de-pastas).
 
-### O projeto em quatro pastas
+### O projeto em cinco pastas
 
 | Pasta | O que é | Pense nela como |
 |---|---|---|
 | 📁 **`backend/`** | A API em Kotlin: regras, banco, segurança, e-mails, agendador | **O cartório.** Decide se há vaga, quem vê o Pix de quem e quanto é justo cobrar |
 | 📁 **`frontend/`** | As telas em Vue: o que o estudante vê no celular | **O balcão.** Mostra o que o cartório decidiu e leva os pedidos até ele |
-| 📁 **`docs/`** | Requisitos, arquitetura, decisões (ADRs), moldes da API e marca | **O contrato.** O que foi combinado, e por quê |
+| 📁 **`docs/`** | Requisitos, arquitetura, decisões (ADRs) e marca | **O contrato.** O que foi combinado, e por quê |
+| 📁 **`rotas-api/`** | Uma pasta por assunto da API, com as rotas documentadas e a coleção do Insomnia/Postman | **O cardápio.** O que dá para pedir à API e como pedir |
 | 📁 **`trabalho-pratico/`** | O que a disciplina pede: guia, enunciado, entregas e a pesquisa com pessoas reais | **O caderno da disciplina.** Não tem código; é onde fica a nota |
 
 Na dúvida entre backend e frontend, pergunte: **"isso é uma regra?"** Se for, é backend. O front pode calcular para mostrar (a calculadora de divisão, por exemplo), mas **o servidor sempre recalcula e decide**.
@@ -281,7 +282,7 @@ Na dúvida entre backend e frontend, pergunte: **"isso é uma regra?"** Se for, 
 | Reservar, cancelar, remover passageiro | `backend/.../reserva/` e `frontend/src/features/reservas/` | [#13], [#14], [#16] |
 | Minha rota (página inicial) | `backend/.../rota/` e `frontend/src/features/minha-rota/` | [#18] |
 | E-mails | `backend/.../compartilhado/` (saída de e-mails) e `backend/src/main/resources/templates/email/` | [#7], [#17] |
-| Testar uma rota no Insomnia ou no Postman, ou documentar uma rota nova | `docs/api/` (coleção para importar + um `.md` por recurso) | toda tarefa com rota |
+| Testar uma rota no Insomnia ou no Postman, ou documentar uma rota nova | `rotas-api/`, uma pasta por assunto (autenticação, cidades, faculdades), cada uma com a documentação e a coleção para importar | toda tarefa com rota |
 | Chamar a API a partir de uma tela | `frontend/src/lib/api.ts` (já cuida do CSRF e dos erros) | — |
 | Formatar dinheiro, telefone, data | `frontend/src/lib/utils/` | — |
 | Um componente usado por **mais de uma** tela | `frontend/src/components/ui/` | — |
@@ -346,8 +347,8 @@ de-volta-a-minha-terra/
 ├── docs/                                   SOBRE O SOFTWARE
 │   ├── requisitos.md · arquitetura.md      produto e software (md + PDF)
 │   ├── adr/                                decisões de arquitetura
-│   ├── api/                                molde de cada rota + coleção do Insomnia/Postman
 │   └── marca/                              logo em SVG
+├── rotas-api/                              UMA PASTA POR ASSUNTO: rotas + coleção do Insomnia/Postman
 ├── trabalho-pratico/                       SOBRE A DISCIPLINA
 │   ├── README.md                           o que o grupo precisa entregar, e quando
 │   ├── enunciado.pdf · uso-de-ia.md        o trabalho e o registro do uso de IA

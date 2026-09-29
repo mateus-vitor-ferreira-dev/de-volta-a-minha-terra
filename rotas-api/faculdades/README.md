@@ -1,6 +1,6 @@
 # Faculdades
 
-Instituições de ensino superior do cadastro e-MEC e as cidades onde cada uma tem cursos presenciais. Elas são carregadas pela migration `V007__carregar_faculdades_emec.sql`, gerada por `backend/scripts/gerar-faculdades-emec.py` ([ADR 0004](../adr/0004-faculdades-do-emec-em-migration.md)). Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/faculdade/`.
+Instituições de ensino superior do cadastro e-MEC e as cidades onde cada uma tem cursos presenciais. Elas são carregadas pela migration `V007__carregar_faculdades_emec.sql`, gerada por `backend/scripts/gerar-faculdades-emec.py` ([ADR 0004](../../docs/adr/0004-faculdades-do-emec-em-migration.md)). Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/faculdade/`.
 
 ---
 
