@@ -1,8 +1,9 @@
 package br.com.devoltaaminhaterra.cidade
 
+import br.com.devoltaaminhaterra.compartilhado.texto.BuscaSemAcento
+import br.com.devoltaaminhaterra.compartilhado.texto.BuscaSemAcento.escaparLike
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
-import java.text.Normalizer
 
 @Repository
 class CidadeRepository(
@@ -17,13 +18,13 @@ class CidadeRepository(
         trecho: String,
         limite: Int,
     ): List<CidadeResposta> {
-        val busca = normalizarParaBusca(trecho)
+        val busca = BuscaSemAcento.normalizar(trecho)
         val contem = "%" + escaparLike(busca) + "%"
         return jdbcClient
             .sql(
                 """
                 with normalizadas as (
-                    select id, nome, uf, $NOME_NORMALIZADO as nome_busca from cidades
+                    select id, nome, uf, ${BuscaSemAcento.normalizarNoBanco("nome")} as nome_busca from cidades
                 )
                 select id, nome, uf
                 from normalizadas
@@ -47,21 +48,4 @@ class CidadeRepository(
             .query { linha, _ -> CidadeResposta(linha.getLong("id"), linha.getString("nome"), linha.getString("uf")) }
             .list()
     }
-
-    private companion object {
-        // Mesma normalização de normalizarParaBusca, no banco. translate() apaga o apóstrofo (sem par).
-        const val NOME_NORMALIZADO = "translate(lower(nome), 'áâãàçéêíóôõúü-''', 'aaaaceeiooouu ')"
-
-        fun escaparLike(texto: String) = texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    }
 }
-
-/** Minúsculas, sem acento, hífen vira espaço, sem apóstrofo e sem espaços repetidos. */
-fun normalizarParaBusca(texto: String): String =
-    Normalizer
-        .normalize(texto.lowercase(), Normalizer.Form.NFD)
-        .replace(Regex("\\p{Mn}+"), "")
-        .replace('-', ' ')
-        .replace("'", "")
-        .replace(Regex("\\s+"), " ")
-        .trim()
