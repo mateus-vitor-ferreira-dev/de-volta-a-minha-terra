@@ -74,8 +74,8 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
       <image :href="paisagem" width="400" height="260" />
 
       <!-- A placa no acostamento da direita -->
-      <rect x="283" y="192" width="4" height="42" fill="url(#poste)" />
-      <image :href="placa" x="226" y="150" width="118" height="44" class="placa" />
+      <rect x="308" y="190" width="4" height="44" fill="url(#poste)" />
+      <image :href="placa" x="252" y="150" width="112" height="41.7" class="placa" />
     </svg>
 
     <p
