@@ -279,6 +279,7 @@ Na dúvida entre backend e frontend, pergunte: **"isso é uma regra?"** Se for, 
 | Reservar, cancelar, remover passageiro | `backend/.../reserva/` e `frontend/src/features/reservas/` | [#13], [#14], [#16] |
 | Minha rota (página inicial) | `backend/.../rota/` e `frontend/src/features/minha-rota/` | [#18] |
 | E-mails | `backend/.../compartilhado/` (saída de e-mails) e `backend/src/main/resources/templates/email/` | [#7], [#17] |
+| Testar uma rota no Insomnia ou no Postman, ou documentar uma rota nova | `rotas-api/` (coleção para importar + um `.md` por recurso) | toda tarefa com rota |
 | Chamar a API a partir de uma tela | `frontend/src/lib/api.ts` (já cuida do CSRF e dos erros) | — |
 | Formatar dinheiro, telefone, data | `frontend/src/lib/utils/` | — |
 | Um componente usado por **mais de uma** tela | `frontend/src/components/ui/` | — |
@@ -312,7 +313,8 @@ de-volta-a-minha-terra/
 │   └── src/
 │       ├── main/kotlin/br/com/devoltaaminhaterra/
 │       │   ├── BackendApplication.kt       ponto de entrada
-│       │   ├── compartilhado/config/       segurança; depois erros, e-mail, relógio
+│       │   ├── compartilhado/config/       segurança, sessão, CSRF, relógio
+│       │   ├── compartilhado/erro/         formato único de erro da API
 │       │   ├── usuario/                    cadastro, perfil, exclusão de conta
 │       │   ├── sessao/                     login, logout, bloqueio por tentativas
 │       │   ├── verificacao/                e-mail institucional e selo
@@ -349,6 +351,7 @@ de-volta-a-minha-terra/
 ├── evidencias/                             entrevistas e testes com pessoas reais (anonimizados)
 ├── prototipo/                              wireframes (E3)
 ├── testes/                                 roteiro e resultados dos testes do MVP (E4)
+├── rotas-api/                              molde de cada rota + coleção do Insomnia/Postman
 ├── .github/                                CI, modelo de PR e modelos de issue
 └── docker-compose.yml                      Postgres local na porta 5434
 ```

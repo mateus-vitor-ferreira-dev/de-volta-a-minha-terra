@@ -8,6 +8,16 @@ const router = createRouter({
       name: 'inicio',
       component: () => import('@/features/minha-rota/paginas/PaginaInicial.vue'),
     },
+    {
+      path: '/entrar',
+      name: 'entrar',
+      component: () => import('@/features/autenticacao/paginas/PaginaEntrar.vue'),
+    },
+    {
+      path: '/cadastro',
+      name: 'cadastro',
+      component: () => import('@/features/autenticacao/paginas/PaginaCadastro.vue'),
+    },
   ],
 })
 

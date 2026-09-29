@@ -1,0 +1,59 @@
+package br.com.devoltaaminhaterra.usuario
+
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import java.time.Duration
+import java.time.Instant
+
+/**
+ * Conta de quem usa a plataforma. Motorista e passageiro são papéis do mesmo usuário.
+ *
+ * Perfil, Pix, WhatsApp e rota (RF02, RF10) entram no mapeamento junto com as suas funcionalidades.
+ */
+@Entity
+@Table(name = "usuarios")
+class Usuario(
+    var nome: String,
+    var email: String,
+    var senhaHash: String,
+    var termosAceitosEm: Instant,
+    var criadoEm: Instant,
+    var atualizadoEm: Instant,
+) {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null
+
+    var tentativasLoginFalhas: Short = 0
+
+    var bloqueadoAte: Instant? = null
+
+    var removidoEm: Instant? = null
+
+    fun estaBloqueado(agora: Instant): Boolean = bloqueadoAte?.isAfter(agora) == true
+
+    /** RNF02: a 5ª senha errada seguida bloqueia a conta por 15 minutos e zera a contagem. */
+    fun registrarFalhaDeLogin(agora: Instant) {
+        tentativasLoginFalhas++
+        if (tentativasLoginFalhas >= MAXIMO_TENTATIVAS_LOGIN) {
+            bloqueadoAte = agora.plus(DURACAO_BLOQUEIO)
+            tentativasLoginFalhas = 0
+        }
+        atualizadoEm = agora
+    }
+
+    fun registrarLoginComSucesso(agora: Instant) {
+        if (tentativasLoginFalhas.toInt() == 0 && bloqueadoAte == null) return
+        tentativasLoginFalhas = 0
+        bloqueadoAte = null
+        atualizadoEm = agora
+    }
+
+    companion object {
+        const val MAXIMO_TENTATIVAS_LOGIN = 5
+        val DURACAO_BLOQUEIO: Duration = Duration.ofMinutes(15)
+    }
+}

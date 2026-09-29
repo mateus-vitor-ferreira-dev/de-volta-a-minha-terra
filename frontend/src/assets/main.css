@@ -1,1 +1,89 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/overpass/wght.css';
+
+/* Celular deitado: pouca altura, então cena e formulário ficam lado a lado */
+@custom-variant deitado (@media (orientation: landscape) and (max-height: 540px) and (max-width: 1023px));
+/* Telas baixas em pé (celular pequeno): espaçamentos mais curtos */
+@custom-variant tela-baixa (@media (max-height: 700px));
+
+/*
+ * Identidade visual (docs/marca/): a placa verde da estrada, a casa amarela e a terra.
+ * As cores são variáveis CSS para o tema escuro trocar só os valores; nos componentes,
+ * use as classes do Tailwind (bg-placa, text-tinta...), nunca o hexadecimal.
+ */
+:root {
+  --placa: #0a5c3c; /* marca, botão principal */
+  --placa-escura: #073f2a;
+  --placa-texto: #0a5c3c; /* verde usado como texto e link */
+  --ipe: #f2b51c; /* a casa, a chegada. Nunca texto sobre fundo claro */
+  --terra: #8a4b2a; /* trajeto, data e horário */
+  --tinta: #231a15; /* texto */
+  --neblina: #eef1ec; /* fundo das telas */
+  --superficie: #ffffff; /* cartões e formulários */
+  --apoio: #5c6b62; /* texto secundário */
+  --linha: #d5dcd4; /* bordas */
+  --erro: #b3261e;
+  --noite: #0b2a1e; /* céu da cena de anoitecer */
+  --foco: #0a5c3c; /* anel de foco do teclado: 7:1 sobre a neblina */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --placa-texto: #6fcf9b;
+    --terra: #d98a5f;
+    --tinta: #e8ede8;
+    --neblina: #101814;
+    --superficie: #18231d;
+    --apoio: #9aa89f;
+    --linha: #2a3830;
+    --erro: #ff8a80;
+    --noite: #07190f;
+    --foco: #f2b51c; /* no escuro, o amarelo da casa tem 9,8:1 */
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-placa: var(--placa);
+  --color-placa-escura: var(--placa-escura);
+  --color-placa-texto: var(--placa-texto);
+  --color-ipe: var(--ipe);
+  --color-terra: var(--terra);
+  --color-tinta: var(--tinta);
+  --color-neblina: var(--neblina);
+  --color-superficie: var(--superficie);
+  --color-apoio: var(--apoio);
+  --color-linha: var(--linha);
+  --color-erro: var(--erro);
+  --color-noite: var(--noite);
+  --font-sans: 'Overpass Variable', 'Segoe UI', system-ui, sans-serif;
+  --radius-placa: 8px;
+  --radius-cartao: 14px;
+}
+
+@layer base {
+  html {
+    background: var(--neblina);
+    color: var(--tinta);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-size: 1.0625rem; /* 17px: lido no celular, muitas vezes em movimento */
+    line-height: 1.55;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  /* Preenchimento automático do navegador sem o fundo azul/amarelo dele */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--tinta);
+    box-shadow: inset 0 0 0 100px var(--neblina);
+    caret-color: var(--tinta);
+  }
+}

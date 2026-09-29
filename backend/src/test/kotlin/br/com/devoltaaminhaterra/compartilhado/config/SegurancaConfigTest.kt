@@ -1,20 +1,10 @@
 package br.com.devoltaaminhaterra.compartilhado.config
 
-import br.com.devoltaaminhaterra.TestcontainersConfiguration
+import br.com.devoltaaminhaterra.TesteDeApi
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
-import org.springframework.context.annotation.Import
-import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@Import(TestcontainersConfiguration::class)
-class SegurancaConfigTest(
-    @Autowired private val mockMvc: MockMvc,
-) {
+class SegurancaConfigTest : TesteDeApi() {
     @Test
     fun `health check e publico`() {
         mockMvc.get("/actuator/health").andExpect { status { isOk() } }
@@ -25,6 +15,7 @@ class SegurancaConfigTest(
         mockMvc.get("/api/viagens").andExpect {
             status { isUnauthorized() }
             header { doesNotExist("Location") }
+            jsonPath("$.codigo") { value("NAO_AUTENTICADO") }
         }
     }
 }
