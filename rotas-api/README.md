@@ -9,6 +9,7 @@ Tudo o que é preciso para chamar cada rota da API no **Insomnia** ou no **Postm
 | [`usuarios.md`](usuarios.md) | Cadastro e usuário logado |
 | [`sessoes.md`](sessoes.md) | Login e logout |
 | [`cidades.md`](cidades.md) | Autocompletar dos municípios do IBGE |
+| [`faculdades.md`](faculdades.md) | Faculdades de uma cidade, do e-MEC |
 | [`_modelo.md`](_modelo.md) | Molde para documentar uma rota nova |
 
 ## ⚡ Começando em 1 minuto

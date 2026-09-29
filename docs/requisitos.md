@@ -185,6 +185,7 @@ Todo termo do negócio tem **um** nome no código. Termo novo entra aqui antes d
 | Motorista / Passageiro | `motorista / passageiro` | — | Nomes de papel: `viagens.motorista_id`, `reservas.passageiro_id`. |
 | Vaga | `vagas` | — | Atributo: `vagas_total` na viagem; vagas livres são calculadas, não gravadas. |
 | Cidade | `Cidade` | `cidades` | Origem, destino, cidade natal e cidade de estudo apontam para cá. |
+| Faculdade | `Faculdade` | `faculdades` | Instituição de ensino superior do cadastro e-MEC; o `id` é o código dela no e-MEC. As cidades onde tem curso presencial ficam em `faculdades_cidades`. |
 | Minha rota | `rota` | — | `usuarios.cidade_natal_id` + `usuarios.cidade_estudo_id`. |
 | Verificação universitária | `VerificacaoUniversitaria` | `verificacoes_universitarias` | Selo = verificação confirmada. |
 | Domínio institucional | `DominioInstitucional` | `dominios_institucionais` | Domínios de e-mail aceitos na verificação (ex.: `ufla.br`). |

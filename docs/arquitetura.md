@@ -81,6 +81,7 @@ de-volta-a-minha-terra/
 │       │   ├── sessao/               # login, logout, bloqueio por tentativas (RNF02)
 │       │   ├── verificacao/          # verificação universitária e selo (RF09)
 │       │   ├── cidade/               # busca de cidades (IBGE)
+│       │   ├── faculdade/            # faculdades por cidade (e-MEC)
 │       │   ├── viagem/               # única, recorrente, busca, detalhes, divisão (RF03-06, RF11)
 │       │   ├── reserva/              # reservar, contato, cancelar, remover (RF07, RF08, RF12)
 │       │   └── rota/                 # Minha rota (RF10)
@@ -117,6 +118,8 @@ Cada pasta de funcionalidade no front segue o mesmo formato: `paginas/` (rotas),
 |---|---|---|
 | `cidades` | municípios do IBGE | origem/destino de viagens; cidade natal e de estudo do usuário |
 | `usuarios` | conta, perfil, Pix, WhatsApp, rota | 1:N `viagens` (motorista), 1:N `reservas` (passageiro), 1:1 `verificacoes_universitarias` |
+| `faculdades` | instituições de ensino superior do e-MEC (ADR 0004) | N:1 `cidades` (sede) |
+| `faculdades_cidades` | cidades onde cada faculdade tem curso presencial, com a quantidade de cursos | N:1 `faculdades`, N:1 `cidades` |
 | `dominios_institucionais` | domínios aceitos na verificação (ex.: `ufla.br`) | referenciado pela verificação |
 | `verificacoes_universitarias` | e-mail institucional, faculdade, curso, token | N:1 `usuarios` (única por usuário) |
 | `viagens_recorrentes` | regra semanal (dia, horário, vagas, preço) | 1:N `viagens` geradas |
@@ -149,7 +152,7 @@ create table usuarios (
 );
 create unique index uq_usuarios_email on usuarios (lower(email)) where removido_em is null;
 
--- V007__criar_tabela_viagens_recorrentes.sql
+-- V010__criar_tabela_viagens_recorrentes.sql
 create table viagens_recorrentes (
     id                 bigint generated always as identity primary key,
     motorista_id       bigint   not null references usuarios(id),
@@ -165,7 +168,7 @@ create table viagens_recorrentes (
     check (origem_cidade_id <> destino_cidade_id)
 );
 
--- V008__criar_tabela_viagens.sql
+-- V011__criar_tabela_viagens.sql
 create table viagens (
     id                    bigint generated always as identity primary key,
     motorista_id          bigint   not null references usuarios(id),
@@ -189,7 +192,7 @@ create index idx_viagens_origem_destino_partida
     on viagens (origem_cidade_id, destino_cidade_id, partida_em) where status = 'PUBLICADA';
 create index idx_viagens_motorista_id on viagens (motorista_id);
 
--- V009__criar_tabela_reservas.sql
+-- V012__criar_tabela_reservas.sql
 create table reservas (
     id             bigint generated always as identity primary key,
     viagem_id      bigint   not null references viagens(id),
@@ -216,7 +219,7 @@ select coalesce(sum(vagas), 0) from reservas where viagem_id = :viagemId and sta
 
 Duas pessoas disputando a última vaga ficam em fila no `for update`: a segunda lê o total já atualizado e recebe 409.
 
-**Ordem das migrations:** `V001__criar_tabela_cidades` · `V002__criar_tabela_usuarios` · `V003__criar_tabelas_spring_session` · `V004__carregar_cidades_ibge` · `V005__criar_tabela_dominios_institucionais` · `V006__criar_tabela_verificacoes_universitarias` · `V007__criar_tabela_viagens_recorrentes` · `V008__criar_tabela_viagens` · `V009__criar_tabela_reservas` · `V010__criar_tabela_emails_pendentes` · `V011__criar_tabela_shedlock`.
+**Ordem das migrations:** `V001__criar_tabela_cidades` · `V002__criar_tabela_usuarios` · `V003__criar_tabelas_spring_session` · `V004__carregar_cidades_ibge` · `V005__criar_tabela_faculdades` · `V006__criar_tabela_faculdades_cidades` · `V007__carregar_faculdades_emec` · `V008__criar_tabela_dominios_institucionais` · `V009__criar_tabela_verificacoes_universitarias` · `V010__criar_tabela_viagens_recorrentes` · `V011__criar_tabela_viagens` · `V012__criar_tabela_reservas` · `V013__criar_tabela_emails_pendentes` · `V014__criar_tabela_shedlock`.
 
 ## 6. API
 
@@ -246,6 +249,7 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | Método | Rota | Acesso | Descrição | Requisitos |
 |---|---|---|---|---|
 | GET | `/api/cidades?busca=lav` | público | autocompletar de cidades | RF03, RF05 |
+| GET | `/api/faculdades?cidadeId=&busca=` | público | faculdades com curso presencial na cidade | RF05, RF09 |
 | GET | `/api/divisao-de-custos?distanciaKm=&consumo=&precoCombustivelCentavos=&pedagiosCentavos=&vagas=` | autenticado | valor sugerido e detalhamento | RF11, RN02 |
 | POST | `/api/viagens` | autenticado | anuncia viagem única | RF03, RN04 |
 | POST | `/api/viagens-recorrentes` | autenticado | anuncia viagem recorrente e gera 4 semanas | RF04, RN04 |
