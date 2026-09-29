@@ -1,0 +1,12 @@
+# Segredos e ambiente local
+.env
+.env.*
+!.env.example
+
+# IDEs e sistema
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
