@@ -18,7 +18,7 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
 
 /**
  * Abertura das telas de conta: a rodovia ao anoitecer, vista de quem dirige. O carro segue
- * para a casa amarela no fim da estrada; a placa da marca fica no acostamento da esquerda.
+ * para a casa amarela no fim da estrada; a placa da marca fica no acostamento da direita.
  *
  * Tudo mora no mesmo sistema de coordenadas (400 x 260), então placa e paisagem
  * continuam alinhadas em qualquer tamanho de tela. A arte fica inteira, presa embaixo:
@@ -73,12 +73,9 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
       />
       <image :href="paisagem" width="400" height="260" />
 
-      <!-- A placa no acostamento da esquerda -->
-      <rect x="101" y="192" width="4" height="42" fill="url(#poste)" />
-      <!-- Virada para a pista: o lado de perto da rodovia fica mais estreito e mais alto, como em perspectiva -->
-      <g transform="translate(103 194) skewY(-7) scale(0.8 1) translate(-103 -194)">
-        <image :href="placa" x="44" y="150" width="118" height="44" class="placa" />
-      </g>
+      <!-- A placa no acostamento da direita -->
+      <rect x="283" y="192" width="4" height="42" fill="url(#poste)" />
+      <image :href="placa" x="226" y="150" width="118" height="44" class="placa" />
     </svg>
 
     <p
