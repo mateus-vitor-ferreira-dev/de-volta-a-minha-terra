@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import paisagem from '@/assets/marca/paisagem.svg'
 import placa from '@/assets/marca/placa.svg'
 
 /**
- * Abertura das telas de conta: a placa da marca na beira da estrada, ao anoitecer,
+ * Abertura das telas de conta: a placa da marca na beira da rodovia, ao anoitecer,
  * com a luz da casa acendendo. É o único lugar onde a casa brilha; no logo ela é chapada.
  */
 </script>
@@ -15,20 +16,12 @@ import placa from '@/assets/marca/placa.svg'
       Caronas entre a cidade onde você estuda e a cidade onde você nasceu.
     </p>
 
-    <!-- Serra e a estrada de terra que some atrás do morro -->
-    <svg
-      class="absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full"
-      viewBox="0 0 400 200"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path d="M0 92 C60 58 110 70 160 84 S260 52 320 66 S380 88 400 80 V200 H0Z" fill="#0f4430" />
-      <path d="M0 132 C70 104 140 122 200 118 S320 96 400 116 V200 H0Z" fill="#0a3222" />
-      <path
-        d="M222 200 C240 172 272 152 260 134 C254 124 260 118 263 115 L268 115 C267 119 265 125 271 135 C286 157 306 178 338 200Z"
-        fill="#5a3321"
-      />
-    </svg>
+    <!-- Serra e a rodovia com o carro voltando para casa (arte em assets/marca/paisagem.svg) -->
+    <img
+      :src="paisagem"
+      alt=""
+      class="absolute inset-0 -z-10 size-full object-cover object-bottom"
+    />
 
     <div
       class="relative mb-[12%] flex w-[min(64%,20rem)] flex-col items-center lg:mb-[15%] lg:w-[min(62%,30rem)]"
@@ -57,17 +50,18 @@ import placa from '@/assets/marca/placa.svg'
   position: absolute;
   left: 14.5%;
   top: 70%;
-  width: 70%;
+  width: 30%;
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
   mix-blend-mode: screen; /* clareia a placa em volta da casa e o céu em volta da placa */
   background: radial-gradient(
     circle,
-    rgb(255 214 102 / 0.6) 0%,
-    rgb(242 181 28 / 0.28) 28%,
-    rgb(242 181 28 / 0.08) 52%,
-    transparent 70%
+    rgb(255 226 140 / 0.95) 0%,
+    rgb(242 181 28 / 0.7) 22%,
+    rgb(242 181 28 / 0.3) 45%,
+    rgb(242 181 28 / 0.08) 62%,
+    transparent 72%
   );
   pointer-events: none;
 }
