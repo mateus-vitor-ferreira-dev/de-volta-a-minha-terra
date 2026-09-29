@@ -2,76 +2,114 @@
 import paisagem from '@/assets/marca/paisagem.svg'
 import placa from '@/assets/marca/placa.svg'
 
+// Estrelas em posições fixas (mesma sequência sempre), mais densas no alto do céu
+const estrelas = Array.from({ length: 46 }, (_, i) => {
+  const aleatorio = (n: number) => {
+    const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453
+    return x - Math.floor(x)
+  }
+  return {
+    x: -300 + aleatorio(1) * 1000,
+    y: -420 + Math.pow(aleatorio(2), 1.6) * 470,
+    r: 0.35 + aleatorio(3) * 0.55,
+    brilho: 0.35 + aleatorio(4) * 0.55,
+  }
+})
+
 /**
- * Abertura das telas de conta: a placa da marca na beira da rodovia, ao anoitecer,
- * com a luz da casa acendendo. É o único lugar onde a casa brilha; no logo ela é chapada.
+ * Abertura das telas de conta: a rodovia ao anoitecer, vista de quem dirige. O carro segue
+ * para a casa amarela no fim da estrada; a placa da marca fica no acostamento, com a luz da
+ * casa acendendo. É o único lugar onde a casa do logo brilha; no logo em si ela é chapada.
+ *
+ * Tudo mora no mesmo sistema de coordenadas (400 x 260), então placa, luz e paisagem
+ * continuam alinhadas em qualquer tamanho de tela. A arte fica inteira, presa embaixo:
+ * em tela alta sobra céu em cima; em tela larga a serra continua além das bordas.
  */
 </script>
 
 <template>
-  <div class="cena relative isolate flex h-full items-end justify-center overflow-hidden">
+  <div class="cena relative isolate h-full overflow-hidden">
+    <svg
+      class="absolute inset-0 size-full overflow-visible"
+      viewBox="0 0 400 260"
+      preserveAspectRatio="xMidYMax meet"
+      role="img"
+      aria-label="De volta à minha terra: uma rodovia ao anoitecer que termina numa casa"
+    >
+      <defs>
+        <!-- Hora azul: azul profundo no alto, lilás perto da serra e um resto de pôr do sol -->
+        <linearGradient id="ceu" x1="0" y1="-420" x2="0" y2="140" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#070d24" />
+          <stop offset="0.45" stop-color="#15245a" />
+          <stop offset="0.78" stop-color="#3d4f8f" />
+          <stop offset="0.92" stop-color="#8a7fb0" />
+          <stop offset="1" stop-color="#e3a47e" />
+        </linearGradient>
+        <radialGradient id="luz-de-casa">
+          <stop offset="0" stop-color="#ffe28c" stop-opacity="0.95" />
+          <stop offset="0.31" stop-color="#f2b51c" stop-opacity="0.7" />
+          <stop offset="0.62" stop-color="#f2b51c" stop-opacity="0.3" />
+          <stop offset="0.86" stop-color="#f2b51c" stop-opacity="0.08" />
+          <stop offset="1" stop-color="#f2b51c" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="poste" x1="0" x2="1">
+          <stop offset="0" stop-color="#5d6862" />
+          <stop offset="0.45" stop-color="#9aa59f" />
+          <stop offset="1" stop-color="#56605b" />
+        </linearGradient>
+      </defs>
+
+      <rect x="-600" y="-2000" width="1600" height="2160" fill="url(#ceu)" />
+      <circle
+        v-for="(estrela, indice) in estrelas"
+        :key="indice"
+        :cx="estrela.x"
+        :cy="estrela.y"
+        :r="estrela.r"
+        fill="#fff"
+        :opacity="estrela.brilho"
+      />
+
+      <!-- Serra: passa das bordas do desenho para cobrir telas mais largas que ele -->
+      <path
+        d="M-600 108 C-500 90 -420 104 -320 100 S-80 112 0 104 S100 100 140 108 S230 94 280 100 S370 112 400 104 S560 96 660 100 S900 96 1000 108 V600 H-600Z"
+        fill="#1b3a45"
+      />
+      <path
+        d="M-600 150 C-450 136 -250 150 0 142 S130 136 200 139 S330 132 400 142 S760 150 1000 140 V600 H-600Z"
+        fill="#0f2621"
+      />
+      <image :href="paisagem" width="400" height="260" />
+
+      <!-- A placa no acostamento da direita -->
+      <rect x="283" y="192" width="4" height="42" fill="url(#poste)" />
+      <image :href="placa" x="226" y="150" width="118" height="44" class="placa" />
+      <!-- A luz acende na casa da placa -->
+      <circle class="luz-de-casa" cx="243.1" cy="180.8" r="18" fill="url(#luz-de-casa)" />
+    </svg>
+
     <p
       class="absolute top-[12%] left-[9%] hidden max-w-[17ch] text-[clamp(2rem,3vw,2.75rem)] leading-[1.12] font-extrabold tracking-[-0.015em] text-balance text-white lg:block"
     >
       Caronas entre a cidade onde você estuda e a cidade onde você nasceu.
     </p>
-
-    <!-- Serra e a rodovia com o carro voltando para casa (arte em assets/marca/paisagem.svg) -->
-    <img
-      :src="paisagem"
-      alt=""
-      class="absolute inset-0 -z-10 size-full object-cover object-bottom"
-    />
-
-    <div
-      class="relative mb-[12%] flex w-[min(64%,20rem)] flex-col items-center lg:mb-[15%] lg:w-[min(62%,30rem)]"
-    >
-      <div class="relative w-full">
-        <img
-          :src="placa"
-          alt="De volta à minha terra"
-          class="block w-full drop-shadow-[0_10px_18px_rgb(0_0_0/0.35)]"
-        />
-        <span class="luz-de-casa" aria-hidden="true"></span>
-      </div>
-      <span class="poste" aria-hidden="true"></span>
-    </div>
   </div>
 </template>
 
 <style scoped>
 /* A cena é sempre de noite, igual nos temas claro e escuro: por isso as cores fixas aqui */
 .cena {
-  background: linear-gradient(to bottom, var(--noite) 0%, #0c3525 55%, #155a3d 100%);
+  background: #070d24;
 }
 
-/* A luz sai da casa amarela da placa (a 14,5% da largura e 70% da altura dela) */
+.placa {
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.4));
+}
+
 .luz-de-casa {
-  position: absolute;
-  left: 14.5%;
-  top: 70%;
-  width: 30%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  mix-blend-mode: screen; /* clareia a placa em volta da casa e o céu em volta da placa */
-  background: radial-gradient(
-    circle,
-    rgb(255 226 140 / 0.95) 0%,
-    rgb(242 181 28 / 0.7) 22%,
-    rgb(242 181 28 / 0.3) 45%,
-    rgb(242 181 28 / 0.08) 62%,
-    transparent 72%
-  );
-  pointer-events: none;
-}
-
-.poste {
-  width: 0.75rem;
-  height: clamp(3.5rem, 9vh, 7rem);
-  margin-top: -2px;
-  background: linear-gradient(90deg, #5d6862, #9aa59f 45%, #56605b);
-  border-radius: 0 0 2px 2px;
+  mix-blend-mode: screen;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -82,7 +120,7 @@ import placa from '@/assets/marca/placa.svg'
   @keyframes acender {
     0% {
       opacity: 0;
-      scale: 0.6;
+      scale: 0.5;
     }
     18% {
       opacity: 0.55;
