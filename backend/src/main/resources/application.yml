@@ -12,8 +12,9 @@ spring:
   flyway:
     locations: classpath:db/migration
   session:
+    timeout: 7d # sem uso por 7 dias, a sessão expira e o usuário faz login de novo
     jdbc:
-      initialize-schema: never # tabelas da sessão vêm da migration V004
+      initialize-schema: never # tabelas da sessão vêm da migration V003
   jackson:
     time-zone: UTC
 
