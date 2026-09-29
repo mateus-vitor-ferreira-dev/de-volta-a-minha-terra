@@ -8,7 +8,8 @@ Plataforma web de caronas intermunicipais para **estudantes universitários**. O
 
 <p>
   <img src="https://img.shields.io/badge/status-em_desenvolvimento-F59E0B?style=for-the-badge" alt="Em desenvolvimento"/>
-  <img src="https://img.shields.io/badge/MVP-01%2F12%2F2026-1F3864?style=for-the-badge" alt="MVP em 01/12/2026"/>
+  <img src="https://img.shields.io/badge/UFLA-Empreendedorismo_em_SI-004B87?style=for-the-badge" alt="UFLA — Empreendedorismo em Sistemas de Informação"/>
+  <img src="https://img.shields.io/badge/entrega_final-01%2F12%2F2026-1F3864?style=for-the-badge" alt="Entrega final em 01/12/2026"/>
   <a href="docs/requisitos.pdf"><img src="https://img.shields.io/badge/requisitos-PDF-1F3864?style=for-the-badge" alt="Requisitos em PDF"/></a>
   <a href="docs/arquitetura.pdf"><img src="https://img.shields.io/badge/arquitetura-PDF-1F3864?style=for-the-badge" alt="Arquitetura em PDF"/></a>
 </p>
@@ -33,6 +34,7 @@ Plataforma web de caronas intermunicipais para **estudantes universitários**. O
 ## 📑 Sumário
 
 - [💡 O que é](#-o-que-é)
+- [🎓 Trabalho prático](#-trabalho-prático) ← **situação atual e próximas entregas**
 - [🚗 Como funciona](#-como-funciona)
 - [✨ Destaques de engenharia](#-destaques-de-engenharia)
 - [📋 Requisitos](#-requisitos) ← **o que já está pronto e o que falta**
@@ -46,9 +48,10 @@ Plataforma web de caronas intermunicipais para **estudantes universitários**. O
 - [📏 Convenções de código](#-convenções-de-código)
 - [🌳 Fluxo de Git](#-fluxo-de-git)
 - [🗓️ Cronograma](#️-cronograma)
+- [👥 Equipe](#-equipe)
 
 > [!NOTE]
-> **Este README é a porta de entrada do projeto.** A especificação completa está em dois documentos: o **[documento de requisitos](docs/requisitos.md)** ([PDF](docs/requisitos.pdf)), com os critérios de aceitação de cada requisito e os padrões do projeto, e a **[arquitetura](docs/arquitetura.md)** ([PDF](docs/arquitetura.pdf)), com stack, modelo de dados, API e roadmap. As decisões que mudaram algo importante ficam em **[docs/adr/](docs/adr/)**. As tarefas estão no **[board do projeto][board]**.
+> **Este README é a porta de entrada do projeto**, desenvolvido como trabalho prático de *Empreendedorismo em Sistemas de Informação* (UFLA, 2026/2). **O que o grupo precisa entregar, e quando, está em [`docs/trabalho-pratico.md`](docs/trabalho-pratico.md).** A especificação completa está em dois documentos: o **[documento de requisitos](docs/requisitos.md)** ([PDF](docs/requisitos.pdf)), com os critérios de aceitação de cada requisito e os padrões do projeto, e a **[arquitetura](docs/arquitetura.md)** ([PDF](docs/arquitetura.pdf)), com stack, modelo de dados, API e roadmap. As decisões que mudaram algo importante ficam em **[docs/adr/](docs/adr/)**. As tarefas estão no **[board do projeto][board]**.
 
 ---
 
@@ -76,6 +79,25 @@ flowchart LR
   style V fill:#4FC08D,stroke:#2f7d57,color:#fff
   style DB fill:#4169E1,stroke:#1a2f7a,color:#fff
 ```
+
+---
+
+## 🎓 Trabalho prático
+
+O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informação** (UFLA, 2026/2). A disciplina avalia o caminho inteiro — **problema → evidências → proposta de valor → modelo de negócio → MVP → validação → pitch** —, e não só o software: um MVP pequeno e fundamentado em entrevistas reais vale mais que muitas funcionalidades. O [guia do trabalho](docs/trabalho-pratico.md) resume o [enunciado](docs/enunciado/Tp_Empreendedorismo_2026_2.pdf) e liga cada exigência a uma tarefa do board.
+
+| Marco | Data | Tema | Situação |
+|---|---|---|:-:|
+| **E1** | 29/09 | Problema e oportunidade — [documento](docs/entrega-01/entrega-01.md) | 🔄 em revisão |
+| **E2** | 13/10 | Validação do problema e mercado: ≥ 8 interações reais e ≥ 5 concorrentes | ⬜ |
+| **E3** | 27/10 | Proposta de valor, Business Model Canvas e escopo do MVP | ⬜ |
+| **E4** | 10/11 | MVP funcional, publicado e testado com ≥ 5 pessoas do público-alvo | ⬜ |
+| **E5** | 01/12 | Relatório final, formalização simulada, viabilidade, vídeo e pitch | ⬜ |
+
+**Situação atual (29/09):** estrutura do software pronta (API, front, CI e deploy em preparação); Entrega 1 escrita, com evidências secundárias; entrevistas da Entrega 2 começam na semana 2. **Aplicação online:** ainda não publicada — o deploy é a tarefa [#3] da semana 1.
+
+> [!WARNING]
+> **O maior risco do projeto é legal, não técnico.** O DER-MG trata carona entre desconhecidos como transporte clandestino, e decisões judiciais usaram "rotas repetidas" e "atividade habitual" como critério — exatamente o que a viagem recorrente faz. Isso é hipótese H5 da [Entrega 1](docs/entrega-01/entrega-01.md) e será investigado nas entrevistas antes de a recorrência entrar no produto.
 
 ---
 
@@ -130,7 +152,7 @@ Os critérios de aceitação de cada requisito estão no [documento de requisito
 | 🟡 | Começado: parte já está na `develop` |
 | ⬜ | Ainda não começado |
 
-**Andamento:** 0 de 13 requisitos do MVP prontos. A semana 1 está em andamento: cadastro e login ([#2]), deploy ([#3]) e cidades do IBGE ([#4]).
+**Andamento:** 0 de 13 requisitos prontos. O **fluxo principal da Entrega 4** (RF01, RF02, RF03, RF05, RF06, RF07 e RF08) fica pronto até a semana 4; os demais entram depois da E4, na ordem que a validação confirmar. A semana 1 está em andamento: cadastro e login ([#2]), deploy ([#3]) e cidades do IBGE ([#4]).
 
 > [!TIP]
 > **Terminou um requisito? Atualize o status aqui, no mesmo PR**, e cite o PR na coluna *Issue / PR*.
@@ -163,17 +185,17 @@ Os critérios de aceitação de cada requisito estão no [documento de requisito
 |---|---|:-:|:-:|:-:|---|
 | RF01 | Cadastro e login | MUST | 1 | ⬜ | [#2] |
 | RF02 | Perfil com WhatsApp, chave Pix e consumo do carro | MUST | 2 | ⬜ | [#5] |
-| RF03 | Anunciar viagem única | MUST | 3 | ⬜ | [#8] |
-| RF04 | Anunciar viagem recorrente | MUST | 6 | ⬜ | [#15] |
-| RF05 | Buscar viagens, com filtro "só da minha faculdade" | MUST | 4 | ⬜ | [#10] |
-| RF06 | Detalhes da viagem | MUST | 4 | ⬜ | [#11] |
-| RF07 | Reservar vaga com confirmação automática | MUST | 5 | ⬜ | [#13] |
-| RF08 | Valor, chave Pix e WhatsApp após a reserva | MUST | 5 | ⬜ | [#14] |
-| RF09 | Verificação universitária e selo no perfil | MUST | 2 | ⬜ | [#6] |
+| RF03 | Anunciar viagem única | MUST | 2 | ⬜ | [#8] |
+| RF04 | Anunciar viagem recorrente | MUST | 7 | ⬜ | [#15] |
+| RF05 | Buscar viagens, com filtro "só da minha faculdade" | MUST | 3 | ⬜ | [#10] |
+| RF06 | Detalhes da viagem | MUST | 3 | ⬜ | [#11] |
+| RF07 | Reservar vaga com confirmação automática | MUST | 4 | ⬜ | [#13] |
+| RF08 | Valor, chave Pix e WhatsApp após a reserva | MUST | 4 | ⬜ | [#14] |
+| RF09 | Verificação universitária e selo no perfil | MUST | 7 | ⬜ | [#6] |
 | RF10 | Minha rota na página inicial | MUST | 8 | ⬜ | [#18] |
-| RF11 | Calculadora de divisão justa | MUST | 3 | ⬜ | [#9] |
-| RF12 | Minhas viagens e reservas, com cancelamento | MUST | 7 | ⬜ | [#16] |
-| RF13 | Notificações por e-mail | MUST | 7 | ⬜ | [#17] |
+| RF11 | Calculadora de divisão justa | MUST | 8 | ⬜ | [#9] |
+| RF12 | Minhas viagens e reservas, com cancelamento | MUST | 8 | ⬜ | [#16] |
+| RF13 | Notificações por e-mail | MUST | 8 | ⬜ | [#17] |
 | RF14 | Vaga cativa em viagem recorrente | SHOULD | — | ⬜ | [#23] |
 | RF15 | Pedido de carona | SHOULD | — | ⬜ | [#24] |
 | RF16 | Avaliação de usuários | COULD | — | ⬜ | [#25] |
@@ -316,7 +338,17 @@ de-volta-a-minha-terra/
 │           ├── autenticacao/ · perfil/ · verificacao/
 │           ├── viagens/ · reservas/
 │           └── minha-rota/paginas/PaginaInicial.vue
-├── docs/                                   requisitos, arquitetura (md + PDF) e adr/
+├── docs/
+│   ├── trabalho-pratico.md                 o que o grupo precisa entregar, e quando
+│   ├── enunciado/                          PDF do trabalho prático
+│   ├── entrega-01/ … entrega-05/           documento de cada entrega (md + PDF enviado)
+│   ├── relatorio-final/ · apresentacao/    relatório, slides e vídeo (E5)
+│   ├── requisitos.md · arquitetura.md      produto e software (md + PDF)
+│   ├── uso-de-ia.md                        registro do uso de IA (exigido pelo enunciado)
+│   └── adr/                                decisões de arquitetura
+├── evidencias/                             entrevistas e testes com pessoas reais (anonimizados)
+├── prototipo/                              wireframes (E3)
+├── testes/                                 roteiro e resultados dos testes do MVP (E4)
 ├── .github/                                CI, modelo de PR e modelos de issue
 └── docker-compose.yml                      Postgres local na porta 5434
 ```
@@ -564,10 +596,25 @@ git switch develop && git pull                              # 6. volta e atualiz
 
 ## 🗓️ Cronograma
 
-Semanas de 7 dias, iguais às do [board][board] e à seção 8 da [arquitetura](docs/arquitetura.md).
+Semanas de 7 dias, iguais às do [board][board]. O software anda junto com a pesquisa: o fluxo principal fica pronto a tempo de ser **testado com usuários antes da Entrega 4**.
 
-| Semana | Período | Entregas | Marco |
-|---|---|---|---|
+| Semana | Período | Software | Negócio e pesquisa | Marco |
+|---|---|---|---|---|
+| 🔄 1 | 29/09 – 05/10 | Estrutura ✅, deploy, cidades do IBGE, cadastro e login | Entrega 1, grupo formalizado | **E1 · 29/09** |
+| ⬜ 2 | 06/10 – 12/10 | Perfil, anunciar viagem | Roteiro, **10 entrevistas**, concorrentes | |
+| ⬜ 3 | 13/10 – 19/10 | Busca e detalhes | Síntese, personas, decisão, revisão dos requisitos | **E2 · 13/10** |
+| ⬜ 4 | 20/10 – 26/10 | Reserva e contato após a reserva | Proposta de valor, BMC, PBMC, wireframes, escopo do MVP | **E3 · 27/10** |
+| ⬜ 5 | 27/10 – 02/11 | Acabamento mobile, Lighthouse | Plano de testes do MVP | |
+| ⬜ 6 | 03/11 – 09/11 | Correções dos testes | **Testes do MVP com ≥ 5 pessoas**, documento da E4 | **E4 · 10/11** |
+| ⬜ 7 | 10/11 – 16/11 | Viagem recorrente, verificação universitária, e-mails | Viabilidade, formalização simulada, marca | |
+| ⬜ 8 | 17/11 – 23/11 | Cancelamento, notificações, calculadora, Minha rota, LGPD | LGPD, simulação financeira | |
+| ⬜ 9 | 24/11 – 01/12 | Release `v1.0.0` | Relatório final, slides e vídeo | **E5 · 01/12** |
+
+**Se o prazo apertar**, a ordem de corte já está decidida: primeiro sai a Minha rota (RF10); depois a calculadora vira um valor digitado com o aviso de lucro (RF11). A viagem recorrente (RF04) depende do resultado das entrevistas sobre o risco legal.
+
+**Depois do trabalho:** vaga cativa em viagem recorrente (RF14), pedido de carona (RF15), avaliações (RF16), chat interno (RF17) e notificações push.
+
+---|---|---|---|
 | 🔄 1 | 29/09 – 05/10 | Estrutura do projeto ✅, deploy, cidades do IBGE, cadastro e login | Login funcionando em produção |
 | ⬜ 2 | 06/10 – 12/10 | Perfil, saída de e-mails, verificação universitária | E-mail institucional confirmado em produção |
 | ⬜ 3 | 13/10 – 19/10 | Anunciar viagem única, calculadora de divisão | Viagem anunciada com valor sugerido |
@@ -584,8 +631,23 @@ Semanas de 7 dias, iguais às do [board][board] e à seção 8 da [arquitetura](
 
 ---
 
+## 👥 Equipe
+
+> [!TIP]
+> **As tarefas estão no [board do projeto][board]**, por semana, por entrega e por integrante. Todo trabalho começa como uma issue, vira um ramo ou um documento e só fecha com a evidência registrada. A divisão abaixo é o ponto de partida combinado; cada integrante também faz **2 entrevistas** da Entrega 2 e **1 teste do MVP** da Entrega 4.
+
+| Integrante | GitHub | Frente principal |
+|---|---|---|
+| Mateus Vitor Ferreira | [@mateus-vitor-ferreira-dev](https://github.com/mateus-vitor-ferreira-dev) | 💻 Software (API, front, deploy) · escopo do MVP · LGPD |
+| Thales Maia Mendonca Negrao | — | 🔎 Síntese das entrevistas e personas · wireframes · marca e propriedade intelectual |
+| Carlos Eduardo Oliveira Ferreira Santos | — | 🎙️ Roteiro e recrutamento das entrevistas · planos de desenvolvimento e validação · formalização simulada |
+| Gabriel Luis Moreira Cantanhede | — | 📊 Concorrentes · proposta de valor e Business Model Canvas · viabilidade e simulação financeira |
+| Maike Gabriel Rosa | — | 📝 Documentos das entregas 2 e 3 · Personal BMC · relatório final |
+
+---
+
 <div align="center">
-<sub><strong>De volta à minha terra</strong> · por <a href="https://github.com/mateus-vitor-ferreira-dev">Mateus Vitor Ferreira</a> · <a href="docs/requisitos.md">requisitos</a> · <a href="docs/arquitetura.md">arquitetura</a> · <a href="https://github.com/users/mateus-vitor-ferreira-dev/projects/6">board</a></sub>
+<sub><strong>De volta à minha terra</strong> · Empreendedorismo em Sistemas de Informação · UFLA · 2026 · Mateus, Thales, Carlos, Gabriel e Maike · <a href="docs/requisitos.md">requisitos</a> · <a href="docs/arquitetura.md">arquitetura</a> · <a href="https://github.com/users/mateus-vitor-ferreira-dev/projects/6">board</a></sub>
 </div>
 
 [board]: https://github.com/users/mateus-vitor-ferreira-dev/projects/6

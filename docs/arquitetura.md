@@ -278,19 +278,21 @@ Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há 
 
 ## 8. Roadmap do MVP
 
-| Semana | Período | Entregas | Marco verificável |
-|---|---|---|---|
-| 1 | 29/09 – 05/10 | Repositório, CI, deploy do esqueleto (Vercel + Railway + proxy), V001–V004, cadastro e login | Login funcionando em produção |
-| 2 | 06/10 – 12/10 | Perfil (RF02), saída de e-mails + Resend, verificação universitária e selo (RF09) | E-mail institucional confirmado em produção |
-| 3 | 13/10 – 19/10 | Anunciar viagem única (RF03), calculadora de divisão (RF11), autocompletar de cidades | Viagem anunciada com valor sugerido |
-| 4 | 20/10 – 26/10 | Busca com filtro por faculdade (RF05), detalhes (RF06) | **Revisão de escopo**: se atrasado, aplicar a ordem de corte |
-| 5 | 27/10 – 02/11 | Reservar com trava da última vaga (RF07), valor + Pix + WhatsApp (RF08) | Primeira reserva ponta a ponta |
-| 6 | 03/11 – 09/11 | Viagem recorrente + job das 4 semanas (RF04) | "Toda sexta 17h" gerando ocorrências sozinha |
-| 7 | 10/11 – 16/11 | Minhas viagens e reservas, cancelar e remover (RF12), e-mails dos eventos (RF13) | Cancelamento notifica a outra parte em < 5 min |
-| 8 | 17/11 – 23/11 | Minha rota (RF10), termos/LGPD e exclusão de conta (RNF01), Lighthouse ≥ 80 (RNF03) | Checklist de RNFs do MVP verde |
-| 9 | 24/11 – 01/12 | Teste de usabilidade com 5 usuários (RNF04), correções, release `v1.0.0` | Entrega em 01/12 |
+O projeto é o trabalho prático de Empreendedorismo em SI (UFLA), com cinco entregas: E1 29/09, E2 13/10, E3 27/10, **E4 10/11 (MVP funcional e testado com usuários)** e E5 01/12. O roadmap prioriza o **fluxo principal** — anunciar → buscar → detalhes → reservar → valor, Pix e WhatsApp — para que ele esteja publicado e testado antes da E4.
 
-**Ordem de corte se o prazo apertar** (dos requisitos): RF10 (Minha rota) sai primeiro; depois RF11 vira um valor digitado com o aviso de RN02.
+| Semana | Período | Entregas de software | Marco |
+|---|---|---|---|
+| 1 | 29/09 – 05/10 | Repositório e CI ✅, deploy (Vercel + Railway + proxy), V001–V004, cadastro e login (RF01) | Login em produção |
+| 2 | 06/10 – 12/10 | Perfil com WhatsApp e Pix (RF02), anunciar viagem única (RF03) | Viagem anunciada em produção |
+| 3 | 13/10 – 19/10 | Busca com filtro por faculdade (RF05), detalhes (RF06) | Revisão do escopo com as evidências da E2 |
+| 4 | 20/10 – 26/10 | Reservar com trava da última vaga (RF07), valor + Pix + WhatsApp (RF08) | **Fluxo principal completo** |
+| 5 | 27/10 – 02/11 | Acabamento mobile, Lighthouse ≥ 80 (RNF03) | Pronto para testes com usuários |
+| 6 | 03/11 – 09/11 | Correções a partir dos testes com ≥ 5 pessoas (RNF04) | **E4 · 10/11** |
+| 7 | 10/11 – 16/11 | Viagem recorrente + job (RF04), verificação universitária (RF09), saída de e-mails | Recorrência conforme o resultado da validação |
+| 8 | 17/11 – 23/11 | Cancelamento (RF12), notificações (RF13), calculadora (RF11), Minha rota (RF10), LGPD (RNF01) | Checklist de não funcionais |
+| 9 | 24/11 – 01/12 | Release `v1.0.0` | **E5 · 01/12** |
+
+**Ordem de corte se o prazo apertar:** RF10 (Minha rota) sai primeiro; depois RF11 vira valor digitado com o aviso de RN02. A **viagem recorrente (RF04)** só entra se as entrevistas da E2 mostrarem que o risco legal é aceitável: o DER-MG e decisões judiciais já usaram "rotas repetidas" como critério de transporte irregular.
 
 **Próxima versão (SHOULD):** vaga cativa em viagem recorrente (RF14), pedido de carona (RF15). **Futuro (COULD):** avaliações (RF16), chat interno (RF17), notificações push.
 
