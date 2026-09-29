@@ -1,6 +1,6 @@
 # Roteiro da entrevista de problema (E2)
 
-Conversa rápida, de **até 5 minutos**, presencial ou por chamada. Pode mudar a ordem e pedir um exemplo quando a resposta vier vaga. O objetivo é ouvir **o que aconteceu de verdade** na última viagem. Logo depois, registre na ficha [`_modelo-participante.md`](_modelo-participante.md).
+Conversa rápida, de **até 5 minutos**, presencial ou por chamada. Pode mudar a ordem e pedir um exemplo quando a resposta vier vaga. O objetivo é ouvir **o que aconteceu de verdade** na última viagem. Anote durante a conversa na [`entrevista.html`](entrevista.html), que salva sozinha e gera a ficha no formato de [`_modelo-participante.md`](_modelo-participante.md).
 
 > [!IMPORTANT]
 > Não fale do aplicativo durante a conversa. Se a pessoa perguntar, conte no final.
