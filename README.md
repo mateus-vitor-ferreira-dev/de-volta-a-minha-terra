@@ -639,10 +639,10 @@ Semanas de 7 dias, iguais às do [board][board]. O software anda junto com a pes
 | Integrante | GitHub | Frente principal |
 |---|---|---|
 | Mateus Vitor Ferreira | [@mateus-vitor-ferreira-dev](https://github.com/mateus-vitor-ferreira-dev) | 💻 Software (API, front, deploy) · escopo do MVP · LGPD |
-| Thales Maia Mendonca Negrao | — | 🔎 Síntese das entrevistas e personas · wireframes · marca e propriedade intelectual |
-| Carlos Eduardo Oliveira Ferreira Santos | — | 🎙️ Roteiro e recrutamento das entrevistas · planos de desenvolvimento e validação · formalização simulada |
-| Gabriel Luis Moreira Cantanhede | — | 📊 Concorrentes · proposta de valor e Business Model Canvas · viabilidade e simulação financeira |
-| Maike Gabriel Rosa | — | 📝 Documentos das entregas 2 e 3 · Personal BMC · relatório final |
+| Thales Maia Mendonca Negrao | [@Thalesbjp](https://github.com/Thalesbjp) | 🔎 Síntese das entrevistas e personas · wireframes · marca e propriedade intelectual |
+| Carlos Eduardo Oliveira Ferreira Santos | [@carlosofs](https://github.com/carlosofs) | 🎙️ Roteiro e recrutamento das entrevistas · planos de desenvolvimento e validação · formalização simulada |
+| Gabriel Luis Moreira Cantanhede | [@gabrlcant](https://github.com/gabrlcant) | 📊 Concorrentes · proposta de valor e Business Model Canvas · viabilidade e simulação financeira |
+| Maike Gabriel Rosa | [@oMaike](https://github.com/oMaike) | 📝 Documentos das entregas 2 e 3 · Personal BMC · relatório final |
 
 ---
 
