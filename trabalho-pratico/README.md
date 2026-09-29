@@ -158,7 +158,8 @@ trabalho-pratico/            TUDO O QUE É DA DISCIPLINA
     │   └── kit/             roteiro, folha de entrevista, formulário de recrutamento, modelo da ficha
     ├── testes-mvp/          testes do MVP com usuários (E4)
     └── prototipo/           wireframes (E3)
-docs/                        o software: requisitos, arquitetura, ADRs, API e marca
+docs/                        o software: requisitos, arquitetura, ADRs e marca
+rotas-api/                   as rotas da API por assunto, com as coleções do Insomnia/Postman
 backend/ · frontend/         o código (o "src/" do enunciado)
 ```
 

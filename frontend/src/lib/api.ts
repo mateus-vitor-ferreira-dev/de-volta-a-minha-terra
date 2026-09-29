@@ -1,7 +1,7 @@
 /**
  * Cliente HTTP da API. Front e API ficam na mesma origem (proxy /api), então o
  * cookie de sessão vai sozinho; aqui só repassamos o token CSRF do Spring Security.
- * Formato das rotas e dos erros: docs/api/README.md.
+ * Formato das rotas e dos erros: rotas-api/README.md.
  */
 export class ErroDaApi extends Error {
   constructor(
