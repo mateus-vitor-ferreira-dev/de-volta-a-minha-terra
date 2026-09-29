@@ -123,7 +123,7 @@ Fontes: as da seção 5, além de [Caronaê](https://caronae.org/), [O Tempo, 30
 | **Quem será entrevistado** | Passageiros (estudantes da UFLA de outras cidades, sem carro) e motoristas (estudantes ou servidores que oferecem carona) |
 | **Como encontrar** | Grupos de carona de Lavras, repúblicas, DCE e centros acadêmicos, colegas de cursos com muitos alunos de fora |
 | **Quantidade** | 10 entrevistas semiestruturadas (2 por integrante: cerca de 6 passageiros e 4 motoristas), complementadas por um questionário curto — acima do mínimo de 8 interações e 5 entrevistas |
-| **Registro** | Anotações ou gravação autorizada, guardadas em `evidencias/entrevistas-problema/`, sem dados pessoais desnecessários |
+| **Registro** | Anotações ou gravação autorizada, guardadas em `trabalho-pratico/pesquisa/entrevistas/`, sem dados pessoais desnecessários |
 
 **Perguntas iniciais** (baseadas no Anexo B do enunciado; o roteiro final é a issue [#30](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/30)):
 

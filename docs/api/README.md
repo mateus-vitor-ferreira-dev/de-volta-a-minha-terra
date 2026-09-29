@@ -14,7 +14,7 @@ Tudo o que é preciso para chamar cada rota da API no **Insomnia** ou no **Postm
 
 ## ⚡ Começando em 1 minuto
 
-1. Suba o banco e a API (veja [Rodando localmente](../README.md#-rodando-localmente)): a API fica em `http://localhost:8080`.
+1. Suba o banco e a API (veja [Rodando localmente](../../README.md#-rodando-localmente)): a API fica em `http://localhost:8080`.
 2. Importe a coleção:
    - **Insomnia:** *Import* → *From File* → escolha o `.json` desta pasta.
    - **Postman:** *Import* → arraste o `.json` desta pasta.
@@ -25,7 +25,7 @@ Tudo o que é preciso para chamar cada rota da API no **Insomnia** ou no **Postm
 
 ## 🔐 Como a autenticação funciona
 
-A API **não usa JWT nem `Authorization: Bearer`** ([ADR 0002](../docs/adr/0002-sessao-em-vez-de-jwt.md)). Ela usa dois cookies, que o Insomnia e o Postman guardam e reenviam sozinhos, como um navegador:
+A API **não usa JWT nem `Authorization: Bearer`** ([ADR 0002](../adr/0002-sessao-em-vez-de-jwt.md)). Ela usa dois cookies, que o Insomnia e o Postman guardam e reenviam sozinhos, como um navegador:
 
 | Cookie | Quem cria | Para que serve |
 |---|---|---|

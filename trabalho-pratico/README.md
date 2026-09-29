@@ -8,7 +8,7 @@ data: 29/09/2026
 
 **Disciplina:** Empreendedorismo em Sistemas de Informação — Prof. Johnatan Oliveira — UFLA, 2026/2
 
-**Período:** 29/09/2026 a 01/12/2026 · **Enunciado completo:** [`enunciado/Tp_Empreendedorismo_2026_2.pdf`](enunciado/Tp_Empreendedorismo_2026_2.pdf)
+**Período:** 29/09/2026 a 01/12/2026 · **Enunciado completo:** [`enunciado.pdf`](enunciado.pdf)
 
 Este guia resume o enunciado e liga cada exigência a uma tarefa do [board][board]. Na dúvida, **o enunciado vale mais que este resumo**.
 
@@ -43,11 +43,11 @@ Cada uma das cinco entregas vale **20%**. Na avaliação geral, os critérios pe
 
 | Marco | Data | Tema | Pasta | Tarefas |
 |---|---|---|---|---|
-| **E1** | **29/09** | Problema e oportunidade | [`entrega-01/`](entrega-01/) | [milestone E1][e1] |
-| **E2** | **13/10** | Validação do problema e mercado | [`entrega-02/`](entrega-02/) | [milestone E2][e2] |
-| **E3** | **27/10** | Proposta de valor, modelo de negócio e MVP | [`entrega-03/`](entrega-03/) | [milestone E3][e3] |
-| **E4** | **10/11** | MVP funcional e validação | [`entrega-04/`](entrega-04/) | [milestone E4][e4] |
-| **E5** | **01/12** | Entrega final e pitch | [`entrega-05/`](entrega-05/), [`relatorio-final/`](relatorio-final/), [`apresentacao/`](apresentacao/) | [milestone E5][e5] |
+| **E1** | **29/09** | Problema e oportunidade | [`entregas/entrega-01/`](entregas/entrega-01/) | [milestone E1][e1] |
+| **E2** | **13/10** | Validação do problema e mercado | `entregas/entrega-02/` | [milestone E2][e2] |
+| **E3** | **27/10** | Proposta de valor, modelo de negócio e MVP | `entregas/entrega-03/` | [milestone E3][e3] |
+| **E4** | **10/11** | MVP funcional e validação | `entregas/entrega-04/` | [milestone E4][e4] |
+| **E5** | **01/12** | Entrega final e pitch | `entregas/entrega-05/`, com o relatório final e o pitch | [milestone E5][e5] |
 
 O board usa **semanas de 7 dias** (Semana 1 = 29/09 a 05/10) e tem o campo **Entrega** para filtrar por marco.
 
@@ -92,7 +92,7 @@ Checklist do enunciado: seção 25. **Não precisa** de telas, logotipo ou solu�
 | Planejamento técnico mínimo, plano de desenvolvimento e **plano de validação do MVP** | [#43](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/43) | Carlos |
 | Documento com os 10 artefatos da seção 16.9 | [#44](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/44) | Maike |
 
-Boa parte já existe: o [documento de requisitos](requisitos.md) (priorização MoSCoW, escopo, critérios de aceite) e a [arquitetura](arquitetura.md) (planejamento técnico). A E3 precisa **reescrevê-los à luz das entrevistas**, não só copiá-los.
+Boa parte já existe: o [documento de requisitos](../docs/requisitos.md) (priorização MoSCoW, escopo, critérios de aceite) e a [arquitetura](../docs/arquitetura.md) (planejamento técnico). A E3 precisa **reescrevê-los à luz das entrevistas**, não só copiá-los.
 
 ### E4 — MVP funcional e validação (10/11)
 
@@ -133,7 +133,7 @@ O pacote final tem 21 itens (enunciado, seção 18.2). O relatório final e o re
 
 | Regra | Consequência | Como garantimos |
 |---|---|---|
-| Fabricar entrevistas, testes, dados ou evidências — **inclusive com IA** | **Nota zero** | Toda evidência vem de uma pessoa real e fica registrada em `evidencias/` |
+| Fabricar entrevistas, testes, dados ou evidências — **inclusive com IA** | **Nota zero** | Toda evidência vem de uma pessoa real e fica registrada em [`pesquisa/`](pesquisa/) |
 | Plágio ou cópia substancial | **Nota zero** | Toda fonte é citada com link |
 | Integrante sem participação comprovada | Nota individual reduzida | Cada integrante tem entrevistas, um teste do MVP e artefatos com o próprio nome no board |
 | Software sem relação com o problema validado | Penalização nos critérios centrais | Toda funcionalidade do MVP cita a hipótese que testa |
@@ -147,21 +147,22 @@ O pacote final tem 21 itens (enunciado, seção 18.2). O relatório final e o re
 ## 6. Como o repositório está organizado
 
 ```text
-docs/
-├── trabalho-pratico.md      este guia
-├── enunciado/               o PDF do trabalho
-├── entrega-01/ … entrega-05/ documentos de cada entrega (markdown + PDF enviado)
-├── relatorio-final/         relatório final (E5)
-├── apresentacao/            slides e roteiro do vídeo (E5)
-├── requisitos.md            requisitos do produto e padrões do projeto
-├── arquitetura.md           arquitetura do software
+trabalho-pratico/            TUDO O QUE É DA DISCIPLINA
+├── README.md                este guia
+├── enunciado.pdf            o trabalho
 ├── uso-de-ia.md             registro do uso de IA
-└── adr/                     decisões de arquitetura
-evidencias/                  entrevistas de problema e testes do MVP (anonimizados)
-prototipo/                   wireframes (E3)
-testes/                      roteiros e resultados de testes do MVP (E4)
-backend/ · frontend/         o software (o "src/" do enunciado)
+├── entregas/
+│   └── entrega-01/ …        documento de cada entrega: markdown + o PDF exatamente como foi enviado
+└── pesquisa/                evidências com pessoas reais (anonimizadas)
+    ├── entrevistas/         fichas participante-NN.md (E2)
+    │   └── kit/             roteiro, folha de entrevista, formulário de recrutamento, modelo da ficha
+    ├── testes-mvp/          testes do MVP com usuários (E4)
+    └── prototipo/           wireframes (E3)
+docs/                        o software: requisitos, arquitetura, ADRs, API e marca
+backend/ · frontend/         o código (o "src/" do enunciado)
 ```
+
+**Cada entrega ganha a sua pasta em `entregas/` quando começar**, com o documento em markdown e o PDF exatamente como foi enviado. Os checklists do enunciado estão nas seções 25 (E1), 26 (E2), 27 (E3) e 28 (E4); o pitch segue o Anexo D.
 
 O enunciado pede `src/` na raiz "ou similar": aqui o código fica em `backend/` e `frontend/`, como explicado no [README](../README.md).
 
