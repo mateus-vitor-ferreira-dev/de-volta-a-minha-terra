@@ -12,6 +12,18 @@ export interface EntrarEntrada {
   senha: string
 }
 
+export interface CadastrarEntrada {
+  nome: string
+  email: string
+  senha: string
+  aceitouTermos: boolean
+}
+
+/** Cria a conta e já abre a sessão. */
+export function cadastrar(entrada: CadastrarEntrada): Promise<Usuario> {
+  return api<Usuario>('/usuarios', { method: 'POST', body: JSON.stringify(entrada) })
+}
+
 export function entrar(entrada: EntrarEntrada): Promise<Usuario> {
   return api<Usuario>('/sessoes', { method: 'POST', body: JSON.stringify(entrada) })
 }

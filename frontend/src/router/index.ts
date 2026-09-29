@@ -13,6 +13,11 @@ const router = createRouter({
       name: 'entrar',
       component: () => import('@/features/autenticacao/paginas/PaginaEntrar.vue'),
     },
+    {
+      path: '/cadastro',
+      name: 'cadastro',
+      component: () => import('@/features/autenticacao/paginas/PaginaCadastro.vue'),
+    },
   ],
 })
 

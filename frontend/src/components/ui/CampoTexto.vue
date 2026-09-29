@@ -26,8 +26,11 @@ const idDescricao = computed(() => (props.erro || props.dica ? `${id}-descricao`
         v-bind="$attrs"
         :aria-invalid="erro ? 'true' : undefined"
         :aria-describedby="idDescricao"
-        class="min-h-12 w-full rounded-placa border-2 bg-neblina px-3.5 pt-3 pb-2.5 text-tinta transition-colors placeholder:text-apoio focus-visible:border-placa-texto"
-        :class="[erro ? 'border-erro' : 'border-linha', $slots.acao ? 'pr-14' : '']"
+        class="min-h-12 w-full rounded-placa border-2 bg-neblina px-3.5 pt-3 pb-2.5 text-tinta transition-colors placeholder:text-apoio"
+        :class="[
+          erro ? 'border-erro' : 'border-linha focus-visible:border-placa-texto',
+          $slots.acao ? 'pr-14' : '',
+        ]"
       />
       <div v-if="$slots.acao" class="absolute inset-y-0 right-1 flex items-center">
         <slot name="acao" />

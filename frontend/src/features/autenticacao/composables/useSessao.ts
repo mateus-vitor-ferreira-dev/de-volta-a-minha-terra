@@ -5,8 +5,10 @@ import { ErroDaApi } from '@/lib/api'
 
 import {
   buscarUsuarioLogado,
+  cadastrar as cadastrarNaApi,
   entrar as entrarNaApi,
   sair as sairNaApi,
+  type CadastrarEntrada,
   type EntrarEntrada,
   type Usuario,
 } from '../api'
@@ -17,6 +19,10 @@ export const useSessao = defineStore('sessao', () => {
 
   async function entrar(entrada: EntrarEntrada) {
     usuario.value = await entrarNaApi(entrada)
+  }
+
+  async function cadastrar(entrada: CadastrarEntrada) {
+    usuario.value = await cadastrarNaApi(entrada)
   }
 
   async function sair() {
@@ -34,5 +40,5 @@ export const useSessao = defineStore('sessao', () => {
     }
   }
 
-  return { usuario, entrar, sair, carregar }
+  return { usuario, entrar, cadastrar, sair, carregar }
 })
