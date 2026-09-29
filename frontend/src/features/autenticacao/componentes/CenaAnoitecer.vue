@@ -18,10 +18,9 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
 
 /**
  * Abertura das telas de conta: a rodovia ao anoitecer, vista de quem dirige. O carro segue
- * para a casa amarela no fim da estrada; a placa da marca fica no acostamento da esquerda, com a luz da
- * casa acendendo. É o único lugar onde a casa do logo brilha; no logo em si ela é chapada.
+ * para a casa amarela no fim da estrada; a placa da marca fica no acostamento da esquerda.
  *
- * Tudo mora no mesmo sistema de coordenadas (400 x 260), então placa, luz e paisagem
+ * Tudo mora no mesmo sistema de coordenadas (400 x 260), então placa e paisagem
  * continuam alinhadas em qualquer tamanho de tela. A arte fica inteira, presa embaixo:
  * em tela alta sobra céu em cima; em tela larga a serra continua além das bordas.
  */
@@ -45,12 +44,6 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
           <stop offset="0.92" stop-color="#8a7fb0" />
           <stop offset="1" stop-color="#e3a47e" />
         </linearGradient>
-        <radialGradient id="luz-de-casa">
-          <stop offset="0" stop-color="#ffd666" stop-opacity="0.6" />
-          <stop offset="0.4" stop-color="#f2b51c" stop-opacity="0.28" />
-          <stop offset="0.74" stop-color="#f2b51c" stop-opacity="0.08" />
-          <stop offset="1" stop-color="#f2b51c" stop-opacity="0" />
-        </radialGradient>
         <linearGradient id="poste" x1="0" x2="1">
           <stop offset="0" stop-color="#5d6862" />
           <stop offset="0.45" stop-color="#9aa59f" />
@@ -83,8 +76,6 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
       <!-- A placa no acostamento da esquerda -->
       <rect x="101" y="192" width="4" height="42" fill="url(#poste)" />
       <image :href="placa" x="44" y="150" width="118" height="44" class="placa" />
-      <!-- A luz acende na casa da placa -->
-      <circle class="luz-de-casa" cx="61.1" cy="180.8" r="41" fill="url(#luz-de-casa)" />
     </svg>
 
     <p
@@ -103,34 +94,5 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
 
 .placa {
   filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.4));
-}
-
-.luz-de-casa {
-  mix-blend-mode: screen;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .luz-de-casa {
-    animation: acender 1.4s cubic-bezier(0.3, 0, 0.2, 1) 0.5s both;
-  }
-
-  @keyframes acender {
-    0% {
-      opacity: 0;
-      scale: 0.5;
-    }
-    18% {
-      opacity: 0.55;
-    }
-    26% {
-      opacity: 0.2;
-    }
-    100% {
-      opacity: 1;
-      scale: 1;
-    }
-  }
 }
 </style>
