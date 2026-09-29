@@ -1,6 +1,7 @@
 package br.com.devoltaaminhaterra.cidade
 
 import br.com.devoltaaminhaterra.compartilhado.erro.ErroDeNegocio
+import br.com.devoltaaminhaterra.compartilhado.texto.BuscaSemAcento
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -17,7 +18,7 @@ class CidadeController(
     fun buscarCidades(
         @RequestParam(defaultValue = "") busca: String,
     ): List<CidadeResposta> {
-        if (normalizarParaBusca(busca).length !in MINIMO_DE_LETRAS..MAXIMO_DE_LETRAS) {
+        if (BuscaSemAcento.normalizar(busca).length !in MINIMO_DE_LETRAS..MAXIMO_DE_LETRAS) {
             throw ErroDeNegocio(
                 HttpStatus.BAD_REQUEST,
                 "DADOS_INVALIDOS",

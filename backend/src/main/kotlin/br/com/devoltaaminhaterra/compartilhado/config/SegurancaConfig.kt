@@ -38,7 +38,7 @@ class SegurancaConfig(
         http
             .authorizeHttpRequests {
                 it.requestMatchers("/actuator/health").permitAll()
-                it.requestMatchers(HttpMethod.GET, "/api/csrf", "/api/cidades").permitAll()
+                it.requestMatchers(HttpMethod.GET, "/api/csrf", "/api/cidades", "/api/faculdades").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/sessoes").permitAll()
                 it.requestMatchers("/error").permitAll()
                 it.anyRequest().authenticated()

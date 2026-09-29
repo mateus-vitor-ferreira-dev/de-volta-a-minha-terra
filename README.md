@@ -136,7 +136,7 @@ O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informaç�
 
 **O código fala a língua do negócio.** Tabelas, classes e variáveis usam o **glossário do domínio**, em português sem acento: `Viagem`/`viagens`, `ViagemRecorrente`, `Reserva`, `precoCentavos`, `partidaEm`. Motorista e passageiro são **papéis** do mesmo usuário (`motorista_id`, `passageiro_id`), não tabelas. Termo novo entra no glossário antes de entrar no código (seção 11.2 dos requisitos).
 
-**O esquema do banco é das migrations, nunca do Hibernate.** `ddl-auto=validate`: se uma entidade não bater com o banco, a aplicação nem sobe. Migrations do Flyway com nome explícito (`V008__criar_tabela_viagens.sql`), uma mudança por arquivo, e **migration aplicada nunca é editada**.
+**O esquema do banco é das migrations, nunca do Hibernate.** `ddl-auto=validate`: se uma entidade não bater com o banco, a aplicação nem sobe. Migrations do Flyway com nome explícito (`V011__criar_tabela_viagens.sql`), uma mudança por arquivo, e **migration aplicada nunca é editada**.
 
 **Dados pessoais não vão para o log.** Logs registram IDs, nunca e-mail, telefone ou chave Pix. Excluir a conta anonimiza nome, e-mail, WhatsApp e Pix e mantém as reservas antigas como histórico, sem dado pessoal (RNF01, LGPD).
 
@@ -270,6 +270,7 @@ Na dúvida entre backend e frontend, pergunte: **"isso é uma regra?"** Se for, 
 
 | Quero… | Vou para | Tarefas no board |
 |---|---|---|
+| Atualizar a lista de cidades do IBGE ou de faculdades do e-MEC | `backend/scripts/` (gera a migration de carga; veja os ADRs 0003 e 0004) | [#4] |
 | Criar ou mudar uma tabela | `backend/src/main/resources/db/migration/` (migration **nova**, nunca editar uma aplicada) | [#4], [#2] |
 | Cadastro, login, sessão, bloqueio | `backend/.../usuario/`, `backend/.../sessao/`, `backend/.../compartilhado/config/` e `frontend/src/features/autenticacao/` | [#2] |
 | Perfil, WhatsApp, Pix, exclusão de conta | `backend/.../usuario/` e `frontend/src/features/perfil/` | [#5], [#19] |
@@ -319,6 +320,7 @@ de-volta-a-minha-terra/
 │       │   ├── sessao/                     login, logout, bloqueio por tentativas
 │       │   ├── verificacao/                e-mail institucional e selo
 │       │   ├── cidade/                     busca de cidades do IBGE
+│       │   ├── faculdade/                  faculdades por cidade (e-MEC)
 │       │   ├── viagem/                     única, recorrente, busca, detalhes, divisão
 │       │   ├── reserva/                    reservar, contato, cancelar, remover
 │       │   └── rota/                       Minha rota
