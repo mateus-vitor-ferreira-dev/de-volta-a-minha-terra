@@ -1,0 +1,73 @@
+name: ✨ Funcionalidade
+description: Algo novo que o motorista ou o passageiro vai conseguir fazer
+labels: ["tipo:feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Descreva pelo **resultado para quem usa a plataforma**, não pela tarefa técnica.
+        Depois de criar, coloque a issue no [board](https://github.com/users/mateus-vitor-ferreira-dev/projects/6) e preencha Área, Estimativa, Prioridade e Semana.
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual o problema?
+      description: O que hoje falta ou atrapalha. Sem falar de solução ainda.
+      placeholder: Hoje o passageiro não sabe quanto vai pagar antes de reservar.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposta
+    attributes:
+      label: O que fazer
+      description: A solução em poucas frases. Diga o pacote do backend, a pasta do front (src/features/…) e as rotas da API.
+    validations:
+      required: true
+
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceite
+      description: Copie os critérios do documento de requisitos. Cada linha precisa dar para responder sim ou não.
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+
+  - type: input
+    id: requisitos
+    attributes:
+      label: Requisitos
+      description: Os códigos atendidos, de docs/requisitos.md.
+      placeholder: RF07, RN05
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área principal
+      options:
+        - Full-stack
+        - Back
+        - Front
+        - Infra
+        - Teste
+        - Documentação
+    validations:
+      required: true
+
+  - type: dropdown
+    id: estimativa
+    attributes:
+      label: Estimativa
+      description: "P: até meio dia · M: 1 a 2 dias · G: 3 dias ou mais · GG: precisa ser quebrada"
+      options:
+        - P
+        - M
+        - G
+        - GG
+    validations:
+      required: false
