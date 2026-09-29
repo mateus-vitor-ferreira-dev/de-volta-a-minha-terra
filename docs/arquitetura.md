@@ -128,7 +128,7 @@ Cada pasta de funcionalidade no front segue o mesmo formato: `paginas/` (rotas),
 > `dominios_institucionais` e `emails_pendentes` são termos novos: entram no glossário (seção 11.2 dos requisitos) antes do código.
 
 ```sql
--- V003__criar_tabela_usuarios.sql
+-- V002__criar_tabela_usuarios.sql
 create table usuarios (
     id                     bigint generated always as identity primary key,
     nome                   varchar(120) not null,
@@ -216,7 +216,7 @@ select coalesce(sum(vagas), 0) from reservas where viagem_id = :viagemId and sta
 
 Duas pessoas disputando a última vaga ficam em fila no `for update`: a segunda lê o total já atualizado e recebe 409.
 
-**Ordem das migrations:** `V001__criar_tabela_cidades` · `V002__carregar_cidades_ibge` · `V003__criar_tabela_usuarios` · `V004__criar_tabelas_spring_session` · `V005__criar_tabela_dominios_institucionais` · `V006__criar_tabela_verificacoes_universitarias` · `V007__criar_tabela_viagens_recorrentes` · `V008__criar_tabela_viagens` · `V009__criar_tabela_reservas` · `V010__criar_tabela_emails_pendentes` · `V011__criar_tabela_shedlock`.
+**Ordem das migrations:** `V001__criar_tabela_cidades` · `V002__criar_tabela_usuarios` · `V003__criar_tabelas_spring_session` · `V004__carregar_cidades_ibge` · `V005__criar_tabela_dominios_institucionais` · `V006__criar_tabela_verificacoes_universitarias` · `V007__criar_tabela_viagens_recorrentes` · `V008__criar_tabela_viagens` · `V009__criar_tabela_reservas` · `V010__criar_tabela_emails_pendentes` · `V011__criar_tabela_shedlock`.
 
 ## 6. API
 
@@ -226,6 +226,7 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 
 | Método | Rota | Acesso | Descrição | Requisitos |
 |---|---|---|---|---|
+| GET | `/api/csrf` | público | grava o cookie `XSRF-TOKEN` e devolve o token CSRF | RNF02 |
 | POST | `/api/usuarios` | público | cadastro com aceite dos termos | RF01, RNF01 |
 | POST | `/api/sessoes` | público | login (bloqueia após 5 falhas) | RF01, RNF02 |
 | DELETE | `/api/sessoes/atual` | autenticado | logout | RF01 |
@@ -265,7 +266,7 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | GET | `/api/usuarios/eu/viagens` | autenticado | viagens anunciadas com passageiros e contatos | RF08, RF12 |
 | GET | `/api/usuarios/eu/reservas` | autenticado | reservas do passageiro | RF12 |
 
-Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há vagas suficientes" }`) com status HTTP coerente: 400 validação, 401 sem sessão, 403 sem permissão, 404 inexistente, 409 conflito de regra de negócio.
+Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há vagas suficientes" }`) com status HTTP coerente: 400 validação, 401 sem sessão, 403 sem permissão, 404 inexistente, 409 conflito de regra de negócio, 423 login bloqueado (RNF02). Corpo, cabeçalhos e respostas de cada rota, prontos para o Insomnia e o Postman, ficam em [`rotas-api/`](../rotas-api/).
 
 ## 7. Segurança e conformidade
 
@@ -282,7 +283,7 @@ O projeto é o trabalho prático de Empreendedorismo em SI (UFLA), com cinco ent
 
 | Semana | Período | Entregas de software | Marco |
 |---|---|---|---|
-| 1 | 29/09 – 05/10 | Repositório e CI ✅, deploy (Vercel + Railway + proxy), V001–V004, cadastro e login (RF01) | Login em produção |
+| 1 | 29/09 – 05/10 | Repositório e CI ✅, deploy (Vercel + Railway + proxy), V001–V003, cadastro e login (RF01) | Login em produção |
 | 2 | 06/10 – 12/10 | Perfil com WhatsApp e Pix (RF02), anunciar viagem única (RF03) | Viagem anunciada em produção |
 | 3 | 13/10 – 19/10 | Busca com filtro por faculdade (RF05), detalhes (RF06) | Revisão do escopo com as evidências da E2 |
 | 4 | 20/10 – 26/10 | Reservar com trava da última vaga (RF07), valor + Pix + WhatsApp (RF08) | **Fluxo principal completo** |
@@ -319,7 +320,7 @@ Quando deixa de bastar: o limite de **100 e-mails/dia** da Resend é o primeiro 
 | Reserva dupla da última vaga | ALTO | `SELECT ... FOR UPDATE` + teste de concorrência com Testcontainers |
 | E-mails caindo em spam | MEDIO | Domínio próprio com SPF/DKIM na Resend desde a semana 2 |
 | Consumo de memória da JVM no Railway | MEDIO | Imagem com JRE, limites de heap, Actuator para acompanhar |
-| Carga inicial das 5.570 cidades | BAIXO | Script que gera `V002` a partir da API de localidades do IBGE, versionado no repositório |
+| Carga inicial das 5.570 cidades | BAIXO | Script que gera `V004` a partir da API de localidades do IBGE, versionado no repositório |
 
 ## 11. Primeiros passos
 
@@ -328,8 +329,8 @@ Quando deixa de bastar: o limite de **100 e-mails/dia** da Resend é o primeiro 
 3. Gerar o frontend: `npx create-vue@latest --ts --router --pinia --vitest --eslint --prettier --bare frontend` e adicionar Tailwind: `npm i -D tailwindcss @tailwindcss/vite`.
 4. Adicionar o ktlint ao Gradle e o workflow `ci.yml` rodando lint e testes dos dois projetos em todo PR.
 5. Subir o Postgres local com `docker compose up -d --wait` (porta **5434**, para não colidir com outros Postgres da máquina).
-6. Escrever `V001__criar_tabela_cidades.sql` e o script do IBGE que gera `V002__carregar_cidades_ibge.sql`.
-7. `feature/rf01-cadastro-e-login-de-usuarios`: `V003`, `V004`, configuração de segurança, cadastro, login e logout com testes de integração.
+6. Escrever `V001__criar_tabela_cidades.sql` e o script do IBGE que gera `V004__carregar_cidades_ibge.sql`.
+7. `feature/rf01-cadastro-e-login`: `V002`, `V003`, configuração de segurança, cadastro, login e logout com testes de integração.
 8. Criar os projetos na Vercel (raiz `frontend/`, `vercel.json` com o rewrite) e no Railway (raiz `backend/`, Dockerfile, Postgres, variáveis).
 9. Configurar domínio, Resend (SPF/DKIM) e Sentry.
 10. Abrir o PR da semana 1 para a `develop` e validar o marco "login funcionando em produção".
