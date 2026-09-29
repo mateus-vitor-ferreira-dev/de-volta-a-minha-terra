@@ -75,7 +75,10 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
 
       <!-- A placa no acostamento da esquerda -->
       <rect x="101" y="192" width="4" height="42" fill="url(#poste)" />
-      <image :href="placa" x="44" y="150" width="118" height="44" class="placa" />
+      <!-- Virada para a pista: o lado de perto da rodovia fica mais estreito e mais alto, como em perspectiva -->
+      <g transform="translate(103 194) skewY(-7) scale(0.8 1) translate(-103 -194)">
+        <image :href="placa" x="44" y="150" width="118" height="44" class="placa" />
+      </g>
     </svg>
 
     <p
