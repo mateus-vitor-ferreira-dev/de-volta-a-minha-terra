@@ -1,16 +1,26 @@
 # Participante NN
 
-<!-- Copie para participante-NN.md e preencha no dia da entrevista. Sem nome, telefone ou e-mail da pessoa. Nada inventado. -->
+<!-- Copie para participante-NN.md e preencha no dia da entrevista, ou gere pelo entrevista.html. Sem nome, telefone ou e-mail da pessoa. Nada inventado. -->
 
-**Data:** AAAA-MM-DD · **Entrevistador:** · **Formato:** presencial / chamada · **Gravação:** sim / não
+**Data:** AAAA-MM-DD · **Entrevistador:** · **Formato:** presencial / chamada · **Duração:** min · **Gravação:** sim / não · **Consentimento:** sim
 
 **Perfil:** passageiro / motorista · curso: · origem (região e distância): · viaja a cada:
 
-## A última viagem
+## Respostas
 
-Como foi, como achou o transporte, quanto tempo levou, quanto pagou e o que deu errado.
+### 1. A última viagem
 
-## O que mais incomoda e como escolhe
+### 2. O que foi mais difícil
+
+### 3. Frequência e vezes em que não conseguiu ir
+
+### 4. Como escolhe entre as opções
+
+### 5. Já pagou por serviço ou aplicativo
+
+### Só para quem dirige
+
+### Indicações
 
 ## Frases da pessoa
 

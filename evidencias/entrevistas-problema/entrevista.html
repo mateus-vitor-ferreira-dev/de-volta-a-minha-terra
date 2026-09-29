@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrevista de problema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<style>
+/*
+ * Folha de entrevista da E2 (roteiro.md). Abre direto do arquivo, sem servidor.
+ * As anotações ficam só no localStorage deste navegador, por participante, e saem
+ * como participante-NN.md no formato de _modelo-participante.md.
+ */
+:root {
+  --placa: #0a5c3c;
+  --placa-texto: #0a5c3c;
+  --ipe: #f2b51c;
+  --tinta: #231a15;
+  --neblina: #eef1ec;
+  --superficie: #ffffff;
+  --apoio: #5c6b62;
+  --linha: #d5dcd4;
+  --erro: #b3261e;
+  --alerta: #8a5a00;
+  --foco: #0a5c3c;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --placa-texto: #6fcf9b;
+    --tinta: #e8ede8;
+    --neblina: #101814;
+    --superficie: #18231d;
+    --apoio: #9aa89f;
+    --linha: #2a3830;
+    --erro: #ff8a80;
+    --alerta: #f2b51c;
+    --foco: #f2b51c;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--neblina);
+  color: var(--tinta);
+  font: 17px/1.5 "Overpass", "Segoe UI", system-ui, sans-serif;
+}
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+
+/* Barra fixa: participante, cronômetro e salvamento, sempre à vista durante a conversa */
+.barra {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 10px 16px;
+  background: var(--placa); color: #fff;
+}
+.barra h1 { font-size: 18px; font-weight: 800; margin-right: auto; }
+.barra select { font: inherit; font-weight: 700; border-radius: 8px; border: 0; padding: 6px 8px; }
+.cronometro { display: flex; align-items: center; gap: 8px; }
+.cronometro output {
+  font-variant-numeric: tabular-nums; font-weight: 800; font-size: 20px; min-width: 3.2em; text-align: right;
+}
+.cronometro output.passou { color: var(--ipe); }
+.barra button {
+  font: inherit; font-weight: 700; cursor: pointer;
+  border: 2px solid #fff; background: transparent; color: #fff; border-radius: 8px; padding: 4px 12px; min-height: 36px;
+}
+.salvo { font-size: 14px; opacity: .9; min-width: 9em; }
+
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 64px; display: grid; gap: 20px; }
+#ficha { display: grid; gap: 20px; }
+section.bloco {
+  background: var(--superficie); border: 1px solid var(--linha); border-radius: 14px;
+  padding: 18px; display: grid; gap: 14px;
+}
+.bloco > h2 { font-size: 20px; font-weight: 800; }
+.dica { color: var(--apoio); font-size: 15px; }
+
+.consentimento {
+  border-left: 4px solid var(--ipe); padding: 10px 14px; background: var(--neblina); border-radius: 0 8px 8px 0;
+  font-size: 18px;
+}
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+label.campo { display: grid; gap: 4px; font-weight: 700; font-size: 15px; }
+input[type="text"], input[type="date"], select.campo, textarea {
+  font: inherit; font-weight: 400; color: var(--tinta); background: var(--neblina);
+  border: 2px solid var(--linha); border-radius: 8px; padding: 8px 10px; width: 100%;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible { border-color: var(--placa-texto); outline-offset: 1px; }
+textarea { min-height: 88px; resize: vertical; line-height: 1.45; }
+.marcar { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
+.marcar input { width: 22px; height: 22px; accent-color: var(--placa); }
+
+.pergunta { display: grid; gap: 6px; }
+.pergunta h3 { font-size: 18px; font-weight: 800; display: flex; gap: 10px; }
+.pergunta h3 span.numero {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--placa); color: #fff; font-size: 15px;
+}
+.pergunta .cobre { color: var(--apoio); font-size: 14px; }
+.so-motorista[hidden] { display: none; }
+
+.hipoteses { display: grid; gap: 14px; }
+.hipotese { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--linha); }
+.hipotese:first-child { border-top: 0; padding-top: 0; }
+.hipotese p { font-weight: 700; font-size: 15px; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.opcoes label {
+  cursor: pointer; border: 2px solid var(--linha); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 700;
+}
+.opcoes input { position: absolute; opacity: 0; pointer-events: none; }
+.opcoes input:checked + span { color: var(--placa-texto); }
+.opcoes label:has(input:checked) { border-color: var(--placa-texto); background: color-mix(in srgb, var(--placa-texto) 12%, transparent); }
+.opcoes label:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+.hipotese input[type="text"] { font-size: 15px; }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.botao {
+  font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; padding: 8px 18px; border-radius: 8px;
+  border: 2px solid var(--placa-texto); background: transparent; color: var(--placa-texto);
+}
+.botao.principal {
+  background: var(--placa); color: #fff; border-color: var(--placa);
+  box-shadow: inset 0 0 0 2px var(--placa), inset 0 0 0 4px rgb(255 255 255 / .9);
+}
+.botao.perigo { border-color: var(--erro); color: var(--erro); }
+.aviso { font-size: 15px; font-weight: 700; color: var(--placa-texto); min-height: 1.5em; }
+.confirmacao { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--erro); font-weight: 700; }
+.confirmacao[hidden] { display: none; }
+pre#previa {
+  margin: 0; max-height: 280px; overflow: auto; white-space: pre-wrap; font-size: 13px;
+  background: var(--neblina); border: 1px solid var(--linha); border-radius: 8px; padding: 12px;
+}
+
+@media (max-width: 560px) {
+  .barra h1 { width: 100%; }
+}
+@media print {
+  .barra, .acoes, #previa { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <h1>Entrevista de problema</h1>
+  <label>Participante
+    <select id="participante" aria-label="Número do participante"></select>
+  </label>
+  <div class="cronometro">
+    <output id="tempo" aria-live="off">0:00</output>
+    <button type="button" id="botao-tempo">Começar</button>
+  </div>
+  <span class="salvo" id="salvo" aria-live="polite"></span>
+</header>
+
+<main>
+  <form id="ficha" autocomplete="off" onsubmit="return false">
+
+  <section class="bloco" aria-labelledby="t-abertura">
+    <h2 id="t-abertura">Antes de começar</h2>
+    <p class="consentimento">"É para um trabalho da UFLA sobre como os estudantes voltam para casa. São 5 minutinhos, sem anotar seu nome. Posso gravar o áudio só para não esquecer?"</p>
+    <label class="marcar"><input type="checkbox" name="consentimento"> Finalidade explicada e a pessoa concordou</label>
+    <label class="marcar"><input type="checkbox" name="gravacao"> Gravação autorizada (o áudio fica fora do repositório)</label>
+    <p class="dica">Não fale do aplicativo durante a conversa. Pergunte pelo passado ("da última vez…") e, se a resposta vier vaga, peça um exemplo.</p>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-perfil">
+    <h2 id="t-perfil">Quem é</h2>
+    <div class="grade">
+      <label class="campo">Entrevistador
+        <select class="campo" name="entrevistador">
+          <option value="">Escolha</option>
+          <option>Mateus</option><option>Thales</option><option>Carlos</option><option>Gabriel</option><option>Maike</option>
+        </select>
+      </label>
+      <label class="campo">Data <input type="date" name="data"></label>
+      <label class="campo">Formato
+        <select class="campo" name="formato"><option>presencial</option><option>chamada</option></select>
+      </label>
+      <label class="campo">Papel
+        <select class="campo" name="papel" id="papel">
+          <option value="">Escolha</option><option>passageiro</option><option>motorista</option><option>os dois</option>
+        </select>
+      </label>
+      <label class="campo">Curso <input type="text" name="curso" placeholder="ex.: Agronomia, 5º período"></label>
+      <label class="campo">Origem <input type="text" name="origem" placeholder="região e distância, ex.: sul de MG, 180 km"></label>
+      <label class="campo">Viaja a cada <input type="text" name="frequencia" placeholder="ex.: 15 dias"></label>
+    </div>
+    <p class="dica">Sem nome, telefone ou e-mail da pessoa.</p>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-perguntas">
+    <h2 id="t-perguntas">Perguntas</h2>
+    <div id="perguntas"></div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-frases">
+    <h2 id="t-frases">Frases da pessoa</h2>
+    <p class="dica">Frases exatas que mostram bem o problema. Uma por linha.</p>
+    <textarea name="frases" aria-labelledby="t-frases"></textarea>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-hipoteses">
+    <h2 id="t-hipoteses">Hipóteses</h2>
+    <p class="dica">Preencha logo depois da conversa. Marque só o que apareceu num relato real.</p>
+    <div class="hipoteses" id="hipoteses"></div>
+  </section>
+
+  </form>
+
+  <section class="bloco" aria-labelledby="t-fim">
+    <h2 id="t-fim">Terminou? Gere a ficha</h2>
+    <p class="dica">Baixe o arquivo e coloque em <code>evidencias/entrevistas-problema/</code>, ou copie e cole no seu <code>participante-NN.md</code>. As anotações ficam salvas só neste navegador até você limpar.</p>
+    <div class="acoes">
+      <button type="button" class="botao principal" id="baixar">Baixar participante-01.md</button>
+      <button type="button" class="botao" id="copiar">Copiar ficha</button>
+      <button type="button" class="botao perigo" id="limpar">Limpar esta entrevista</button>
+    </div>
+    <div class="confirmacao" id="confirmacao" hidden>
+      Apagar as anotações do participante <span id="confirmacao-numero"></span>?
+      <button type="button" class="botao perigo" id="confirmar-limpar">Apagar</button>
+      <button type="button" class="botao" id="cancelar-limpar">Cancelar</button>
+    </div>
+    <p class="aviso" id="aviso" aria-live="polite"></p>
+    <pre id="previa" aria-label="Prévia da ficha"></pre>
+  </section>
+</main>
+
+<script>
+const PERGUNTAS = [
+  { chave: 'viagem', titulo: 'A última viagem', texto: 'Me conta da última vez que você foi para casa: como você foi e como achou esse transporte?', cobre: 'situação real, comportamento atual, ferramentas, esforço' },
+  { chave: 'dificil', titulo: 'O que foi mais difícil', texto: 'O que foi mais difícil?', cobre: 'intensidade, insatisfação com as alternativas' },
+  { chave: 'frequencia', titulo: 'Frequência e vezes em que não conseguiu ir', texto: 'Com que frequência você viaja? Já quis ir e não conseguiu?', cobre: 'frequência, consequências' },
+  { chave: 'escolha', titulo: 'Como escolhe entre as opções', texto: 'Quando tem mais de uma opção, o que faz você escolher uma?', cobre: 'critérios de escolha' },
+  { chave: 'pagou', titulo: 'Já pagou por serviço ou aplicativo', texto: 'Já pagou algum serviço ou aplicativo para resolver isso?', cobre: 'custo' },
+  { chave: 'motorista', titulo: 'Só para quem dirige', texto: 'Como você acha quem vai com você e define quanto cada um paga?', cobre: 'só para motorista', soMotorista: true },
+  { chave: 'indicacoes', titulo: 'Indicações', texto: 'Conhece mais alguém que viaja muito ou dá carona?', cobre: 'anote só o perfil, nunca o contato' },
+];
+const HIPOTESES = [
+  'H1: viaja 2+ vezes por mês e tem dificuldade de achar transporte',
+  'H2: mais afetados não têm carro e moram a até 300 km',
+  'H3: falta confiança, horário fixo e preço combinado antes',
+  'H4: um lugar por rota, com viagens semanais, ajudaria',
+  'H5: motorista anunciaria viagem fixa se for só divisão de custos',
+  'H6: passageiro não pagaria taxa à plataforma',
+];
+const RESULTADOS = ['Confirma', 'Enfraquece', 'Não apareceu'];
+const DURACAO_ALVO = 5 * 60;
+const PREFIXO = 'entrevista-e2:';
+
+const $ = (id) => document.getElementById(id);
+
+/** Número que aparece na bolinha: 1 a 5 nas perguntas do roteiro, M para motorista, + no fecho. */
+function marcadorDaPergunta(pergunta, indice) {
+  if (pergunta.soMotorista) return 'M';
+  return indice < 5 ? String(indice + 1) : '+';
+}
+const ficha = $('ficha');
+const doisDigitos = (n) => String(n).padStart(2, '0');
+
+// Monta participantes, perguntas e hipóteses
+for (let n = 1; n <= 20; n++) $('participante').add(new Option(doisDigitos(n), doisDigitos(n)));
+$('perguntas').innerHTML = PERGUNTAS.map((p, i) => `
+  <div class="pergunta${p.soMotorista ? ' so-motorista' : ''}" ${p.soMotorista ? 'data-so-motorista' : ''}>
+    <h3><span class="numero">${marcadorDaPergunta(p, i)}</span><label for="q-${p.chave}">${p.texto}</label></h3>
+    <p class="cobre">${p.cobre}</p>
+    <textarea id="q-${p.chave}" name="q-${p.chave}"></textarea>
+  </div>`).join('');
+$('hipoteses').innerHTML = HIPOTESES.map((h, i) => `
+  <div class="hipotese" role="group" aria-labelledby="h${i}">
+    <p id="h${i}">${h}</p>
+    <div class="opcoes">${RESULTADOS.map((r) => `
+      <label><input type="radio" name="h${i}" value="${r}"><span>${r}</span></label>`).join('')}
+    </div>
+    <input type="text" name="h${i}-porque" placeholder="Por quê: o que a pessoa contou" aria-label="Por quê, ${h.slice(0, 2)}">
+  </div>`).join('');
+
+// Armazenamento: localStorage pode falhar (janela anônima, bloqueio); a página funciona igual
+const armazenamento = {
+  ler(chave) { try { return JSON.parse(localStorage.getItem(PREFIXO + chave)); } catch { return null; } },
+  gravar(chave, valor) { try { localStorage.setItem(PREFIXO + chave, JSON.stringify(valor)); return true; } catch { return false; } },
+  apagar(chave) { try { localStorage.removeItem(PREFIXO + chave); } catch {} },
+};
+
+let segundos = 0;
+let intervalo = null;
+
+function participanteAtual() { return $('participante').value; }
+
+function coletar() {
+  const dados = { segundos };
+  for (const campo of ficha.elements) {
+    if (!campo.name) continue;
+    if (campo.type === 'checkbox') dados[campo.name] = campo.checked;
+    else if (campo.type === 'radio') { if (campo.checked) dados[campo.name] = campo.value; }
+    else dados[campo.name] = campo.value;
+  }
+  return dados;
+}
+
+function preencher(dados) {
+  ficha.reset();
+  ficha.elements.data.value = new Date().toISOString().slice(0, 10);
+  segundos = 0;
+  if (dados) {
+    for (const campo of ficha.elements) {
+      if (!campo.name || !(campo.name in dados)) continue;
+      if (campo.type === 'checkbox') campo.checked = !!dados[campo.name];
+      else if (campo.type === 'radio') campo.checked = dados[campo.name] === campo.value;
+      else campo.value = dados[campo.name];
+    }
+    segundos = dados.segundos || 0;
+  }
+  pararCronometro();
+  mostrarTempo();
+  ajustarMotorista();
+  atualizarPrevia();
+}
+
+function salvar() {
+  const ok = armazenamento.gravar(participanteAtual(), coletar());
+  armazenamento.gravar('ultimo', participanteAtual());
+  const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  $('salvo').textContent = ok ? `Salvo às ${hora}` : 'Não dá para salvar neste navegador: não feche a aba';
+  atualizarPrevia();
+}
+
+function ajustarMotorista() {
+  const papel = ficha.elements.papel.value;
+  const mostrar = papel === '' || papel === 'motorista' || papel === 'os dois';
+  document.querySelectorAll('[data-so-motorista]').forEach((el) => { el.hidden = !mostrar; });
+}
+
+// Cronômetro: só conta enquanto está rodando; o tempo é salvo com a ficha
+function mostrarTempo() {
+  $('tempo').textContent = `${Math.floor(segundos / 60)}:${doisDigitos(segundos % 60)}`;
+  $('tempo').classList.toggle('passou', segundos > DURACAO_ALVO);
+}
+function pararCronometro() {
+  clearInterval(intervalo);
+  intervalo = null;
+  $('botao-tempo').textContent = segundos ? 'Continuar' : 'Começar';
+}
+$('botao-tempo').addEventListener('click', () => {
+  if (intervalo) { pararCronometro(); salvar(); return; }
+  intervalo = setInterval(() => { segundos++; mostrarTempo(); if (segundos % 15 === 0) salvar(); }, 1000);
+  $('botao-tempo').textContent = 'Pausar';
+});
+
+// Ficha no formato de _modelo-participante.md
+function gerarMarkdown() {
+  const d = coletar();
+  const v = (texto, padrao = '') => (texto || '').trim() || padrao;
+  const minutos = Math.max(1, Math.round((d.segundos || 0) / 60));
+  const linhas = [
+    `# Participante ${participanteAtual()}`,
+    '',
+    `**Data:** ${v(d.data)} · **Entrevistador:** ${v(d.entrevistador)} · **Formato:** ${v(d.formato)} · **Duração:** ${d.segundos ? minutos + ' min' : ''} · **Gravação:** ${d.gravacao ? 'sim' : 'não'} · **Consentimento:** ${d.consentimento ? 'sim' : 'não registrado'}`,
+    '',
+    `**Perfil:** ${v(d.papel)} · curso: ${v(d.curso)} · origem: ${v(d.origem)} · viaja a cada: ${v(d.frequencia)}`,
+    '',
+    '## Respostas',
+  ];
+  PERGUNTAS.forEach((p, i) => {
+    const resposta = v(d['q-' + p.chave]);
+    if (p.soMotorista && !resposta && !['motorista', 'os dois'].includes(d.papel)) return;
+    const numero = /\d/.test(marcadorDaPergunta(p, i)) ? `${marcadorDaPergunta(p, i)}. ` : '';
+    linhas.push('', `### ${numero}${p.titulo}`, '', resposta || '-');
+  });
+  const frases = v(d.frases).split('\n').map((f) => f.trim()).filter(Boolean);
+  const citacoes = frases.length ? frases.map((f) => `- "${f.replace(/^["“]|["”]$/g, '')}"`) : ['-'];
+  const tabela = HIPOTESES.map((h, i) => `| ${h} | ${v(d['h' + i])} | ${v(d['h' + i + '-porque']).replaceAll('|', '/')} |`);
+  linhas.push(
+    '', '## Frases da pessoa', '', ...citacoes,
+    '', '## Hipóteses', '', '| | Confirma / enfraquece / não apareceu | Por quê |', '|---|---|---|', ...tabela,
+  );
+  return linhas.join('\n') + '\n';
+}
+
+function atualizarPrevia() {
+  $('previa').textContent = gerarMarkdown();
+  $('baixar').textContent = `Baixar participante-${participanteAtual()}.md`;
+}
+
+function avisar(texto) {
+  $('aviso').textContent = texto;
+  clearTimeout(avisar.tempo);
+  avisar.tempo = setTimeout(() => { $('aviso').textContent = ''; }, 4000);
+}
+
+$('baixar').addEventListener('click', () => {
+  const arquivo = new Blob([gerarMarkdown()], { type: 'text/markdown;charset=utf-8' });
+  const link = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(arquivo),
+    download: `participante-${participanteAtual()}.md`,
+  });
+  link.click();
+  URL.revokeObjectURL(link.href);
+  avisar(`participante-${participanteAtual()}.md baixado`);
+});
+
+$('copiar').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(gerarMarkdown());
+    avisar('Ficha copiada');
+  } catch {
+    const selecao = window.getSelection();
+    const faixa = document.createRange();
+    faixa.selectNodeContents($('previa'));
+    selecao.removeAllRanges();
+    selecao.addRange(faixa);
+    avisar('Não deu para copiar sozinho: a prévia está selecionada, use Ctrl+C');
+  }
+});
+
+$('limpar').addEventListener('click', () => {
+  $('confirmacao-numero').textContent = participanteAtual();
+  $('confirmacao').hidden = false;
+  $('confirmar-limpar').focus();
+});
+$('cancelar-limpar').addEventListener('click', () => { $('confirmacao').hidden = true; });
+$('confirmar-limpar').addEventListener('click', () => {
+  armazenamento.apagar(participanteAtual());
+  preencher(null);
+  $('confirmacao').hidden = true;
+  $('salvo').textContent = '';
+  avisar(`Anotações do participante ${participanteAtual()} apagadas`);
+});
+
+// Trocar de participante salva o atual e abre as anotações do outro
+let participanteAberto;
+$('participante').addEventListener('change', () => {
+  armazenamento.gravar(participanteAberto, coletar());
+  participanteAberto = participanteAtual();
+  preencher(armazenamento.ler(participanteAtual()));
+  armazenamento.gravar('ultimo', participanteAtual());
+  $('salvo').textContent = armazenamento.ler(participanteAtual()) ? 'Anotações recuperadas' : '';
+});
+
+ficha.addEventListener('input', () => { ajustarMotorista(); salvar(); });
+window.addEventListener('beforeunload', () => armazenamento.gravar(participanteAtual(), coletar()));
+
+// Abre no último participante usado, com o que já estava anotado
+$('participante').value = armazenamento.ler('ultimo') || '01';
+participanteAberto = participanteAtual();
+preencher(armazenamento.ler(participanteAtual()));
+if (armazenamento.ler(participanteAtual())) $('salvo').textContent = 'Anotações recuperadas';
+</script>
+</body>
+</html>
