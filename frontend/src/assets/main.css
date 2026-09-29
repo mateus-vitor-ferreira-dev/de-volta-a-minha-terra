@@ -1,6 +1,11 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/overpass/wght.css';
 
+/* Celular deitado: pouca altura, então cena e formulário ficam lado a lado */
+@custom-variant deitado (@media (orientation: landscape) and (max-height: 540px) and (max-width: 1023px));
+/* Telas baixas em pé (celular pequeno): espaçamentos mais curtos */
+@custom-variant tela-baixa (@media (max-height: 700px));
+
 /*
  * Identidade visual (docs/marca/): a placa verde da estrada, a casa amarela e a terra.
  * As cores são variáveis CSS para o tema escuro trocar só os valores; nos componentes,
@@ -10,7 +15,7 @@
   --placa: #0a5c3c; /* marca, botão principal */
   --placa-escura: #073f2a;
   --placa-texto: #0a5c3c; /* verde usado como texto e link */
-  --ipe: #f2b51c; /* a casa, a chegada, o foco do teclado. Nunca texto sobre fundo claro */
+  --ipe: #f2b51c; /* a casa, a chegada. Nunca texto sobre fundo claro */
   --terra: #8a4b2a; /* trajeto, data e horário */
   --tinta: #231a15; /* texto */
   --neblina: #eef1ec; /* fundo das telas */
@@ -19,6 +24,7 @@
   --linha: #d5dcd4; /* bordas */
   --erro: #b3261e;
   --noite: #0b2a1e; /* céu da cena de anoitecer */
+  --foco: #0a5c3c; /* anel de foco do teclado: 7:1 sobre a neblina */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,6 +38,7 @@
     --linha: #2a3830;
     --erro: #ff8a80;
     --noite: #07190f;
+    --foco: #f2b51c; /* no escuro, o amarelo da casa tem 9,8:1 */
     color-scheme: dark;
   }
 }
@@ -67,7 +74,16 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--ipe);
+    outline: 3px solid var(--foco);
     outline-offset: 2px;
+  }
+
+  /* Preenchimento automático do navegador sem o fundo azul/amarelo dele */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--tinta);
+    box-shadow: inset 0 0 0 100px var(--neblina);
+    caret-color: var(--tinta);
   }
 }

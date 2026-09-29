@@ -19,6 +19,13 @@ const aviso = ref('')
 const mostrandoSenha = ref(false)
 const entrando = ref(false)
 const caixaDeAviso = useTemplateRef<HTMLElement>('caixaDeAviso')
+const formularioEl = useTemplateRef<HTMLFormElement>('formularioEl')
+
+/** Leva o foco ao primeiro campo com erro, para o leitor de tela anunciar a mensagem dele. */
+async function focarPrimeiroErro() {
+  await nextTick()
+  formularioEl.value?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus()
+}
 
 function validar(): boolean {
   errosDosCampos.email = !formulario.email.trim()
@@ -38,7 +45,10 @@ async function mostrarAviso(mensagem: string) {
 
 async function enviar() {
   aviso.value = ''
-  if (!validar()) return
+  if (!validar()) {
+    await focarPrimeiroErro()
+    return
+  }
 
   entrando.value = true
   try {
@@ -54,6 +64,7 @@ async function enviar() {
     } else if (erro.codigo === 'DADOS_INVALIDOS') {
       errosDosCampos.email = erro.campos.email
       errosDosCampos.senha = erro.campos.senha
+      await focarPrimeiroErro()
     } else {
       // CONTA_BLOQUEADA e os demais: a mensagem da API já diz o que fazer
       await mostrarAviso(erro.message)
@@ -65,23 +76,39 @@ async function enviar() {
 </script>
 
 <template>
-  <div class="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+  <!--
+    Celular em pé: cena em cima e formulário numa folha que sobe por cima dela.
+    Tablet em pé: a mesma coisa, com a cena mais alta e o formulário centralizado no que sobra.
+    Celular deitado e telas a partir de 1024px: cena e formulário lado a lado.
+  -->
+  <div
+    class="flex min-h-dvh flex-col deitado:grid deitado:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+  >
     <CenaAnoitecer
-      class="h-[40dvh] max-h-[26rem] min-h-64 lg:sticky lg:top-0 lg:h-dvh lg:max-h-none"
+      class="h-[36dvh] max-h-[26rem] min-h-52 shrink-0 tela-baixa:h-[32dvh] tela-baixa:min-h-44 md:h-[44dvh] md:max-h-[36rem] deitado:sticky deitado:top-0 deitado:h-dvh! deitado:max-h-none deitado:min-h-0! lg:sticky lg:top-0 lg:h-dvh lg:max-h-none"
     />
 
     <main
-      class="relative -mt-6 flex rounded-t-[1.75rem] bg-neblina px-5 pt-9 pb-12 sm:px-8 lg:mt-0 lg:items-center lg:rounded-none lg:px-12"
+      class="relative -mt-6 flex flex-1 rounded-t-[1.75rem] bg-neblina px-5 pt-8 pb-[max(3rem,env(safe-area-inset-bottom))] sm:px-8 md:items-center deitado:mt-0 deitado:items-center deitado:rounded-none deitado:py-6 deitado:pr-[max(1.25rem,env(safe-area-inset-right))] tela-baixa:pt-7 lg:mt-0 lg:items-center lg:rounded-none lg:px-12"
     >
-      <div class="mx-auto grid w-full max-w-sm gap-8">
-        <header class="grid gap-2">
-          <h1 class="text-[2rem] leading-tight font-extrabold tracking-[-0.015em] text-balance">
+      <div
+        class="mx-auto grid w-full max-w-sm content-start gap-8 deitado:gap-5 tela-baixa:gap-6 xl:max-w-md"
+      >
+        <header class="grid gap-2 deitado:gap-1">
+          <h1
+            class="text-[1.75rem] leading-tight font-extrabold tracking-[-0.015em] text-balance sm:text-[2rem] tela-baixa:text-[1.75rem]"
+          >
             Entrar
           </h1>
           <p class="text-apoio">Ache a carona de volta para a sua cidade.</p>
         </header>
 
-        <form class="grid gap-5" novalidate @submit.prevent="enviar">
+        <form
+          ref="formularioEl"
+          class="grid gap-5 deitado:gap-4"
+          novalidate
+          @submit.prevent="enviar"
+        >
           <div
             v-if="aviso"
             ref="caixaDeAviso"
@@ -102,6 +129,7 @@ async function enviar() {
             inputmode="email"
             autocapitalize="none"
             spellcheck="false"
+            enterkeyhint="next"
             required
           />
 
@@ -112,6 +140,7 @@ async function enviar() {
             :type="mostrandoSenha ? 'text' : 'password'"
             name="senha"
             autocomplete="current-password"
+            enterkeyhint="go"
             required
           >
             <template #acao>
@@ -154,7 +183,7 @@ async function enviar() {
           Ainda não tem conta?
           <RouterLink
             to="/cadastro"
-            class="font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
+            class="inline-flex min-h-11 items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
           >
             Criar conta
           </RouterLink>
