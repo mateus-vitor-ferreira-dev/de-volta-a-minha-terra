@@ -46,10 +46,9 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
           <stop offset="1" stop-color="#e3a47e" />
         </linearGradient>
         <radialGradient id="luz-de-casa">
-          <stop offset="0" stop-color="#ffe28c" stop-opacity="0.95" />
-          <stop offset="0.31" stop-color="#f2b51c" stop-opacity="0.7" />
-          <stop offset="0.62" stop-color="#f2b51c" stop-opacity="0.3" />
-          <stop offset="0.86" stop-color="#f2b51c" stop-opacity="0.08" />
+          <stop offset="0" stop-color="#ffd666" stop-opacity="0.6" />
+          <stop offset="0.4" stop-color="#f2b51c" stop-opacity="0.28" />
+          <stop offset="0.74" stop-color="#f2b51c" stop-opacity="0.08" />
           <stop offset="1" stop-color="#f2b51c" stop-opacity="0" />
         </radialGradient>
         <linearGradient id="poste" x1="0" x2="1">
@@ -85,7 +84,7 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
       <rect x="283" y="192" width="4" height="42" fill="url(#poste)" />
       <image :href="placa" x="226" y="150" width="118" height="44" class="placa" />
       <!-- A luz acende na casa da placa -->
-      <circle class="luz-de-casa" cx="243.1" cy="180.8" r="18" fill="url(#luz-de-casa)" />
+      <circle class="luz-de-casa" cx="243.1" cy="180.8" r="41" fill="url(#luz-de-casa)" />
     </svg>
 
     <p
