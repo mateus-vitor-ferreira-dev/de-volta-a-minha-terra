@@ -47,11 +47,11 @@ Juntas, as perguntas cobrem os 9 itens da seção 15.4 do enunciado:
 
 ## Divisão
 
-Carlos e Gabriel fazem as entrevistas: 5 cada, de preferência 3 passageiros e 2 motoristas, com as fichas entregues até **08/10/2026**. Os outros integrantes ajudam a divulgar o formulário e a indicar gente.
+São **10 entrevistas: 5 com quem vai de carona e 5 com quem dá carona**. Carlos entrevista os passageiros e Gabriel os motoristas, com as fichas entregues até **08/10/2026**. Na planilha, Carlos chama quem respondeu **Não** em "Você tem carro em Lavras?" e Gabriel quem respondeu **Sim, e costumo levar gente**. Os outros integrantes ajudam a divulgar o formulário e a indicar gente.
 
-| Integrante | Fichas | Tarefa |
-|---|---|---|
-| Carlos | `participante-01` a `05` | [#33](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/33) |
-| Gabriel | `participante-06` a `10` | [#34](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/34) |
+| Integrante | Quem entrevista | Fichas | Tarefa |
+|---|---|---|---|
+| Carlos | 5 que vão de carona | `participante-01` a `05` | [#33](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/33) |
+| Gabriel | 5 que dão carona | `participante-06` a `10` | [#34](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/34) |
 
 O áudio fica **fora do repositório**: nunca suba gravação para o GitHub.

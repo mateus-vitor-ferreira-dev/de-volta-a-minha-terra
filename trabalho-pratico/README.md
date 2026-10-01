@@ -71,7 +71,7 @@ Checklist do enunciado: seção 25. **Não precisa** de telas, logotipo ou solu�
 | O que entregar | Tarefa | Responsável |
 |---|---|---|
 | Roteiro de entrevista (sem perguntas indutivas) e recrutamento | [#30](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/30) | Carlos |
-| **≥ 8 interações reais, sendo ≥ 5 entrevistas semiestruturadas** — Carlos e Gabriel fazem 5 entrevistas cada (10 no total) | [#33](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/33) · [#34](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/34) | Carlos e Gabriel |
+| **≥ 8 interações reais, sendo ≥ 5 entrevistas semiestruturadas** — 10 entrevistas: Carlos com 5 que vão de carona e Gabriel com 5 que dão carona | [#33](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/33) · [#34](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/34) | Carlos e Gabriel |
 | Análise de **≥ 5 concorrentes** (solução, público, funcionalidades, acesso, receita, preço, pontos fortes, limitações, oportunidade) | [#37](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/37) | Maike |
 | Síntese: padrões, hipóteses confirmadas/enfraquecidas/rejeitadas, personas, problema e público revisados | [#36](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/36) | Thales |
 | Documento com os 18 itens da seção 15.5 e a **decisão**: prosseguir, prosseguir com ajustes, pivotar ou abandonar | [#38](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/38) | Maike |
