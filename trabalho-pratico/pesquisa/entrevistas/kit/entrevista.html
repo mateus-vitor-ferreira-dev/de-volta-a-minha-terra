@@ -11,7 +11,8 @@
 /*
  * Folha de entrevista da E2 (roteiro.md). Abre direto do arquivo, sem servidor.
  * As anotações ficam só no localStorage deste navegador, por participante, e saem
- * como participante-NN.md no formato de _modelo-participante.md.
+ * como participante-NN.md (formato de _modelo-participante.md), que o entrevistador manda
+ * no WhatsApp para o Mateus, (35) 99746-0058, colocar no repositório. O PDF é só para ler ou guardar.
  */
 :root {
   --placa: #0a5c3c;
@@ -43,8 +44,10 @@
 }
 
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
+  -webkit-tap-highlight-color: transparent;
   background: var(--neblina);
   color: var(--tinta);
   font: 17px/1.5 "Overpass", "Segoe UI", system-ui, sans-serif;
@@ -52,16 +55,18 @@ body {
 :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance; }
 p { margin: 0; }
+code { overflow-wrap: anywhere; }
 
 /* Barra fixa: participante, cronômetro e salvamento, sempre à vista durante a conversa */
 .barra {
   position: sticky; top: 0; z-index: 2;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-  padding: 10px 16px;
+  padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
   background: var(--placa); color: #fff;
 }
 .barra h1 { font-size: 18px; font-weight: 800; margin-right: auto; }
-.barra select { font: inherit; font-weight: 700; border-radius: 8px; border: 0; padding: 6px 8px; }
+.participante { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.barra select { font: inherit; font-weight: 700; border-radius: 8px; border: 0; padding: 6px 8px; min-height: 44px; }
 .cronometro { display: flex; align-items: center; gap: 8px; }
 .cronometro output {
   font-variant-numeric: tabular-nums; font-weight: 800; font-size: 20px; min-width: 3.2em; text-align: right;
@@ -69,7 +74,7 @@ p { margin: 0; }
 .cronometro output.passou { color: var(--ipe); }
 .barra button {
   font: inherit; font-weight: 700; cursor: pointer;
-  border: 2px solid #fff; background: transparent; color: #fff; border-radius: 8px; padding: 4px 12px; min-height: 36px;
+  border: 2px solid #fff; background: transparent; color: #fff; border-radius: 8px; padding: 4px 14px; min-height: 44px; min-width: 6.5em;
 }
 .salvo { font-size: 14px; opacity: .9; min-width: 9em; }
 
@@ -91,12 +96,17 @@ label.campo { display: grid; gap: 4px; font-weight: 700; font-size: 15px; }
 input[type="text"], input[type="date"], select.campo, textarea {
   font: inherit; font-weight: 400; color: var(--tinta); background: var(--neblina);
   border: 2px solid var(--linha); border-radius: 8px; padding: 8px 10px; width: 100%;
+  min-width: 0; min-height: 44px;
+  /* Ao focar, o campo não fica escondido atrás da barra fixa */
+  scroll-margin-top: calc(var(--altura-barra, 64px) + 16px);
 }
+input[type="date"] { display: block; -webkit-appearance: none; appearance: none; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { border-color: var(--placa-texto); outline-offset: 1px; }
-textarea { min-height: 88px; resize: vertical; line-height: 1.45; }
-.marcar { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
-.marcar input { width: 22px; height: 22px; accent-color: var(--placa); }
+textarea { min-height: 88px; resize: vertical; line-height: 1.45; field-sizing: content; max-height: 60vh; }
+.marcar { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; cursor: pointer; min-height: 44px; }
+.marcar input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--placa); }
 
+#perguntas { display: grid; gap: 22px; }
 .pergunta { display: grid; gap: 6px; }
 .pergunta h3 { font-size: 18px; font-weight: 800; display: flex; gap: 10px; }
 .pergunta h3 span.numero {
@@ -110,19 +120,22 @@ textarea { min-height: 88px; resize: vertical; line-height: 1.45; }
 .hipotese { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--linha); }
 .hipotese:first-child { border-top: 0; padding-top: 0; }
 .hipotese p { font-weight: 700; font-size: 15px; }
-.opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .opcoes label {
-  cursor: pointer; border: 2px solid var(--linha); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 700;
+  cursor: pointer; border: 2px solid var(--linha); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 700;
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  touch-action: manipulation; transition: background-color .15s, border-color .15s;
 }
 .opcoes input { position: absolute; opacity: 0; pointer-events: none; }
 .opcoes input:checked + span { color: var(--placa-texto); }
 .opcoes label:has(input:checked) { border-color: var(--placa-texto); background: color-mix(in srgb, var(--placa-texto) 12%, transparent); }
 .opcoes label:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
-.hipotese input[type="text"] { font-size: 15px; }
+/* 16px no mínimo: abaixo disso o iPhone dá zoom ao focar o campo */
+.hipotese input[type="text"] { font-size: 16px; }
 
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
 .botao {
-  font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; padding: 8px 18px; border-radius: 8px;
+  font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; padding: 8px 18px; border-radius: 8px; touch-action: manipulation;
   border: 2px solid var(--placa-texto); background: transparent; color: var(--placa-texto);
 }
 .botao.principal {
@@ -132,14 +145,40 @@ textarea { min-height: 88px; resize: vertical; line-height: 1.45; }
 .botao.perigo { border-color: var(--erro); color: var(--erro); }
 .aviso { font-size: 15px; font-weight: 700; color: var(--placa-texto); min-height: 1.5em; }
 .confirmacao { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--erro); font-weight: 700; }
-.confirmacao[hidden] { display: none; }
+.confirmacao[hidden], .botao[hidden] { display: none; }
 pre#previa {
   margin: 0; max-height: 280px; overflow: auto; white-space: pre-wrap; font-size: 13px;
   background: var(--neblina); border: 1px solid var(--linha); border-radius: 8px; padding: 12px;
 }
 
+/* Celular: barra em duas linhas compactas e botões que ocupam a largura toda */
 @media (max-width: 560px) {
-  .barra h1 { width: 100%; }
+  body { font-size: 16px; }
+  .barra {
+    display: grid; grid-template-columns: 1fr auto; gap: 6px 12px;
+    grid-template-areas: "titulo cronometro" "participante salvo";
+    padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px;
+  }
+  .barra h1 { grid-area: titulo; font-size: 16px; align-self: center; }
+  .participante { grid-area: participante; font-size: 15px; }
+  .cronometro { grid-area: cronometro; }
+  .salvo { grid-area: salvo; min-width: 0; font-size: 13px; text-align: right; align-self: center; }
+  .barra select { padding: 4px 6px; }
+  main { padding: 12px max(10px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); gap: 14px; }
+  #ficha { gap: 14px; }
+  section.bloco { padding: 16px 14px; border-radius: 12px; }
+  .bloco > h2 { font-size: 19px; }
+  .consentimento { font-size: 17px; }
+  .grade { grid-template-columns: 1fr 1fr; }
+  .grade label:has(input[type="text"]) { grid-column: 1 / -1; }
+  .pergunta h3 { font-size: 17px; }
+  .opcoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .opcoes label { padding: 6px 4px; font-size: 14px; line-height: 1.2; }
+  .acoes, .confirmacao { display: grid; grid-template-columns: 1fr; }
+  .botao { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opcoes label { transition: none; }
 }
 @media print {
   .barra, .acoes, #previa { display: none; }
@@ -150,7 +189,7 @@ pre#previa {
 
 <header class="barra">
   <h1>Entrevista de problema</h1>
-  <label>Participante
+  <label class="participante">Participante
     <select id="participante" aria-label="Número do participante"></select>
   </label>
   <div class="cronometro">
@@ -217,9 +256,11 @@ pre#previa {
 
   <section class="bloco" aria-labelledby="t-fim">
     <h2 id="t-fim">Terminou? Gere a ficha</h2>
-    <p class="dica">Baixe o arquivo e coloque em <code>trabalho-pratico/pesquisa/entrevistas/</code>, ou copie e cole no seu <code>participante-NN.md</code>. As anotações ficam salvas só neste navegador até você limpar.</p>
+    <p class="dica">Mande a ficha para o Mateus no WhatsApp, <strong>(35) 99746-0058</strong>: o botão verde abre a conversa com ela já escrita, é só enviar. Se preferir, baixe o <code>.md</code> e anexe na conversa como documento. Ele coloca na pasta certa. O PDF é só se você quiser ler ou guardar a ficha. As anotações ficam salvas só neste navegador até você limpar.</p>
     <div class="acoes">
-      <button type="button" class="botao principal" id="baixar">Baixar participante-01.md</button>
+      <button type="button" class="botao principal" id="whatsapp">Enviar para o Mateus no WhatsApp</button>
+      <button type="button" class="botao" id="baixar">Baixar participante-01.md</button>
+      <button type="button" class="botao" id="baixar-pdf">Baixar PDF</button>
       <button type="button" class="botao" id="copiar">Copiar ficha</button>
       <button type="button" class="botao perigo" id="limpar">Limpar esta entrevista</button>
     </div>
@@ -291,6 +332,18 @@ const armazenamento = {
 
 let segundos = 0;
 let intervalo = null;
+let inicioCorrida = 0;
+let segundosAntes = 0;
+let travaTela = null;
+
+// Mantém a tela acesa enquanto o cronômetro corre (celular), quando o navegador deixa
+async function manterTelaAcesa(ligar) {
+  try {
+    if (ligar && travaTela && !travaTela.released) return;
+    if (ligar && 'wakeLock' in navigator && document.visibilityState === 'visible') travaTela = await navigator.wakeLock.request('screen');
+    else if (!ligar && travaTela) { await travaTela.release(); travaTela = null; }
+  } catch {}
+}
 
 function participanteAtual() { return $('participante').value; }
 
@@ -346,11 +399,22 @@ function mostrarTempo() {
 function pararCronometro() {
   clearInterval(intervalo);
   intervalo = null;
+  manterTelaAcesa(false);
   $('botao-tempo').textContent = segundos ? 'Continuar' : 'Começar';
 }
+// Conta pelo relógio, não por tiques: com a tela apagada o celular congela o setInterval
+function atualizarCorrida() {
+  const antes = segundos;
+  segundos = segundosAntes + Math.floor((Date.now() - inicioCorrida) / 1000);
+  mostrarTempo();
+  if (Math.floor(segundos / 15) !== Math.floor(antes / 15)) salvar();
+}
 $('botao-tempo').addEventListener('click', () => {
-  if (intervalo) { pararCronometro(); salvar(); return; }
-  intervalo = setInterval(() => { segundos++; mostrarTempo(); if (segundos % 15 === 0) salvar(); }, 1000);
+  if (intervalo) { atualizarCorrida(); pararCronometro(); salvar(); return; }
+  inicioCorrida = Date.now();
+  segundosAntes = segundos;
+  intervalo = setInterval(atualizarCorrida, 1000);
+  manterTelaAcesa(true);
   $('botao-tempo').textContent = 'Pausar';
 });
 
@@ -384,9 +448,152 @@ function gerarMarkdown() {
   return linhas.join('\n') + '\n';
 }
 
+// A mesma ficha em blocos, para o PDF
+function blocosDaFicha() {
+  const d = coletar();
+  const v = (texto, padrao = '') => (texto || '').trim() || padrao;
+  const minutos = Math.max(1, Math.round((d.segundos || 0) / 60));
+  const blocos = [];
+  const juntar = (tipo, texto) => blocos.push({ tipo, texto });
+  juntar('titulo', `Participante ${participanteAtual()}`);
+  juntar('meta', `Data: ${v(d.data, '-')} · Entrevistador: ${v(d.entrevistador, '-')} · Formato: ${v(d.formato, '-')} · Duração: ${d.segundos ? minutos + ' min' : '-'}`);
+  juntar('meta', `Gravação: ${d.gravacao ? 'sim' : 'não'} · Consentimento: ${d.consentimento ? 'sim' : 'não registrado'}`);
+  juntar('meta', `Perfil: ${v(d.papel, '-')} · curso: ${v(d.curso, '-')} · origem: ${v(d.origem, '-')} · viaja a cada: ${v(d.frequencia, '-')}`);
+  juntar('secao', 'Respostas');
+  PERGUNTAS.forEach((p, i) => {
+    const resposta = v(d['q-' + p.chave]);
+    if (p.soMotorista && !resposta && !['motorista', 'os dois'].includes(d.papel)) return;
+    const numero = /\d/.test(marcadorDaPergunta(p, i)) ? `${marcadorDaPergunta(p, i)}. ` : '';
+    juntar('subtitulo', `${numero}${p.titulo}`);
+    juntar('texto', resposta || '-');
+  });
+  juntar('secao', 'Frases da pessoa');
+  const frases = v(d.frases).split('\n').map((f) => f.trim()).filter(Boolean);
+  if (!frases.length) juntar('texto', '-');
+  frases.forEach((f) => juntar('texto', `• “${f.replace(/^["“]|["”]$/g, '')}”`));
+  juntar('secao', 'Hipóteses');
+  HIPOTESES.forEach((h, i) => {
+    const porque = v(d['h' + i + '-porque']);
+    juntar('subtitulo', h);
+    juntar('texto', `${v(d['h' + i], 'Não marcada')}${porque ? ' — ' + porque : ''}`);
+  });
+  return blocos;
+}
+
+// PDF mínimo, sem biblioteca (a página abre offline): Helvetica em WinAnsi cobre os acentos
+const LARGURA_NORMAL = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const LARGURA_NEGRITO = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const WIN_ANSI = { '€': 0x80, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97 };
+const ESTILOS = {
+  titulo: { tamanho: 18, negrito: true, cor: '0.039 0.361 0.235', antes: 0 },
+  meta: { tamanho: 9.5, negrito: false, cor: '0.361 0.42 0.384', antes: 2 },
+  secao: { tamanho: 13, negrito: true, cor: '0.039 0.361 0.235', antes: 18, linha: true },
+  subtitulo: { tamanho: 10.5, negrito: true, cor: '0.137 0.102 0.082', antes: 10 },
+  texto: { tamanho: 10.5, negrito: false, cor: '0.137 0.102 0.082', antes: 2 },
+};
+
+function larguraDoTexto(texto, estilo) {
+  const tabela = estilo.negrito ? LARGURA_NEGRITO : LARGURA_NORMAL;
+  let total = 0;
+  for (const c of texto) total += tabela[c.normalize('NFD').charCodeAt(0) - 32] ?? 556;
+  return (total * estilo.tamanho) / 1000;
+}
+
+function quebrarLinhas(texto, estilo, largura) {
+  const linhas = [];
+  for (const paragrafo of texto.split('\n')) {
+    let atual = '';
+    for (let palavra of paragrafo.split(/\s+/).filter(Boolean)) {
+      // Palavra maior que a linha (um link, por exemplo) é cortada onde couber
+      while (larguraDoTexto(palavra, estilo) > largura) {
+        let corte = palavra.length - 1;
+        while (corte > 1 && larguraDoTexto(palavra.slice(0, corte), estilo) > largura) corte--;
+        if (atual) { linhas.push(atual); atual = ''; }
+        linhas.push(palavra.slice(0, corte));
+        palavra = palavra.slice(corte);
+      }
+      const tentativa = atual ? `${atual} ${palavra}` : palavra;
+      if (larguraDoTexto(tentativa, estilo) <= largura) atual = tentativa;
+      else { linhas.push(atual); atual = palavra; }
+    }
+    linhas.push(atual);
+  }
+  return linhas;
+}
+
+function textoPdf(texto) {
+  let saida = '';
+  for (const c of texto) {
+    const codigo = c.codePointAt(0);
+    if ((codigo >= 32 && codigo < 127) || (codigo >= 160 && codigo <= 255)) saida += c;
+    else if (WIN_ANSI[c]) saida += String.fromCharCode(WIN_ANSI[c]);
+  }
+  return `(${saida.replace(/[\\()]/g, '\\$&')})`;
+}
+
+function gerarPdf() {
+  const [larguraPagina, alturaPagina, margem] = [595.28, 841.89, 56];
+  const larguraUtil = larguraPagina - 2 * margem;
+  const paginas = [];
+  let comandos;
+  let y = 0;
+  const novaPagina = () => { comandos = []; paginas.push(comandos); y = alturaPagina - margem; };
+  novaPagina();
+  for (const bloco of blocosDaFicha()) {
+    const estilo = ESTILOS[bloco.tipo];
+    const entrelinha = estilo.tamanho * 1.4;
+    const linhas = quebrarLinhas(bloco.texto, estilo, larguraUtil);
+    // Título de seção ou pergunta não fica sozinho no pé da página
+    const minimo = bloco.tipo === 'secao' || bloco.tipo === 'subtitulo' ? 3 : 1;
+    if (y - estilo.antes - entrelinha * Math.min(linhas.length + minimo - 1, 4) < margem) novaPagina();
+    else if (comandos.length) y -= estilo.antes;
+    for (const linha of linhas) {
+      if (y - entrelinha < margem) novaPagina();
+      y -= entrelinha;
+      comandos.push(`BT /${estilo.negrito ? 'F2' : 'F1'} ${estilo.tamanho} Tf ${estilo.cor} rg 1 0 0 1 ${margem} ${y.toFixed(2)} Tm ${textoPdf(linha)} Tj ET`);
+    }
+    if (estilo.linha) {
+      y -= 4;
+      comandos.push(`0.835 0.863 0.831 RG 0.75 w ${margem} ${y.toFixed(2)} m ${larguraPagina - margem} ${y.toFixed(2)} l S`);
+    }
+  }
+  paginas.forEach((pagina, i) => {
+    pagina.push(`BT /F1 8.5 Tf 0.361 0.42 0.384 rg 1 0 0 1 ${margem} 32 Tm ${textoPdf(`Participante ${participanteAtual()} · página ${i + 1} de ${paginas.length}`)} Tj ET`);
+  });
+
+  const objetos = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${paginas.map((_, i) => `${6 + 2 * i} 0 R`).join(' ')}] /Count ${paginas.length} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+    `<< /Title ${textoPdf(`Participante ${participanteAtual()}`)} >>`,
+  ];
+  for (const pagina of paginas) {
+    const conteudo = pagina.join('\n');
+    objetos.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${larguraPagina} ${alturaPagina}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${objetos.length + 2} 0 R >>`,
+      `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`,
+    );
+  }
+  // Tudo aqui tem um caractere por byte, então o tamanho da string é a posição no arquivo
+  let pdf = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
+  const posicoes = objetos.map((objeto, i) => {
+    const posicao = pdf.length;
+    pdf += `${i + 1} 0 obj\n${objeto}\nendobj\n`;
+    return posicao;
+  });
+  const inicioXref = pdf.length;
+  pdf += `xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n`;
+  pdf += posicoes.map((p) => `${String(p).padStart(10, '0')} 00000 n \n`).join('');
+  pdf += `trailer\n<< /Size ${objetos.length + 1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${inicioXref}\n%%EOF\n`;
+  return Uint8Array.from(pdf, (c) => c.charCodeAt(0));
+}
+
+const nomeDaFicha = (extensao) => `participante-${participanteAtual()}.${extensao}`;
+
 function atualizarPrevia() {
   $('previa').textContent = gerarMarkdown();
-  $('baixar').textContent = `Baixar participante-${participanteAtual()}.md`;
+  $('baixar').textContent = `Baixar ${nomeDaFicha('md')}`;
 }
 
 function avisar(texto) {
@@ -395,16 +602,20 @@ function avisar(texto) {
   avisar.tempo = setTimeout(() => { $('aviso').textContent = ''; }, 4000);
 }
 
-$('baixar').addEventListener('click', () => {
-  const arquivo = new Blob([gerarMarkdown()], { type: 'text/markdown;charset=utf-8' });
+function baixar(conteudo, nome, tipo) {
   const link = Object.assign(document.createElement('a'), {
-    href: URL.createObjectURL(arquivo),
-    download: `participante-${participanteAtual()}.md`,
+    href: URL.createObjectURL(new Blob([conteudo], { type: tipo })),
+    download: nome,
   });
+  document.body.append(link);
   link.click();
-  URL.revokeObjectURL(link.href);
-  avisar(`participante-${participanteAtual()}.md baixado`);
-});
+  link.remove();
+  // Alguns navegadores de celular só leem o arquivo depois do clique
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  avisar(`${nome} baixado`);
+}
+$('baixar').addEventListener('click', () => baixar(gerarMarkdown(), nomeDaFicha('md'), 'text/markdown;charset=utf-8'));
+$('baixar-pdf').addEventListener('click', () => baixar(gerarPdf(), nomeDaFicha('pdf'), 'application/pdf'));
 
 $('copiar').addEventListener('click', async () => {
   try {
@@ -416,8 +627,15 @@ $('copiar').addEventListener('click', async () => {
     faixa.selectNodeContents($('previa'));
     selecao.removeAllRanges();
     selecao.addRange(faixa);
-    avisar('Não deu para copiar sozinho: a prévia está selecionada, use Ctrl+C');
+    avisar('Não deu para copiar sozinho: a prévia está selecionada, copie com Ctrl+C ou tocando em Copiar');
   }
+});
+
+// Abre a conversa com o Mateus (app no celular, WhatsApp Web no computador) com a ficha
+// já escrita; ele cola o texto no participante-NN.md
+const WHATSAPP_MATEUS = '5535997460058';
+$('whatsapp').addEventListener('click', () => {
+  window.open(`https://wa.me/${WHATSAPP_MATEUS}?text=${encodeURIComponent(gerarMarkdown())}`, '_blank', 'noopener');
 });
 
 $('limpar').addEventListener('click', () => {
@@ -445,7 +663,20 @@ $('participante').addEventListener('change', () => {
 });
 
 ficha.addEventListener('input', () => { ajustarMotorista(); salvar(); });
-window.addEventListener('beforeunload', () => armazenamento.gravar(participanteAtual(), coletar()));
+// No celular a aba pode ser fechada sem beforeunload: salva também ao sair da tela
+const salvarAoSair = () => armazenamento.gravar(participanteAtual(), coletar());
+window.addEventListener('beforeunload', salvarAoSair);
+window.addEventListener('pagehide', salvarAoSair);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') salvarAoSair();
+  else if (intervalo) { atualizarCorrida(); manterTelaAcesa(true); }
+});
+
+// Altura real da barra fixa, para o campo focado não ficar escondido atrás dela
+const barra = document.querySelector('.barra');
+const medirBarra = () => document.documentElement.style.setProperty('--altura-barra', barra.offsetHeight + 'px');
+if ('ResizeObserver' in window) new ResizeObserver(medirBarra).observe(barra);
+medirBarra();
 
 // Abre no último participante usado, com o que já estava anotado
 $('participante').value = armazenamento.ler('ultimo') || '01';
