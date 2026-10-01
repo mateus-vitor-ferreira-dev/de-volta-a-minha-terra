@@ -643,14 +643,14 @@ Semanas de 7 dias, iguais às do [board][board]. O software anda junto com a pes
 ## 👥 Equipe
 
 > [!TIP]
-> **As tarefas estão no [board do projeto][board]**, por semana, por entrega e por integrante. Todo trabalho começa como uma issue, vira um ramo ou um documento e só fecha com a evidência registrada. A divisão abaixo é o ponto de partida combinado. **Carlos e Gabriel fazem as 10 entrevistas** da Entrega 2 (Carlos com 5 que vão de carona, Gabriel com 5 que dão carona), e cada integrante faz **1 teste do MVP** da Entrega 4.
+> **As tarefas estão no [board do projeto][board]**, por semana, por entrega e por integrante. Todo trabalho começa como uma issue, vira um ramo ou um documento e só fecha com a evidência registrada. A divisão abaixo é o ponto de partida combinado. **Carlos e Gabriel fazem as 10 entrevistas** da Entrega 2 (5 cada; o ideal é 5 com quem dá carona e 5 com quem vai), e cada integrante faz **1 teste do MVP** da Entrega 4.
 
 | Integrante | GitHub | Frente principal |
 |---|---|---|
 | Mateus Vitor Ferreira | [@mateus-vitor-ferreira-dev](https://github.com/mateus-vitor-ferreira-dev) | 💻 Software (API, front, deploy) · escopo do MVP · LGPD |
 | Thales Maia Mendonca Negrao | [@Thalesbjp](https://github.com/Thalesbjp) | 🔎 Síntese das entrevistas e personas · wireframes · marca e propriedade intelectual · formalização simulada |
-| Carlos Eduardo Oliveira Ferreira Santos | [@carlosofs](https://github.com/carlosofs) | 🎙️ Entrevistas com 5 passageiros · roteiro e recrutamento · planos de desenvolvimento e validação |
-| Gabriel Luis Moreira Cantanhede | [@gabrlcant](https://github.com/gabrlcant) | 🎙️ Entrevistas com 5 motoristas · 📊 proposta de valor e Business Model Canvas · viabilidade e simulação financeira |
+| Carlos Eduardo Oliveira Ferreira Santos | [@carlosofs](https://github.com/carlosofs) | 🎙️ Entrevistas (5) · roteiro e recrutamento · planos de desenvolvimento e validação |
+| Gabriel Luis Moreira Cantanhede | [@gabrlcant](https://github.com/gabrlcant) | 🎙️ Entrevistas (5) · 📊 proposta de valor e Business Model Canvas · viabilidade e simulação financeira |
 | Maike Gabriel Rosa | [@oMaike](https://github.com/oMaike) | 📝 Concorrentes · documentos das entregas 2 e 3 · Personal BMC · relatório final |
 
 ---
