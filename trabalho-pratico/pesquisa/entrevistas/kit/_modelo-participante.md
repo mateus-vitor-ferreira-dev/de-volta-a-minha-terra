@@ -1,6 +1,6 @@
 # Participante NN
 
-<!-- Copie para ../participante-NN.md (a pasta entrevistas/) e preencha no dia da entrevista, ou gere pelo entrevista.html. Sem nome, telefone ou e-mail da pessoa. Nada inventado. -->
+<!-- Preencha uma cópia como participante-NN.md no dia da entrevista (ou gere pelo entrevista.html) e mande no WhatsApp ao Mateus, que coloca em ../ (a pasta entrevistas/). Sem nome, telefone ou e-mail da pessoa. Nada inventado. -->
 
 **Data:** AAAA-MM-DD · **Entrevistador:** · **Formato:** presencial / chamada · **Duração:** min · **Gravação:** sim / não · **Consentimento:** sim
 
