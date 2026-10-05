@@ -307,7 +307,7 @@ Um requisito só é considerado pronto quando:
 | Arquivos Vue | Componentes `.vue` em PascalCase (`CartaoViagem.vue`); composables com prefixo `use` (`useViagens.ts`); demais arquivos em kebab-case. |
 | Migrations (Flyway) | Nome `V001__criar_tabela_viagens.sql` (o Flyway exige `V<versão>__`); `ddl-auto=validate`, nunca `update`. |
 | Última vaga (RF07) | Reserva em transação com `SELECT ... FOR UPDATE` na viagem (ou `@Version`) para impedir reserva dupla. |
-| Autenticação | Spring Security com sessão em cookie httpOnly guardada no Postgres (Spring Session JDBC) + proteção CSRF; front e API na mesma origem via proxy `/api` da Vercel. Confirmação de e-mail institucional por token (RF09). |
+| Autenticação | Spring Security com sessão em cookie httpOnly guardada no Postgres (Spring Session JDBC) + proteção CSRF; front e API na mesma origem, servidos pela mesma imagem Docker (ADR 0005). Confirmação de e-mail institucional por token (RF09). |
 | E-mail e agendamento | Spring Mail via SMTP de provedor transacional (RF13); `@Scheduled` diário para publicar ocorrências recorrentes (RF04), com ShedLock se houver mais de uma instância. |
 | Testes e qualidade | JUnit 5 + MockK + Testcontainers (Postgres real) no backend; Vitest + Vue Test Utils no front; ktlint/detekt e ESLint + Prettier bloqueando o CI. |
 

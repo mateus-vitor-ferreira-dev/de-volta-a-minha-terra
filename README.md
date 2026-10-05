@@ -69,14 +69,14 @@ O MVP valida uma hipótese: **viagens recorrentes com preço transparente, entre
 
 ```mermaid
 flowchart LR
-  E["👩‍🎓 Estudante no celular"] -->|"HTTPS"| V["Vercel<br/>SPA Vue 3"]
-  V -->|"/api/* · proxy na mesma origem"| A["API Kotlin + Spring Boot<br/>Railway"]
+  E["👩‍🎓 Estudante no celular"] -->|"HTTPS"| C["Caddy<br/>HTTPS automático"]
+  C --> A["Imagem Docker única<br/>Spring Boot serve a SPA Vue 3 e a API /api"]
   A --> DB[("PostgreSQL 17")]
   A -->|"SMTP"| R["Resend<br/>e-mails"]
   J["⏰ Agendador<br/>Scheduled + ShedLock"] --> A
 
   style A fill:#7F52FF,stroke:#4c2fa6,color:#fff
-  style V fill:#4FC08D,stroke:#2f7d57,color:#fff
+  style C fill:#4FC08D,stroke:#2f7d57,color:#fff
   style DB fill:#4169E1,stroke:#1a2f7a,color:#fff
 ```
 
@@ -126,7 +126,7 @@ O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informaç�
 
 **Viagem recorrente vira linhas comuns de viagem.** Em vez de a busca, a reserva e o cancelamento terem que entender "regras de recorrência", a regra semanal (`viagens_recorrentes`) **gera** as ocorrências em `viagens`, e todo o resto do sistema trata única e recorrente do mesmo jeito. O job diário pode rodar quantas vezes for preciso: a restrição única `(viagem_recorrente_id, partida_em)` impede ocorrência duplicada, e o ShedLock impede que duas instâncias rodem o job ao mesmo tempo (RF04, RN04).
 
-**Sessão no banco, não JWT.** Front e API ficam na **mesma origem**: a Vercel repassa `/api/*` para o Railway. Com isso, a sessão é um cookie `HttpOnly; Secure; SameSite=Lax` guardado no Postgres (Spring Session JDBC), e o JavaScript da página nunca enxerga credencial nenhuma. Logout, bloqueio após 5 senhas erradas e exclusão de conta **encerram a sessão na hora**, sem refresh token para rotacionar nem lista de tokens revogados ([ADR 0002](docs/adr/0002-sessao-em-vez-de-jwt.md), RNF02).
+**Sessão no banco, não JWT.** Front e API ficam na **mesma origem**: o próprio Spring Boot serve o build do Vue, sem proxy de terceiros ([ADR 0005](docs/adr/0005-imagem-unica-sem-vercel.md)). Com isso, a sessão é um cookie `HttpOnly; Secure; SameSite=Lax` guardado no Postgres (Spring Session JDBC), e o JavaScript da página nunca enxerga credencial nenhuma. Logout, bloqueio após 5 senhas erradas e exclusão de conta **encerram a sessão na hora**, sem refresh token para rotacionar nem lista de tokens revogados ([ADR 0002](docs/adr/0002-sessao-em-vez-de-jwt.md), RNF02).
 
 **Uma API JSON responde 401, não redireciona.** Requisição sem sessão recebe `401` puro: sem página de login e sem guardar a requisição na sessão. Já está em [`SegurancaConfig.kt`](backend/src/main/kotlin/br/com/devoltaaminhaterra/compartilhado/config/SegurancaConfig.kt), com teste.
 
@@ -288,7 +288,7 @@ Na dúvida entre backend e frontend, pergunte: **"isso é uma regra?"** Se for, 
 | Um componente usado por **mais de uma** tela | `frontend/src/components/ui/` | — |
 | Escrever teste do backend | `backend/src/test/kotlin/...`, **no mesmo pacote** da classe testada | toda tarefa |
 | Escrever teste do frontend | Ao lado do arquivo testado, terminando em `.test.ts` | toda tarefa |
-| Deploy, CI, variáveis | `backend/Dockerfile`, `frontend/vercel.json`, `.github/workflows/ci.yml` | [#3] |
+| Deploy, CI, variáveis | `Dockerfile`, `deploy/`, `.github/workflows/ci.yml` | [#3] |
 | Registrar uma decisão de arquitetura | `docs/adr/NNNN-titulo.md` | — |
 | Registrar um bug ou uma ideia | Não é pasta: é uma **issue nova**, com o modelo certo, no [board][board] | — |
 
@@ -312,7 +312,6 @@ Na dúvida entre backend e frontend, pergunte: **"isso é uma regra?"** Se for, 
 de-volta-a-minha-terra/
 ├── backend/                                API KOTLIN + SPRING BOOT (Gradle)
 │   ├── build.gradle.kts                    dependências, ktlint, toolchain Java 21
-│   ├── Dockerfile                          imagem enxuta (JRE 21) para o Railway
 │   └── src/
 │       ├── main/kotlin/br/com/devoltaaminhaterra/
 │       │   ├── BackendApplication.kt       ponto de entrada
@@ -333,7 +332,6 @@ de-volta-a-minha-terra/
 │       └── test/kotlin/...                 espelha os pacotes de main
 ├── frontend/                               SPA VUE 3 + VITE + TYPESCRIPT
 │   ├── vite.config.ts                      proxy /api → API local na porta 8080
-│   ├── vercel.json                         rewrite /api → API no Railway + SPA
 │   └── src/
 │       ├── main.ts · App.vue               entrada e raiz
 │       ├── router/index.ts                 rotas das telas
@@ -354,7 +352,9 @@ de-volta-a-minha-terra/
 │   ├── enunciado.pdf · uso-de-ia.md        o trabalho e o registro do uso de IA
 │   ├── entregas/                           documento de cada entrega (md + PDF enviado)
 │   └── pesquisa/                           entrevistas, testes do MVP e protótipo
+├── deploy/                                 PRODUÇÃO: compose (app + Postgres + Caddy) e .env.example
 ├── .github/                                CI, modelo de PR e modelos de issue
+├── Dockerfile                              imagem única: build do Vue dentro do jar do Spring Boot
 └── docker-compose.yml                      Postgres local na porta 5434
 ```
 
@@ -417,7 +417,7 @@ Quando o motorista cancela, todas as reservas daquela viagem caem e os passageir
     </tr>
     <tr>
       <td><strong>Deploy</strong></td>
-      <td><img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white"/> front · <img src="https://img.shields.io/badge/Railway-0B0D0E?style=flat-square&logo=railway&logoColor=white"/> API + banco · <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/> CI em todo PR</td>
+      <td><img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white"/> imagem única (front + API) · <img src="https://img.shields.io/badge/Caddy-1F88C0?style=flat-square&logo=caddy&logoColor=white"/> HTTPS · <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/> CI em todo PR</td>
     </tr>
   </tbody>
 </table>
@@ -458,7 +458,7 @@ Nada é obrigatório em desenvolvimento: o `application.yml` já aponta para o b
 
 ```bash
 # ── Banco ──────────────────────────────────────────────────────────────
-# Padrão: o Postgres do docker compose. Em produção, vêm do Railway.
+# Padrão: o Postgres do docker compose. Em produção, vêm do deploy/.env.
 DATABASE_URL=jdbc:postgresql://localhost:5434/devolta
 DATABASE_USERNAME=postgres
 DATABASE_PASSWORD=devolta
@@ -474,7 +474,7 @@ cd backend && ./gradlew bootRun
 cd frontend && npm install && npm run dev
 ```
 
-O front chama sempre `/api/...`: no desenvolvimento, o Vite repassa para a API na porta 8080; em produção, quem repassa é a Vercel. **Nunca escreva a URL da API no código do front.**
+O front chama sempre `/api/...`: no desenvolvimento, o Vite repassa para a API na porta 8080; em produção, front e API saem do mesmo servidor. **Nunca escreva a URL da API no código do front.**
 
 ### 5. Como saber que subiu
 
@@ -512,6 +512,19 @@ curl -i http://localhost:5173/api/viagens
 | `frontend/` | `npm run lint:check` · `npm run format:check` · `npm run type-check` | Exatamente o que o CI roda |
 | `frontend/` | `npm run lint` · `npm run format` | Corrigem lint e formatação |
 | `frontend/` | `npm run build` | Checagem de tipos + build de produção em `dist/` |
+| raiz | `docker build -t devolta .` | Imagem única de produção (front + API) |
+
+### 8. Publicando
+
+Uma imagem Docker só leva o front e a API ([ADR 0005](docs/adr/0005-imagem-unica-sem-vercel.md)): o Spring Boot serve o build do Vue, então não há proxy nem plataforma específica. Em qualquer servidor com Docker:
+
+```bash
+cp deploy/.env.example deploy/.env      # DOMINIO e DATABASE_PASSWORD
+docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build
+curl https://SEU-DOMINIO/actuator/health
+```
+
+O Caddy pede o certificado HTTPS sozinho. Sem domínio próprio, use `IP-COM-HIFENS.sslip.io`. Para atualizar, `git pull` e o mesmo `up -d --build`. A mesma imagem também sobe em plataformas que aceitam Dockerfile (Railway, Render, Fly), apontando `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD` para o Postgres delas.
 
 ---
 
