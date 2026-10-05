@@ -28,8 +28,9 @@
   --foco: #0a5c3c;
   color-scheme: light;
 }
+/* Escuro pelo sistema, a menos que o visualizador force o claro; e escuro quando ele força o escuro */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --placa-texto: #6fcf9b;
     --tinta: #e8ede8;
     --neblina: #101814;
@@ -41,6 +42,18 @@
     --foco: #f2b51c;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --placa-texto: #6fcf9b;
+  --tinta: #e8ede8;
+  --neblina: #101814;
+  --superficie: #18231d;
+  --apoio: #9aa89f;
+  --linha: #2a3830;
+  --erro: #ff8a80;
+  --alerta: #f2b51c;
+  --foco: #f2b51c;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -138,11 +151,13 @@ textarea { min-height: 88px; resize: vertical; line-height: 1.45; field-sizing: 
   font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; padding: 8px 18px; border-radius: 8px; touch-action: manipulation;
   border: 2px solid var(--placa-texto); background: transparent; color: var(--placa-texto);
 }
+a.botao { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
 .botao.principal {
   background: var(--placa); color: #fff; border-color: var(--placa);
   box-shadow: inset 0 0 0 2px var(--placa), inset 0 0 0 4px rgb(255 255 255 / .9);
 }
 .botao.perigo { border-color: var(--erro); color: var(--erro); }
+.sem-script { margin: 0; padding: 14px 16px; background: var(--ipe); color: #231a15; font-weight: 700; }
 .aviso { font-size: 15px; font-weight: 700; color: var(--placa-texto); min-height: 1.5em; }
 .confirmacao { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--erro); font-weight: 700; }
 .confirmacao[hidden], .botao[hidden] { display: none; }
@@ -190,7 +205,28 @@ pre#previa {
 <header class="barra">
   <h1>Entrevista de problema</h1>
   <label class="participante">Participante
-    <select id="participante" aria-label="Número do participante"></select>
+    <select id="participante" aria-label="Número do participante">
+      <option>01</option>
+      <option>02</option>
+      <option>03</option>
+      <option>04</option>
+      <option>05</option>
+      <option>06</option>
+      <option>07</option>
+      <option>08</option>
+      <option>09</option>
+      <option>10</option>
+      <option>11</option>
+      <option>12</option>
+      <option>13</option>
+      <option>14</option>
+      <option>15</option>
+      <option>16</option>
+      <option>17</option>
+      <option>18</option>
+      <option>19</option>
+      <option>20</option>
+    </select>
   </label>
   <div class="cronometro">
     <output id="tempo" aria-live="off">0:00</output>
@@ -199,6 +235,9 @@ pre#previa {
   <span class="salvo" id="salvo" aria-live="polite"></span>
 </header>
 
+<noscript>
+  <p class="sem-script">Este aplicativo abriu a página sem rodar os scripts: o cronômetro, o salvamento e o envio para o WhatsApp não funcionam. Abra o arquivo no <strong>Chrome</strong> (no gerenciador de arquivos, “Abrir com” › Chrome) ou peça o link da página ao Mateus.</p>
+</noscript>
 <main>
   <form id="ficha" autocomplete="off" onsubmit="return false">
 
@@ -237,7 +276,43 @@ pre#previa {
 
   <section class="bloco" aria-labelledby="t-perguntas">
     <h2 id="t-perguntas">Perguntas</h2>
-    <div id="perguntas"></div>
+    <div id="perguntas">
+      <div class="pergunta">
+        <h3><span class="numero">1</span><label for="q-viagem">Me conta da última vez que você foi para casa: como você foi e como achou esse transporte?</label></h3>
+        <p class="cobre">situação real, comportamento atual, ferramentas, esforço</p>
+        <textarea id="q-viagem" name="q-viagem"></textarea>
+      </div>
+      <div class="pergunta">
+        <h3><span class="numero">2</span><label for="q-dificil">O que foi mais difícil?</label></h3>
+        <p class="cobre">intensidade, insatisfação com as alternativas</p>
+        <textarea id="q-dificil" name="q-dificil"></textarea>
+      </div>
+      <div class="pergunta">
+        <h3><span class="numero">3</span><label for="q-frequencia">Com que frequência você viaja? Já quis ir e não conseguiu?</label></h3>
+        <p class="cobre">frequência, consequências</p>
+        <textarea id="q-frequencia" name="q-frequencia"></textarea>
+      </div>
+      <div class="pergunta">
+        <h3><span class="numero">4</span><label for="q-escolha">Quando tem mais de uma opção, o que faz você escolher uma?</label></h3>
+        <p class="cobre">critérios de escolha</p>
+        <textarea id="q-escolha" name="q-escolha"></textarea>
+      </div>
+      <div class="pergunta">
+        <h3><span class="numero">5</span><label for="q-pagou">Já pagou algum serviço ou aplicativo para resolver isso?</label></h3>
+        <p class="cobre">custo</p>
+        <textarea id="q-pagou" name="q-pagou"></textarea>
+      </div>
+      <div class="pergunta so-motorista" data-so-motorista>
+        <h3><span class="numero">M</span><label for="q-motorista">Como você acha quem vai com você e define quanto cada um paga?</label></h3>
+        <p class="cobre">só para motorista</p>
+        <textarea id="q-motorista" name="q-motorista"></textarea>
+      </div>
+      <div class="pergunta">
+        <h3><span class="numero">+</span><label for="q-indicacoes">Conhece mais alguém que viaja muito ou dá carona?</label></h3>
+        <p class="cobre">anote só o perfil, nunca o contato</p>
+        <textarea id="q-indicacoes" name="q-indicacoes"></textarea>
+      </div>
+    </div>
   </section>
 
   <section class="bloco" aria-labelledby="t-frases">
@@ -249,18 +324,73 @@ pre#previa {
   <section class="bloco" aria-labelledby="t-hipoteses">
     <h2 id="t-hipoteses">Hipóteses</h2>
     <p class="dica">Preencha logo depois da conversa. Marque só o que apareceu num relato real.</p>
-    <div class="hipoteses" id="hipoteses"></div>
+    <div class="hipoteses" id="hipoteses">
+      <div class="hipotese" role="group" aria-labelledby="h0">
+        <p id="h0">H1: viaja 2+ vezes por mês e tem dificuldade de achar transporte</p>
+        <div class="opcoes">
+          <label><input type="radio" name="h0" value="Confirma"><span>Confirma</span></label>
+          <label><input type="radio" name="h0" value="Enfraquece"><span>Enfraquece</span></label>
+          <label><input type="radio" name="h0" value="Não apareceu"><span>Não apareceu</span></label>
+        </div>
+        <input type="text" name="h0-porque" placeholder="Por quê: o que a pessoa contou" aria-label="Por quê, H1">
+      </div>
+      <div class="hipotese" role="group" aria-labelledby="h1">
+        <p id="h1">H2: mais afetados não têm carro e moram a até 300 km</p>
+        <div class="opcoes">
+          <label><input type="radio" name="h1" value="Confirma"><span>Confirma</span></label>
+          <label><input type="radio" name="h1" value="Enfraquece"><span>Enfraquece</span></label>
+          <label><input type="radio" name="h1" value="Não apareceu"><span>Não apareceu</span></label>
+        </div>
+        <input type="text" name="h1-porque" placeholder="Por quê: o que a pessoa contou" aria-label="Por quê, H2">
+      </div>
+      <div class="hipotese" role="group" aria-labelledby="h2">
+        <p id="h2">H3: falta confiança, horário fixo e preço combinado antes</p>
+        <div class="opcoes">
+          <label><input type="radio" name="h2" value="Confirma"><span>Confirma</span></label>
+          <label><input type="radio" name="h2" value="Enfraquece"><span>Enfraquece</span></label>
+          <label><input type="radio" name="h2" value="Não apareceu"><span>Não apareceu</span></label>
+        </div>
+        <input type="text" name="h2-porque" placeholder="Por quê: o que a pessoa contou" aria-label="Por quê, H3">
+      </div>
+      <div class="hipotese" role="group" aria-labelledby="h3">
+        <p id="h3">H4: um lugar por rota, com viagens semanais, ajudaria</p>
+        <div class="opcoes">
+          <label><input type="radio" name="h3" value="Confirma"><span>Confirma</span></label>
+          <label><input type="radio" name="h3" value="Enfraquece"><span>Enfraquece</span></label>
+          <label><input type="radio" name="h3" value="Não apareceu"><span>Não apareceu</span></label>
+        </div>
+        <input type="text" name="h3-porque" placeholder="Por quê: o que a pessoa contou" aria-label="Por quê, H4">
+      </div>
+      <div class="hipotese" role="group" aria-labelledby="h4">
+        <p id="h4">H5: motorista anunciaria viagem fixa se for só divisão de custos</p>
+        <div class="opcoes">
+          <label><input type="radio" name="h4" value="Confirma"><span>Confirma</span></label>
+          <label><input type="radio" name="h4" value="Enfraquece"><span>Enfraquece</span></label>
+          <label><input type="radio" name="h4" value="Não apareceu"><span>Não apareceu</span></label>
+        </div>
+        <input type="text" name="h4-porque" placeholder="Por quê: o que a pessoa contou" aria-label="Por quê, H5">
+      </div>
+      <div class="hipotese" role="group" aria-labelledby="h5">
+        <p id="h5">H6: passageiro não pagaria taxa à plataforma</p>
+        <div class="opcoes">
+          <label><input type="radio" name="h5" value="Confirma"><span>Confirma</span></label>
+          <label><input type="radio" name="h5" value="Enfraquece"><span>Enfraquece</span></label>
+          <label><input type="radio" name="h5" value="Não apareceu"><span>Não apareceu</span></label>
+        </div>
+        <input type="text" name="h5-porque" placeholder="Por quê: o que a pessoa contou" aria-label="Por quê, H6">
+      </div>
+    </div>
   </section>
 
   </form>
 
   <section class="bloco" aria-labelledby="t-fim">
     <h2 id="t-fim">Terminou? Gere a ficha</h2>
-    <p class="dica">Mande a ficha para o Mateus no WhatsApp, <strong>(35) 99746-0058</strong>: o botão verde abre a conversa com ela já escrita, é só enviar. Se preferir, baixe o <code>.md</code> e anexe na conversa como documento. Ele coloca na pasta certa. O PDF é só se você quiser ler ou guardar a ficha. As anotações ficam salvas só neste navegador até você limpar.</p>
+    <p class="dica">Mande a ficha para o Mateus no WhatsApp, <strong>(35) 99746-0058</strong>: o botão verde abre a conversa com ela já escrita, é só enviar. Ele coloca na pasta certa.<span class="so-arquivo"> Se preferir, baixe o <code>.md</code> e anexe na conversa como documento. O PDF é só se você quiser ler ou guardar a ficha.</span> As anotações ficam salvas só neste navegador até você limpar.</p>
     <div class="acoes">
-      <button type="button" class="botao principal" id="whatsapp">Enviar para o Mateus no WhatsApp</button>
-      <button type="button" class="botao" id="baixar">Baixar participante-01.md</button>
-      <button type="button" class="botao" id="baixar-pdf">Baixar PDF</button>
+      <a class="botao principal" id="whatsapp" href="https://wa.me/5535997460058" target="_blank" rel="noopener">Enviar para o Mateus no WhatsApp</a>
+      <button type="button" class="botao so-arquivo" id="baixar">Baixar participante-01.md</button>
+      <button type="button" class="botao so-arquivo" id="baixar-pdf">Baixar PDF</button>
       <button type="button" class="botao" id="copiar">Copiar ficha</button>
       <button type="button" class="botao perigo" id="limpar">Limpar esta entrevista</button>
     </div>
@@ -275,6 +405,8 @@ pre#previa {
 </main>
 
 <script>
+// Perguntas e hipóteses também estão escritas no HTML, para aparecerem mesmo sem JavaScript:
+// ao mudar uma, mude as duas
 const PERGUNTAS = [
   { chave: 'viagem', titulo: 'A última viagem', texto: 'Me conta da última vez que você foi para casa: como você foi e como achou esse transporte?', cobre: 'situação real, comportamento atual, ferramentas, esforço' },
   { chave: 'dificil', titulo: 'O que foi mais difícil', texto: 'O que foi mais difícil?', cobre: 'intensidade, insatisfação com as alternativas' },
@@ -295,6 +427,7 @@ const HIPOTESES = [
 const RESULTADOS = ['Confirma', 'Enfraquece', 'Não apareceu'];
 const DURACAO_ALVO = 5 * 60;
 const PREFIXO = 'entrevista-e2:';
+const WHATSAPP_MATEUS = '5535997460058';
 
 const $ = (id) => document.getElementById(id);
 
@@ -305,23 +438,6 @@ function marcadorDaPergunta(pergunta, indice) {
 }
 const ficha = $('ficha');
 const doisDigitos = (n) => String(n).padStart(2, '0');
-
-// Monta participantes, perguntas e hipóteses
-for (let n = 1; n <= 20; n++) $('participante').add(new Option(doisDigitos(n), doisDigitos(n)));
-$('perguntas').innerHTML = PERGUNTAS.map((p, i) => `
-  <div class="pergunta${p.soMotorista ? ' so-motorista' : ''}" ${p.soMotorista ? 'data-so-motorista' : ''}>
-    <h3><span class="numero">${marcadorDaPergunta(p, i)}</span><label for="q-${p.chave}">${p.texto}</label></h3>
-    <p class="cobre">${p.cobre}</p>
-    <textarea id="q-${p.chave}" name="q-${p.chave}"></textarea>
-  </div>`).join('');
-$('hipoteses').innerHTML = HIPOTESES.map((h, i) => `
-  <div class="hipotese" role="group" aria-labelledby="h${i}">
-    <p id="h${i}">${h}</p>
-    <div class="opcoes">${RESULTADOS.map((r) => `
-      <label><input type="radio" name="h${i}" value="${r}"><span>${r}</span></label>`).join('')}
-    </div>
-    <input type="text" name="h${i}-porque" placeholder="Por quê: o que a pessoa contou" aria-label="Por quê, ${h.slice(0, 2)}">
-  </div>`).join('');
 
 // Armazenamento: localStorage pode falhar (janela anônima, bloqueio); a página funciona igual
 const armazenamento = {
@@ -594,7 +710,13 @@ const nomeDaFicha = (extensao) => `participante-${participanteAtual()}.${extensa
 function atualizarPrevia() {
   $('previa').textContent = gerarMarkdown();
   $('baixar').textContent = `Baixar ${nomeDaFicha('md')}`;
+  // Link de verdade (não window.open): abre a conversa com o Mateus com a ficha já escrita,
+  // no app do celular ou no WhatsApp Web, e funciona também na página publicada por link
+  $('whatsapp').href = `https://wa.me/${WHATSAPP_MATEUS}?text=${encodeURIComponent(gerarMarkdown())}`;
 }
+
+// Publicada por link, a página roda numa moldura que bloqueia downloads: lá ficam só WhatsApp e Copiar
+if (window.self !== window.top) document.querySelectorAll('.so-arquivo').forEach((el) => { el.hidden = true; });
 
 function avisar(texto) {
   $('aviso').textContent = texto;
@@ -629,13 +751,6 @@ $('copiar').addEventListener('click', async () => {
     selecao.addRange(faixa);
     avisar('Não deu para copiar sozinho: a prévia está selecionada, copie com Ctrl+C ou tocando em Copiar');
   }
-});
-
-// Abre a conversa com o Mateus (app no celular, WhatsApp Web no computador) com a ficha
-// já escrita; ele cola o texto no participante-NN.md
-const WHATSAPP_MATEUS = '5535997460058';
-$('whatsapp').addEventListener('click', () => {
-  window.open(`https://wa.me/${WHATSAPP_MATEUS}?text=${encodeURIComponent(gerarMarkdown())}`, '_blank', 'noopener');
 });
 
 $('limpar').addEventListener('click', () => {
