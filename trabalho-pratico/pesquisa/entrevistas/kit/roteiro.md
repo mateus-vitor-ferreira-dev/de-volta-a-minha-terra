@@ -47,14 +47,11 @@ Juntas, as perguntas cobrem os 9 itens da seção 15.4 do enunciado:
 
 ## Divisão
 
-Cada integrante faz 2 entrevistas, de preferência um passageiro e um motorista, e entrega as fichas até **08/10/2026**.
+Carlos e Gabriel fazem **10 entrevistas, 5 cada**, com as fichas entregues até **08/10/2026**. O ideal é fechar o total com **5 pessoas que dão carona e 5 que vão de carona**: combinem entre vocês pela planilha. Os outros integrantes ajudam a divulgar o formulário e a indicar gente.
 
 | Integrante | Fichas | Tarefa |
 |---|---|---|
-| Mateus | `participante-01` e `02` | [#31](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/31) |
-| Thales | `participante-03` e `04` | [#32](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/32) |
-| Carlos | `participante-05` e `06` | [#33](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/33) |
-| Gabriel | `participante-07` e `08` | [#34](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/34) |
-| Maike | `participante-09` e `10` | [#35](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/35) |
+| Carlos | `participante-01` a `05` | [#33](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/33) |
+| Gabriel | `participante-06` a `10` | [#34](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/34) |
 
 O áudio fica **fora do repositório**: nunca suba gravação para o GitHub.

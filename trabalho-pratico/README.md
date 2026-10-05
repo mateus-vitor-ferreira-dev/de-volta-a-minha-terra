@@ -71,8 +71,8 @@ Checklist do enunciado: seção 25. **Não precisa** de telas, logotipo ou solu�
 | O que entregar | Tarefa | Responsável |
 |---|---|---|
 | Roteiro de entrevista (sem perguntas indutivas) e recrutamento | [#30](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/30) | Carlos |
-| **≥ 8 interações reais, sendo ≥ 5 entrevistas semiestruturadas** — combinamos 2 entrevistas por integrante (10 no total) | [#31](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/31) · [#32](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/32) · [#33](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/33) · [#34](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/34) · [#35](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/35) | cada um |
-| Análise de **≥ 5 concorrentes** (solução, público, funcionalidades, acesso, receita, preço, pontos fortes, limitações, oportunidade) | [#37](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/37) | Gabriel |
+| **≥ 8 interações reais, sendo ≥ 5 entrevistas semiestruturadas** — 10 entrevistas, 5 do Carlos e 5 do Gabriel; o ideal é 5 com quem dá carona e 5 com quem vai | [#33](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/33) · [#34](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/34) | Carlos e Gabriel |
+| Análise de **≥ 5 concorrentes** (solução, público, funcionalidades, acesso, receita, preço, pontos fortes, limitações, oportunidade) | [#37](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/37) | Maike |
 | Síntese: padrões, hipóteses confirmadas/enfraquecidas/rejeitadas, personas, problema e público revisados | [#36](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/36) | Thales |
 | Documento com os 18 itens da seção 15.5 e a **decisão**: prosseguir, prosseguir com ajustes, pivotar ou abandonar | [#38](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/38) | Maike |
 | Revisão dos requisitos e do escopo com as evidências | [#12](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/12) | Todos |
@@ -119,7 +119,7 @@ Não é obrigatório nesta entrega: sistema completo, arquitetura de produção,
 | O que entregar | Tarefa | Responsável |
 |---|---|---|
 | Viabilidade mercadológica, técnica, operacional e financeira | [#46](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/46) | Gabriel |
-| Formalização simulada: estrutura, quadro societário, CNAEs, fluxo de abertura, **contrato social** e **acordo de fundadores** | [#47](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/47) | Carlos |
+| Formalização simulada: estrutura, quadro societário, CNAEs, fluxo de abertura, **contrato social** e **acordo de fundadores** | [#47](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/47) | Thales |
 | Marca (INPI), titularidade do software e licenças | [#48](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/48) | Thales |
 | Inventário de dados e documentos de privacidade (LGPD) | [#49](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/49) | Mateus |
 | Simulação financeira e comercial: tributos, preço, primeira operação, entrada no mercado | [#50](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/50) | Gabriel |
@@ -135,7 +135,7 @@ O pacote final tem 21 itens (enunciado, seção 18.2). O relatório final e o re
 |---|---|---|
 | Fabricar entrevistas, testes, dados ou evidências — **inclusive com IA** | **Nota zero** | Toda evidência vem de uma pessoa real e fica registrada em [`pesquisa/`](pesquisa/) |
 | Plágio ou cópia substancial | **Nota zero** | Toda fonte é citada com link |
-| Integrante sem participação comprovada | Nota individual reduzida | Cada integrante tem entrevistas, um teste do MVP e artefatos com o próprio nome no board |
+| Integrante sem participação comprovada | Nota individual reduzida | Cada integrante tem um teste do MVP e artefatos com o próprio nome no board; Carlos e Gabriel, também as entrevistas |
 | Software sem relação com o problema validado | Penalização nos critérios centrais | Toda funcionalidade do MVP cita a hipótese que testa |
 | Entrega fora do prazo | Desconto | Milestones do board com as datas das entregas |
 | Link inacessível | Item tratado como não entregue | Repositório e vídeo acessíveis ao professor antes de cada envio |
