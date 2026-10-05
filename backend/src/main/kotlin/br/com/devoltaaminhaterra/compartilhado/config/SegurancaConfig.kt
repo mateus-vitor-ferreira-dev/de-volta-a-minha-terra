@@ -41,7 +41,11 @@ class SegurancaConfig(
                 it.requestMatchers(HttpMethod.GET, "/api/csrf", "/api/cidades", "/api/faculdades").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/sessoes").permitAll()
                 it.requestMatchers("/error").permitAll()
-                it.anyRequest().authenticated()
+                it.requestMatchers("/api/**", "/actuator/**").authenticated()
+                // Fora da API, só a SPA (SpaConfig): páginas e arquivos estáticos são públicos
+                it.requestMatchers(HttpMethod.GET, "/**").permitAll()
+                it.requestMatchers(HttpMethod.HEAD, "/**").permitAll()
+                it.anyRequest().denyAll()
             }.csrf {
                 it.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 // Token puro, sem a máscara contra BREACH: o front lê o cookie e devolve o mesmo valor no cabeçalho

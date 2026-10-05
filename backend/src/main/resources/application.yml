@@ -20,7 +20,7 @@ spring:
 
 server:
   port: ${PORT:8080}
-  forward-headers-strategy: framework # atrás do proxy da Vercel/Railway
+  forward-headers-strategy: framework # atrás do Caddy (ou do proxy do host), que termina o HTTPS
 
 management:
   endpoints:

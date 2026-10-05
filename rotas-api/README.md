@@ -50,7 +50,7 @@ Na prática, cada requisição leva:
 
 | Variável | Valor padrão | Observação |
 |---|---|---|
-| `baseUrl` | `http://localhost:8080` | Para testar pelo proxy do front, use `http://localhost:5173`. Em produção, a URL da Vercel |
+| `baseUrl` | `http://localhost:8080` | Para testar pelo proxy do front, use `http://localhost:5173`. Em produção, a URL pública do servidor |
 | `csrfToken` | vazio | Só na coleção Autenticação. Preenchida pelo `Obter token CSRF`. Uma coleção de assunto novo com escrita (POST, PATCH, DELETE) precisa da mesma variável |
 
 ## ❌ Formato de erro

@@ -36,23 +36,23 @@ A arquitetura é deliberadamente simples: **uma API Kotlin/Spring Boot, uma SPA 
 | Testes | JUnit 5 + MockK + Testcontainers (backend); Vitest 4 + Vue Test Utils (front) | Testes de integração contra Postgres real | H2 em memória (esconde diferenças de SQL) |
 | Qualidade | ktlint; ESLint + Oxlint + Prettier | Padrão travado no CI | detekt (entra quando suportar Kotlin 2.3) |
 | CI/CD | GitHub Actions | Jobs separados para `backend/` e `frontend/` | — |
-| Hospedagem | Vercel (front) + Railway (API em Docker + Postgres) | Planos gratuitos/baratos; o proxy da Vercel deixa front e API na mesma origem | VPS própria (manutenção) |
-| Monitoramento | Spring Boot Actuator (`/actuator/health`) + Sentry (plano gratuito) | Health check para o Railway e erros agrupados | Prometheus/Grafana (excessivo no MVP) |
+| Hospedagem | Imagem Docker única (Spring Boot serve a SPA) + Postgres + Caddy, em qualquer host com Docker ([ADR 0005](adr/0005-imagem-unica-sem-vercel.md)) | Mesma origem sem proxy de terceiros; trocar de host não muda código | Vercel + Railway (custo e dependência das duas plataformas) |
+| Monitoramento | Spring Boot Actuator (`/actuator/health`) + Sentry (plano gratuito) | Health check do contêiner e erros agrupados | Prometheus/Grafana (excessivo no MVP) |
 
 ## 3. Visão da arquitetura
 
 ```mermaid
 flowchart LR
-  U["Estudante no celular"] -->|"HTTPS"| V["Vercel<br/>SPA Vue"]
-  V -->|"/api/* (proxy, mesma origem)"| A["API Spring Boot<br/>Railway"]
-  A --> DB[("PostgreSQL<br/>Railway")]
+  U["Estudante no celular"] -->|"HTTPS"| C["Caddy"]
+  C --> A["Imagem única<br/>Spring Boot: SPA Vue + /api"]
+  A --> DB[("PostgreSQL")]
   A -->|"SMTP"| R["Resend<br/>e-mails"]
   S["Agendador<br/>Scheduled + ShedLock"] --> A
 ```
 
 | Decisão | Motivo | Consequência |
 |---|---|---|
-| Front e API na mesma origem (rewrite `/api` da Vercel para o Railway) | Cookie de sessão first-party, sem CORS | O front sempre chama caminhos relativos (`/api/...`) |
+| Front e API na mesma origem (Spring Boot serve o build do Vue, ADR 0005) | Cookie de sessão first-party, sem CORS | O front sempre chama caminhos relativos (`/api/...`) |
 | Sessão no banco em vez de JWT | Logout, bloqueio após 5 tentativas (RNF02) e exclusão de conta encerram a sessão na hora | Uma consulta a mais por requisição, irrelevante nesse volume |
 | Vagas livres **calculadas**, nunca gravadas | Evita contador dessincronizado | Reserva em transação com `SELECT ... FOR UPDATE` na viagem (RF07) |
 | Viagem recorrente gera linhas em `viagens` | Busca, reserva e cancelamento funcionam igual para única e recorrente | Job diário mantém 4 semanas à frente (RN04), idempotente por restrição única |
@@ -69,10 +69,9 @@ de-volta-a-minha-terra/
 ├── docs/
 │   ├── requisitos.md                 # cópia do documento de requisitos
 │   ├── arquitetura.md                # este documento
-│   └── adr/                          # decisões de arquitetura (0001-stack, 0002-sessao, 0003-cidades)
+│   └── adr/                          # decisões de arquitetura (0001-stack, 0002-sessao, 0003-cidades, 0005-imagem-unica)
 ├── backend/                          # API Kotlin + Spring Boot
 │   ├── build.gradle.kts
-│   ├── Dockerfile                    # imagem para o Railway
 │   └── src/
 │       ├── main/kotlin/br/com/devoltaaminhaterra/
 │       │   ├── BackendApplication.kt
@@ -91,7 +90,6 @@ de-volta-a-minha-terra/
 │       │   └── templates/email/      # modelos HTML dos e-mails (RF13)
 │       └── test/kotlin/...           # espelha os pacotes de main
 └── frontend/                         # SPA Vue 3
-    ├── vercel.json                   # rewrite /api/* -> API no Railway
     ├── vite.config.ts                # proxy /api -> localhost:8080 no desenvolvimento
     └── src/
         ├── main.ts
@@ -279,7 +277,7 @@ Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há 
 - **Dados pessoais (LGPD, RNF01, RN07):** WhatsApp e Pix só saem no `GET /api/reservas/{id}` e nas listas "eu", para participantes. Logs registram apenas IDs (padrão de log sem e-mail, telefone ou Pix). Exclusão de conta anonimiza nome, e-mail, WhatsApp e Pix, preservando reservas para histórico, e apaga as sessões.
 - **Validação:** Bean Validation nos DTOs de entrada; o servidor revalida o valor da divisão (aviso de RN02) mesmo que o front já calcule.
 - **Limite de requisições:** Bucket4j em login, cadastro e verificação (ex.: 10/min por IP) contra força bruta e abuso de envio de e-mail.
-- **Segredos:** apenas em variáveis de ambiente do Railway/Vercel; `.env` fora do Git.
+- **Segredos:** apenas em variáveis de ambiente do servidor (`deploy/.env`); `.env` fora do Git.
 
 ## 8. Roadmap do MVP
 
@@ -287,7 +285,7 @@ O projeto é o trabalho prático de Empreendedorismo em SI (UFLA), com cinco ent
 
 | Semana | Período | Entregas de software | Marco |
 |---|---|---|---|
-| 1 | 29/09 – 05/10 | Repositório e CI ✅, deploy (Vercel + Railway + proxy), V001–V003, cadastro e login (RF01) | Login em produção |
+| 1 | 29/09 – 05/10 | Repositório e CI ✅, deploy (imagem Docker única), V001–V003, cadastro e login (RF01) | Login em produção |
 | 2 | 06/10 – 12/10 | Perfil com WhatsApp e Pix (RF02), anunciar viagem única (RF03) | Viagem anunciada em produção |
 | 3 | 13/10 – 19/10 | Busca com filtro por faculdade (RF05), detalhes (RF06) | Revisão do escopo com as evidências da E2 |
 | 4 | 20/10 – 26/10 | Reservar com trava da última vaga (RF07), valor + Pix + WhatsApp (RF08) | **Fluxo principal completo** |
@@ -305,14 +303,13 @@ O projeto é o trabalho prático de Empreendedorismo em SI (UFLA), com cinco ent
 
 | Serviço | Plano | Custo/mês |
 |---|---|---|
-| Vercel (SPA + proxy `/api`) | Hobby | R$ 0 |
-| Railway (API em Docker + PostgreSQL) | Hobby (US$ 5 com US$ 5 de uso incluído) | ≈ R$ 28 a R$ 55 |
+| Servidor com Docker (imagem única + PostgreSQL + Caddy) | VPS ou plataforma que aceite Dockerfile (ADR 0005) | a definir na escolha do host |
 | Resend (e-mails) | Free (3 mil/mês, 100/dia) | R$ 0 |
 | Sentry (erros) | Developer (gratuito) | R$ 0 |
 | Domínio `.com.br` | Registro.br (R$ 40/ano) | ≈ R$ 3,50 |
-| **Total** | | **≈ R$ 32 a R$ 60** |
+| **Total** | | **≈ R$ 3,50 + o servidor** |
 
-Quando deixa de bastar: o limite de **100 e-mails/dia** da Resend é o primeiro teto (cada reserva gera 2 e-mails) — ao passar de ~40 reservas/dia, subir para o plano pago. O uso do Railway cresce com CPU/memória da JVM: manter a imagem enxuta (JRE 21, `-XX:MaxRAMPercentage=75`).
+Quando deixa de bastar: o limite de **100 e-mails/dia** da Resend é o primeiro teto (cada reserva gera 2 e-mails) — ao passar de ~40 reservas/dia, subir para o plano pago. O consumo do servidor cresce com CPU/memória da JVM: manter a imagem enxuta (JRE 21, `-XX:MaxRAMPercentage=75`).
 
 ## 10. Riscos técnicos
 
@@ -323,7 +320,7 @@ Quando deixa de bastar: o limite de **100 e-mails/dia** da Resend é o primeiro 
 | Fuso horário nas viagens recorrentes (horário de Brasília vs UTC) | MEDIO | Gravar `partida_em` em UTC, converter com `ZoneId.of("America/Sao_Paulo")` num único lugar; teste com datas de virada |
 | Reserva dupla da última vaga | ALTO | `SELECT ... FOR UPDATE` + teste de concorrência com Testcontainers |
 | E-mails caindo em spam | MEDIO | Domínio próprio com SPF/DKIM na Resend desde a semana 2 |
-| Consumo de memória da JVM no Railway | MEDIO | Imagem com JRE, limites de heap, Actuator para acompanhar |
+| Consumo de memória da JVM no servidor | MEDIO | Imagem com JRE, limites de heap, Actuator para acompanhar |
 | Carga inicial das 5.570 cidades | BAIXO | Script que gera `V004` a partir da API de localidades do IBGE, versionado no repositório |
 
 ## 11. Primeiros passos
@@ -335,7 +332,7 @@ Quando deixa de bastar: o limite de **100 e-mails/dia** da Resend é o primeiro 
 5. Subir o Postgres local com `docker compose up -d --wait` (porta **5434**, para não colidir com outros Postgres da máquina).
 6. Escrever `V001__criar_tabela_cidades.sql` e o script do IBGE que gera `V004__carregar_cidades_ibge.sql`.
 7. `feature/rf01-cadastro-e-login`: `V002`, `V003`, configuração de segurança, cadastro, login e logout com testes de integração.
-8. Criar os projetos na Vercel (raiz `frontend/`, `vercel.json` com o rewrite) e no Railway (raiz `backend/`, Dockerfile, Postgres, variáveis).
+8. Publicar a imagem única do `Dockerfile` da raiz com `deploy/compose.yml` (app + Postgres + Caddy), ADR 0005.
 9. Configurar domínio, Resend (SPF/DKIM) e Sentry.
 10. Abrir o PR da semana 1 para a `develop` e validar o marco "login funcionando em produção".
 
