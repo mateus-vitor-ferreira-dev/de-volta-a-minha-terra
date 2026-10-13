@@ -43,8 +43,8 @@ Cada uma das cinco entregas vale **20%**. Na avaliação geral, os critérios pe
 
 | Marco | Data | Tema | Pasta | Tarefas |
 |---|---|---|---|---|
-| **E1** | **29/09** | Problema e oportunidade | [`entregas/entrega-01/`](entregas/entrega-01/) | [milestone E1][e1] |
-| **E2** | **13/10** | Validação do problema e mercado | `entregas/entrega-02/` | [milestone E2][e2] |
+| **E1** | **29/09** | Problema e oportunidade | [`entregas/entrega-01/`](entregas/entrega-01/entrega-01.pdf) | [milestone E1][e1] |
+| **E2** | **13/10** | Validação do problema e mercado | [`entregas/entrega-02/`](entregas/entrega-02/entrega-02.pdf) | [milestone E2][e2] |
 | **E3** | **27/10** | Proposta de valor, modelo de negócio e MVP | `entregas/entrega-03/` | [milestone E3][e3] |
 | **E4** | **10/11** | MVP funcional e validação | `entregas/entrega-04/` | [milestone E4][e4] |
 | **E5** | **01/12** | Entrega final e pitch | `entregas/entrega-05/`, com o relatório final e o pitch | [milestone E5][e5] |
@@ -152,7 +152,9 @@ trabalho-pratico/            TUDO O QUE É DA DISCIPLINA
 ├── enunciado.pdf            o trabalho
 ├── uso-de-ia.md             registro do uso de IA
 ├── entregas/
-│   └── entrega-01/ …        documento de cada entrega: markdown + o PDF exatamente como foi enviado
+│   └── entrega-01/ …        só o PDF de cada entrega, exatamente como foi enviado
+├── documentos/
+│   └── entrega-01/ …        fontes dos PDFs: markdown, scripts de análise, gráficos e imagens
 └── pesquisa/                evidências com pessoas reais (anonimizadas)
     ├── entrevistas/         fichas participante-NN.md (E2)
     │   └── kit/             roteiro, folha de entrevista, formulário de recrutamento, modelo da ficha
@@ -163,7 +165,7 @@ rotas-api/                   as rotas da API por assunto, com as coleções do I
 backend/ · frontend/         o código (o "src/" do enunciado)
 ```
 
-**Cada entrega ganha a sua pasta em `entregas/` quando começar**, com o documento em markdown e o PDF exatamente como foi enviado. Os checklists do enunciado estão nas seções 25 (E1), 26 (E2), 27 (E3) e 28 (E4); o pitch segue o Anexo D.
+**Cada entrega tem duas pastas:** `entregas/entrega-NN/` guarda **só o PDF** exatamente como foi enviado, e `documentos/entrega-NN/` guarda o que gera esse PDF (markdown, análises, gráficos). Os checklists do enunciado estão nas seções 25 (E1), 26 (E2), 27 (E3) e 28 (E4); o pitch segue o Anexo D.
 
 O enunciado pede `src/` na raiz "ou similar": aqui o código fica em `backend/` e `frontend/`, como explicado no [README](../README.md).
 

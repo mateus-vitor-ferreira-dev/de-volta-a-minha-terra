@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 188" width="640" height="188" font-family="Inter, Arial, sans-serif" role="img" aria-label="Distância de Lavras até a cidade de origem">
+<text x="0" y="18" font-size="15" font-weight="600" fill="#231a15">Distância de Lavras até a cidade de origem</text>
+<line x1="210" y1="34" x2="210" y2="180" stroke="#d5dcd4" stroke-width="1"/>
+<text x="200" y="55.0" font-size="13" text-anchor="end" fill="#231a15">Até 100 km</text>
+<path d="M210,40 H566.0 Q570.0,40 570.0,44 V56 Q570.0,60 566.0,60 H210 Z" fill="#0a5c3c"/>
+<text x="578.0" y="55.0" font-size="13" fill="#5c6b62">13 (50%)</text>
+<text x="200" y="89.0" font-size="13" text-anchor="end" fill="#231a15">De 100 a 300 km</text>
+<path d="M210,74 H399.8461538461538 Q403.8461538461538,74 403.8461538461538,78 V90 Q403.8461538461538,94 399.8461538461538,94 H210 Z" fill="#0a5c3c"/>
+<text x="411.8461538461538" y="89.0" font-size="13" fill="#5c6b62">7 (27%)</text>
+<text x="200" y="123.0" font-size="13" text-anchor="end" fill="#231a15">De 300 a 500 km</text>
+<path d="M210,108 H316.7692307692308 Q320.7692307692308,108 320.7692307692308,112 V124 Q320.7692307692308,128 316.7692307692308,128 H210 Z" fill="#0a5c3c"/>
+<text x="328.7692307692308" y="123.0" font-size="13" fill="#5c6b62">4 (15%)</text>
+<text x="200" y="157.0" font-size="13" text-anchor="end" fill="#231a15">Mais de 500 km</text>
+<path d="M210,142 H261.38461538461536 Q265.38461538461536,142 265.38461538461536,146 V158 Q265.38461538461536,162 261.38461538461536,162 H210 Z" fill="#0a5c3c"/>
+<text x="273.38461538461536" y="157.0" font-size="13" fill="#5c6b62">2 (8%)</text>
+</svg>
