@@ -1,0 +1,29 @@
+linha,enviado_em,publico,distancia,frequencia,como_foi,o_que_deu_trabalho,dificuldades_cortadas,gasto_ida
+2,2026-10-01 13:06:07,Sim,Até 100 km,Toda semana,Carona achada em grupo de WhatsApp ou Facebook,horario;vaga,nao,De R$ 30 a R$ 60
+3,2026-10-01 13:12:23,Sim,Até 100 km,Menos que isso,Carona achada em grupo de WhatsApp ou Facebook,confiavel,sim,De R$ 30 a R$ 60
+4,2026-10-01 13:12:42,Não,,,,,,
+5,2026-10-01 14:48:59,Sim,Até 100 km,Toda semana,Carona por aplicativo (BlaBlaCar ou outro),horario;vaga,nao,De R$ 30 a R$ 60
+6,2026-10-07 15:07:19,Sim,Até 100 km,A cada 15 dias,Carona por aplicativo (BlaBlaCar ou outro),horario,nao,Até R$ 30
+7,2026-10-07 15:13:34,Sim,Até 100 km,Uma vez por mês,Carona por aplicativo (BlaBlaCar ou outro),horario;confiavel,sim,De R$ 30 a R$ 60
+8,2026-10-07 15:19:18,Sim,Mais de 500 km,Menos que isso,Ônibus,vaga,nao,Nada
+9,2026-10-07 15:53:35,Sim,De 300 a 500 km,A cada 15 dias,Carona por aplicativo (BlaBlaCar ou outro),horario;combinar,sim,De R$ 60 a R$ 100
+10,2026-10-07 16:10:18,Sim,Até 100 km,Menos que isso,Carona achada em grupo de WhatsApp ou Facebook,vaga,nao,De R$ 30 a R$ 60
+11,2026-10-07 16:13:06,Sim,Até 100 km,A cada 15 dias,Carona achada em grupo de WhatsApp ou Facebook,preco,nao,De R$ 30 a R$ 60
+12,2026-10-07 16:15:57,Sim,De 100 a 300 km,Uma vez por mês,Carona por aplicativo (BlaBlaCar ou outro),horario;preco,nao,De R$ 60 a R$ 100
+13,2026-10-07 16:19:38,Sim,De 100 a 300 km,A cada 15 dias,Carona achada em grupo de WhatsApp ou Facebook,horario;confiavel,sim,De R$ 30 a R$ 60
+14,2026-10-07 16:25:01,Sim,Até 100 km,Toda semana,Ônibus,preco,nao,De R$ 30 a R$ 60
+15,2026-10-07 16:26:07,Sim,De 300 a 500 km,Menos que isso,Carona achada em grupo de WhatsApp ou Facebook,horario,nao,De R$ 30 a R$ 60
+16,2026-10-07 16:26:29,Sim,Até 100 km,A cada 15 dias,Carona achada em grupo de WhatsApp ou Facebook,confiavel,sim,De R$ 30 a R$ 60
+17,2026-10-07 16:41:26,Sim,Até 100 km,Toda semana,Ônibus,nada,nao,Até R$ 30
+18,2026-10-07 17:05:13,Sim,Mais de 500 km,Menos que isso,Ônibus,preco,nao,Mais de R$ 100
+19,2026-10-07 17:23:31,Sim,Até 100 km,Uma vez por mês,Carona achada em grupo de WhatsApp ou Facebook,horario,nao,De R$ 30 a R$ 60
+20,2026-10-07 17:25:24,Sim,Até 100 km,A cada 15 dias,Carona achada em grupo de WhatsApp ou Facebook,preco,nao,De R$ 30 a R$ 60
+21,2026-10-07 17:49:44,Sim,Até 100 km,Menos que isso,Alguém da família me buscou,nada,nao,Nada
+22,2026-10-08 09:10:09,Sim,De 100 a 300 km,Uma vez por mês,Carona por aplicativo (BlaBlaCar ou outro),horario;confiavel,sim,De R$ 60 a R$ 100
+23,2026-10-08 12:26:37,Sim,De 300 a 500 km,Menos que isso,Carona por aplicativo (BlaBlaCar ou outro),preco,nao,Mais de R$ 100
+24,2026-10-13 16:14:47,Sim,De 100 a 300 km,A cada 15 dias,Carona com amigo ou conhecido,horario;vaga,nao,De R$ 30 a R$ 60
+25,2026-10-13 16:16:21,Sim,De 300 a 500 km,Menos que isso,Ônibus,preco,nao,Mais de R$ 100
+26,2026-10-13 16:24:01,Sim,De 100 a 300 km,A cada 15 dias,Meu próprio carro ou moto,nada,nao,De R$ 60 a R$ 100
+27,2026-10-13 16:24:49,Sim,De 100 a 300 km,A cada 15 dias,Carona com amigo ou conhecido,nada,nao,De R$ 30 a R$ 60
+28,2026-10-13 16:25:24,Sim,De 100 a 300 km,A cada 15 dias,Meu próprio carro ou moto,nada,nao,De R$ 60 a R$ 100
+29,2026-10-13 16:42:51,Não,,,,,,
