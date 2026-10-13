@@ -88,8 +88,8 @@ O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informaç�
 
 | Marco | Data | Tema | Situação |
 |---|---|---|:-:|
-| **E1** | 29/09 | Problema e oportunidade — [documento](trabalho-pratico/entregas/entrega-01/entrega-01.md) | 🔄 em revisão |
-| **E2** | 13/10 | Validação do problema e mercado: ≥ 8 interações reais e ≥ 5 concorrentes | ⬜ |
+| **E1** | 29/09 | Problema e oportunidade — [PDF](trabalho-pratico/entregas/entrega-01/entrega-01.pdf) | 🔄 em revisão |
+| **E2** | 13/10 | Validação do problema e mercado — [PDF](trabalho-pratico/entregas/entrega-02/entrega-02.pdf) | 🔄 em revisão |
 | **E3** | 27/10 | Proposta de valor, Business Model Canvas e escopo do MVP | ⬜ |
 | **E4** | 10/11 | MVP funcional, publicado e testado com ≥ 5 pessoas do público-alvo | ⬜ |
 | **E5** | 01/12 | Relatório final, formalização simulada, viabilidade, vídeo e pitch | ⬜ |
@@ -350,7 +350,8 @@ de-volta-a-minha-terra/
 ├── trabalho-pratico/                       SOBRE A DISCIPLINA
 │   ├── README.md                           o que o grupo precisa entregar, e quando
 │   ├── enunciado.pdf · uso-de-ia.md        o trabalho e o registro do uso de IA
-│   ├── entregas/                           documento de cada entrega (md + PDF enviado)
+│   ├── entregas/                           só o PDF de cada entrega, como foi enviado
+│   ├── documentos/                         fontes dos PDFs: markdown, análises e gráficos
 │   └── pesquisa/                           entrevistas, testes do MVP e protótipo
 ├── deploy/                                 PRODUÇÃO: compose (app + Postgres + Caddy) e .env.example
 ├── .github/                                CI, modelo de PR e modelos de issue

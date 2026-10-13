@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 256" width="640" height="256" font-family="Inter, Arial, sans-serif" role="img" aria-label="O que deu trabalho nessa viagem (várias por pessoa)">
+<text x="0" y="18" font-size="15" font-weight="600" fill="#231a15">O que deu trabalho nessa viagem (várias por pessoa)</text>
+<line x1="210" y1="34" x2="210" y2="248" stroke="#d5dcd4" stroke-width="1"/>
+<text x="200" y="55.0" font-size="13" text-anchor="end" fill="#231a15">Achar um horário que servisse</text>
+<path d="M210,40 H566.0 Q570.0,40 570.0,44 V56 Q570.0,60 566.0,60 H210 Z" fill="#0a5c3c"/>
+<text x="578.0" y="55.0" font-size="13" fill="#5c6b62">11 (42%)</text>
+<text x="200" y="89.0" font-size="13" text-anchor="end" fill="#231a15">O preço</text>
+<path d="M210,74 H435.0909090909091 Q439.0909090909091,74 439.0909090909091,78 V90 Q439.0909090909091,94 435.0909090909091,94 H210 Z" fill="#0a5c3c"/>
+<text x="447.0909090909091" y="89.0" font-size="13" fill="#5c6b62">7 (27%)</text>
+<text x="200" y="123.0" font-size="13" text-anchor="end" fill="#231a15">Achar alguém confiável</text>
+<path d="M210,108 H369.6363636363636 Q373.6363636363636,108 373.6363636363636,112 V124 Q373.6363636363636,128 369.6363636363636,128 H210 Z" fill="#0a5c3c"/>
+<text x="381.6363636363636" y="123.0" font-size="13" fill="#5c6b62">5 (19%)</text>
+<text x="200" y="157.0" font-size="13" text-anchor="end" fill="#231a15">Vaga em cima da hora*</text>
+<path d="M210,142 H369.6363636363636 Q373.6363636363636,142 373.6363636363636,146 V158 Q373.6363636363636,162 369.6363636363636,162 H210 Z" fill="#0a5c3c"/>
+<text x="381.6363636363636" y="157.0" font-size="13" fill="#5c6b62">5 (19%)</text>
+<text x="200" y="191.0" font-size="13" text-anchor="end" fill="#231a15">Combinar encontro e saída*</text>
+<path d="M210,176 H238.72727272727272 Q242.72727272727272,176 242.72727272727272,180 V192 Q242.72727272727272,196 238.72727272727272,196 H210 Z" fill="#0a5c3c"/>
+<text x="250.72727272727272" y="191.0" font-size="13" fill="#5c6b62">1 (4%)</text>
+<text x="200" y="225.0" font-size="13" text-anchor="end" fill="#231a15">Nada, foi tranquilo</text>
+<path d="M210,210 H369.6363636363636 Q373.6363636363636,210 373.6363636363636,214 V226 Q373.6363636363636,230 369.6363636363636,230 H210 Z" fill="#0a5c3c"/>
+<text x="381.6363636363636" y="225.0" font-size="13" fill="#5c6b62">5 (19%)</text>
+</svg>

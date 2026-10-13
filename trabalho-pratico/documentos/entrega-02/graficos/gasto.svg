@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 222" width="640" height="222" font-family="Inter, Arial, sans-serif" role="img" aria-label="Quanto gastou só na ida">
+<text x="0" y="18" font-size="15" font-weight="600" fill="#231a15">Quanto gastou só na ida</text>
+<line x1="210" y1="34" x2="210" y2="214" stroke="#d5dcd4" stroke-width="1"/>
+<text x="200" y="55.0" font-size="13" text-anchor="end" fill="#231a15">Nada</text>
+<path d="M210,40 H257.42857142857144 Q261.42857142857144,40 261.42857142857144,44 V56 Q261.42857142857144,60 257.42857142857144,60 H210 Z" fill="#0a5c3c"/>
+<text x="269.42857142857144" y="55.0" font-size="13" fill="#5c6b62">2 (8%)</text>
+<text x="200" y="89.0" font-size="13" text-anchor="end" fill="#231a15">Até R$ 30</text>
+<path d="M210,74 H257.42857142857144 Q261.42857142857144,74 261.42857142857144,78 V90 Q261.42857142857144,94 257.42857142857144,94 H210 Z" fill="#0a5c3c"/>
+<text x="269.42857142857144" y="89.0" font-size="13" fill="#5c6b62">2 (8%)</text>
+<text x="200" y="123.0" font-size="13" text-anchor="end" fill="#231a15">De R$ 30 a R$ 60</text>
+<path d="M210,108 H566.0 Q570.0,108 570.0,112 V124 Q570.0,128 566.0,128 H210 Z" fill="#0a5c3c"/>
+<text x="578.0" y="123.0" font-size="13" fill="#5c6b62">14 (54%)</text>
+<text x="200" y="157.0" font-size="13" text-anchor="end" fill="#231a15">De R$ 60 a R$ 100</text>
+<path d="M210,142 H334.57142857142856 Q338.57142857142856,142 338.57142857142856,146 V158 Q338.57142857142856,162 334.57142857142856,162 H210 Z" fill="#0a5c3c"/>
+<text x="346.57142857142856" y="157.0" font-size="13" fill="#5c6b62">5 (19%)</text>
+<text x="200" y="191.0" font-size="13" text-anchor="end" fill="#231a15">Mais de R$ 100</text>
+<path d="M210,176 H283.1428571428571 Q287.1428571428571,176 287.1428571428571,180 V192 Q287.1428571428571,196 283.1428571428571,196 H210 Z" fill="#0a5c3c"/>
+<text x="295.1428571428571" y="191.0" font-size="13" fill="#5c6b62">3 (12%)</text>
+</svg>
