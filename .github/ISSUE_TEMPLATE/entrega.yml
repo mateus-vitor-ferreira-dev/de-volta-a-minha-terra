@@ -1,0 +1,49 @@
+name: 📚 Artefato do trabalho prático
+description: Documento, pesquisa ou evidência exigida por uma entrega (E1 a E5)
+labels: ["tipo:entrega"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use para tudo que o enunciado pede e que **não é código**: entrevistas, canvas, documentos, relatório, vídeo.
+        Depois de criar, preencha no [board](https://github.com/users/mateus-vitor-ferreira-dev/projects/6) os campos Entrega, Semana e Responsável.
+
+  - type: dropdown
+    id: entrega
+    attributes:
+      label: Entrega
+      options:
+        - E1 — Problema e oportunidade (29/09)
+        - E2 — Validação do problema e mercado (13/10)
+        - E3 — Proposta de valor, modelo de negócio e MVP (27/10)
+        - E4 — MVP funcional e validação (10/11)
+        - E5 — Entrega final e pitch (01/12)
+    validations:
+      required: true
+
+  - type: textarea
+    id: entregar
+    attributes:
+      label: O que entregar
+      description: Copie os itens do enunciado. Cada linha precisa dar para responder sim ou não.
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+
+  - type: input
+    id: secao
+    attributes:
+      label: Seção do enunciado
+      placeholder: "15.5"
+    validations:
+      required: true
+
+  - type: input
+    id: pasta
+    attributes:
+      label: Onde fica
+      placeholder: trabalho-pratico/entregas/entrega-02/
+    validations:
+      required: false

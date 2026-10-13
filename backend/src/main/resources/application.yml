@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: de-volta-a-minha-terra
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5434/devolta}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:devolta}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # o esquema é das migrations do Flyway, nunca do Hibernate
+  flyway:
+    locations: classpath:db/migration
+  session:
+    timeout: 7d # sem uso por 7 dias, a sessão expira e o usuário faz login de novo
+    jdbc:
+      initialize-schema: never # tabelas da sessão vêm da migration V003
+  jackson:
+    time-zone: UTC
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework # atrás do Caddy (ou do proxy do host), que termina o HTTPS
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,21 @@
+# Banco local do De volta à minha terra: docker compose up -d
+# Porta 5434 para não colidir com outros Postgres da máquina (5432/5433).
+services:
+  db:
+    image: postgres:17
+    container_name: devolta-db
+    environment:
+      POSTGRES_DB: devolta
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: devolta
+    ports:
+      - "5434:5432"
+    volumes:
+      - devolta-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d devolta"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  devolta-db:

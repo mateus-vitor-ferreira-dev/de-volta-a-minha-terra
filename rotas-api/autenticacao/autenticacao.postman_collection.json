@@ -1,0 +1,576 @@
+{
+  "info": {
+    "name": "De volta à minha terra · Autenticação",
+    "description": "Cadastro, login, logout e usuário logado. Rode primeiro 'Obter token CSRF'; os cookies XSRF-TOKEN e SESSION vão sozinhos. Guia: rotas-api/README.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Obter token CSRF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/csrf",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "csrf"
+          ]
+        },
+        "description": "Grava o cookie XSRF-TOKEN e devolve o token. Rode antes de qualquer POST, PATCH, PUT ou DELETE. Detalhes: rotas-api/autenticacao/csrf.md"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Guarda o token na variável csrfToken da coleção (funciona no Postman e no Insomnia)",
+              "const cliente = typeof insomnia !== 'undefined' ? insomnia : pm;",
+              "cliente.collectionVariables.set('csrfToken', cliente.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "200 · token",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/csrf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "csrf"
+              ]
+            },
+            "description": "Grava o cookie XSRF-TOKEN e devolve o token. Rode antes de qualquer POST, PATCH, PUT ou DELETE. Detalhes: rotas-api/autenticacao/csrf.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"nomeDoCabecalho\": \"X-XSRF-TOKEN\",\n  \"token\": \"ca42a996-aa35-4f3f-b183-4b15419668c6\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Cadastrar usuário",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        },
+        "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: rotas-api/autenticacao/usuarios.md",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\",\n  \"aceitouTermos\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 · conta criada e logada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: rotas-api/autenticacao/usuarios.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\",\n  \"aceitouTermos\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 1,\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\"\n}"
+        },
+        {
+          "name": "400 · campos inválidos",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: rotas-api/autenticacao/usuarios.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\",\n  \"aceitouTermos\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Confira os campos destacados\",\n  \"campos\": {\n    \"email\": \"E-mail inválido\",\n    \"senha\": \"A senha precisa ter de 8 a 72 caracteres\"\n  }\n}"
+        },
+        {
+          "name": "409 · e-mail já cadastrado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "Cadastra a conta e já abre a sessão (cookie SESSION). Detalhes: rotas-api/autenticacao/usuarios.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\",\n  \"aceitouTermos\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"EMAIL_JA_CADASTRADO\",\n  \"mensagem\": \"Já existe uma conta com este e-mail\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Entrar (login)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/sessoes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "sessoes"
+          ]
+        },
+        "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: rotas-api/autenticacao/sessoes.md",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 · logado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sessoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sessoes"
+              ]
+            },
+            "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: rotas-api/autenticacao/sessoes.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 1,\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\"\n}"
+        },
+        {
+          "name": "401 · e-mail ou senha errados",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sessoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sessoes"
+              ]
+            },
+            "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: rotas-api/autenticacao/sessoes.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CREDENCIAIS_INVALIDAS\",\n  \"mensagem\": \"E-mail ou senha incorretos\"\n}"
+        },
+        {
+          "name": "423 · conta bloqueada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sessoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sessoes"
+              ]
+            },
+            "description": "Login. 5 senhas erradas seguidas bloqueiam por 15 minutos (423). Detalhes: rotas-api/autenticacao/sessoes.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"senha-segura\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Locked",
+          "code": 423,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CONTA_BLOQUEADA\",\n  \"mensagem\": \"Muitas tentativas de login. Tente novamente em 15 min\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Usuário logado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/eu",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "eu"
+          ]
+        },
+        "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: rotas-api/autenticacao/usuarios.md"
+      },
+      "response": [
+        {
+          "name": "200 · logado",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/eu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "eu"
+              ]
+            },
+            "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: rotas-api/autenticacao/usuarios.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 1,\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\"\n}"
+        },
+        {
+          "name": "401 · sem sessão",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/eu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "eu"
+              ]
+            },
+            "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: rotas-api/autenticacao/usuarios.md"
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"NAO_AUTENTICADO\",\n  \"mensagem\": \"Faça login para continuar\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Sair (logout)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/sessoes/atual",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "sessoes",
+            "atual"
+          ]
+        },
+        "description": "Logout: apaga a sessão no banco. Detalhes: rotas-api/autenticacao/sessoes.md"
+      },
+      "response": [
+        {
+          "name": "204 · sessão encerrada",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sessoes/atual",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sessoes",
+                "atual"
+              ]
+            },
+            "description": "Logout: apaga a sessão no banco. Detalhes: rotas-api/autenticacao/sessoes.md"
+          },
+          "status": "No Content",
+          "code": 204,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "body": ""
+        }
+      ]
+    }
+  ]
+}
