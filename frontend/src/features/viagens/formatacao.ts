@@ -11,3 +11,13 @@ export function descreverVagasEValor(viagem: Pick<Viagem, 'vagasTotal' | 'precoC
       : 'sem divisão de custos'
   return `${vagas} · ${valor}`
 }
+
+/** "1 vaga", "3 vagas" */
+export function descreverVagas(quantidade: number): string {
+  return quantidade === 1 ? '1 vaga' : `${quantidade} vagas`
+}
+
+/** Valor por passageiro do cartão: "R$ 25,00" ou "Carona gratuita" */
+export function descreverValor(precoCentavos: number): string {
+  return precoCentavos > 0 ? formatarCentavos(precoCentavos) : 'Carona gratuita'
+}

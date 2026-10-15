@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { descreverVagasEValor } from './formatacao'
+import { descreverVagas, descreverVagasEValor, descreverValor } from './formatacao'
 
 describe('descreverVagasEValor', () => {
   it('mostra vagas e valor por pessoa', () => {
@@ -13,5 +13,17 @@ describe('descreverVagasEValor', () => {
     expect(descreverVagasEValor({ vagasTotal: 1, precoCentavos: 0 })).toBe(
       '1 vaga · sem divisão de custos',
     )
+  })
+})
+
+describe('descreverVagas e descreverValor', () => {
+  it('usa o singular com uma vaga', () => {
+    expect(descreverVagas(1)).toBe('1 vaga')
+    expect(descreverVagas(4)).toBe('4 vagas')
+  })
+
+  it('mostra o valor ou avisa que a carona é gratuita', () => {
+    expect(descreverValor(2500)).toBe('R$ 25,00')
+    expect(descreverValor(0)).toBe('Carona gratuita')
   })
 })
