@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Gera ../../entregas/entrega-02/entrega-02.pdf a partir de entrega-02.md.
+# Gera ../entrega-02.pdf a partir de ../entrega-02.md.
 # Uso: ./gerar-pdf.sh   (precisa de Node e do Google Chrome ou Chromium)
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
-python3 analise.py > /dev/null
+python3 fontes/analise.py > /dev/null
 
 corpo=$(awk 'NR==1 && /^---$/ {f=1; next} f && /^---$/ {f=0; next} !f' entrega-02.md | npx --yes marked@18 --gfm)
 
@@ -44,7 +44,7 @@ $corpo
 HTML
 
 chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
-"$chrome" --headless --disable-gpu --no-pdf-header-footer --print-to-pdf="$PWD/../../entregas/entrega-02/entrega-02.pdf" \
+"$chrome" --headless --disable-gpu --no-pdf-header-footer --print-to-pdf="$PWD/entrega-02.pdf" \
   "file://$PWD/entrega-02.html" 2>/dev/null
 rm entrega-02.html
-echo "PDF gerado: $(realpath ../../entregas/entrega-02/entrega-02.pdf)"
+echo "PDF gerado: $PWD/entrega-02.pdf"

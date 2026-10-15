@@ -17,7 +17,7 @@ Análise do tratamento de dados pessoais descrito no [inventário](inventario-de
 | Verificação universitária (e-mail institucional, faculdade, curso) | **I — consentimento** | É opcional (RN03) e quem não verifica usa o app normalmente. O consentimento pode ser revogado removendo a verificação |
 | Bloqueio por tentativas, limite por IP, logs e Sentry | **IX — legítimo interesse** | Segurança da conta e do serviço, com impacto mínimo no titular (só IDs nos logs) |
 | Registros de acesso por 6 meses | **II — obrigação legal** | Marco Civil da Internet, art. 15 |
-| Dados da pesquisa (entrevistas e testes) | **I — consentimento** | Pedido no início de cada entrevista ([roteiro](../../pesquisa/entrevistas/kit/roteiro.md)) |
+| Dados da pesquisa (entrevistas e testes) | **I — consentimento** | Pedido no início de cada entrevista ([roteiro](../pesquisa/entrevistas/kit/roteiro.md)) |
 
 **Dados sensíveis (art. 5º, II):** o app **não coleta** nenhum (origem racial, religião, saúde, biometria etc.). A **foto** de perfil vira dado biométrico só se for usada para reconhecimento facial, o que o app não faz.
 
@@ -52,7 +52,7 @@ Análise do tratamento de dados pessoais descrito no [inventário](inventario-de
 | Medida | Onde está | Situação |
 |---|---|---|
 | Senha com hash **BCrypt, custo 12** | `SegurancaConfig.kt` | ✅ |
-| Sessão no servidor, cookie `HttpOnly; Secure; SameSite=Lax` | [ADR 0002](../../../docs/adr/0002-sessao-em-vez-de-jwt.md), Spring Session JDBC | ✅ |
+| Sessão no servidor, cookie `HttpOnly; Secure; SameSite=Lax` | [ADR 0002](../../docs/adr/0002-sessao-em-vez-de-jwt.md), Spring Session JDBC | ✅ |
 | Proteção **CSRF** por cookie + cabeçalho `X-XSRF-TOKEN` | `SegurancaConfig.kt` | ✅ |
 | **Bloqueio por 15 min após 5 senhas erradas** (RNF02) | `Usuario.registrarFalhaDeLogin` | ✅ |
 | Rotas fechadas por padrão: só health, CSRF, cidades, faculdades, cadastro e login são públicas | `SegurancaConfig.kt` | ✅ |
@@ -73,7 +73,7 @@ Análise do tratamento de dados pessoais descrito no [inventário](inventario-de
 | Reserva falsa para colher contatos (reservar e cancelar só para ver o WhatsApp) | Médio | *A avaliar:* limitar reservas canceladas por usuário. Os cancelamentos ficam registrados (RF12) |
 | E-mail de reserva leva Pix e WhatsApp para a caixa de entrada | Baixo: o e-mail vai ao próprio participante | Apagar o conteúdo de `emails_pendentes` depois do envio |
 | Anonimização incompleta na exclusão de conta | Médio | O plano atual (#19) cita nome, e-mail, WhatsApp e Pix. **Faltam foto, consumo do carro e cidades** ([pendência 1](#6-pendências)) |
-| Planilha da pesquisa com WhatsApp esquecida | Baixo | Apagar a coluna ao fim das entrevistas ([`acessos.md`](../../pesquisa/entrevistas/kit/acessos.md)) |
+| Planilha da pesquisa com WhatsApp esquecida | Baixo | Apagar a coluna ao fim das entrevistas ([`acessos.md`](../pesquisa/entrevistas/kit/acessos.md)) |
 
 ## 6. Pendências
 

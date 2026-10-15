@@ -8,7 +8,7 @@ data: 05/10/2026
 
 Este inventário responde, para cada dado pessoal, **o quê, por quê, com que base legal, onde fica, por quanto tempo e quem acessa**. Ele cobre dois tratamentos diferentes: o **aplicativo** (seção 1) e a **pesquisa acadêmica** com estudantes (seção 2).
 
-**Legenda da coluna Situação:** ✅ já existe no código (migrations em `backend/src/main/resources/db/migration`) · 🗓️ planejado em [`docs/requisitos.md`](../../../docs/requisitos.md) e [`docs/arquitetura.md`](../../../docs/arquitetura.md), ainda sem código.
+**Legenda da coluna Situação:** ✅ já existe no código (migrations em `backend/src/main/resources/db/migration`) · 🗓️ planejado em [`docs/requisitos.md`](../../docs/requisitos.md) e [`docs/arquitetura.md`](../../docs/arquitetura.md), ainda sem código.
 
 **Bases legais (LGPD, art. 7º):** **contrato** (V, execução de contrato com o titular, ou seja, os termos de uso) · **legítimo interesse** (IX) · **obrigação legal** (II) · **consentimento** (I).
 
@@ -97,9 +97,9 @@ Resend e Sentry são empresas com servidores fora do Brasil, então há **transf
 
 | Dado | Onde | Finalidade | Base legal | Quem acessa | Prazo |
 |---|---|---|---|---|---|
-| Primeiro nome e WhatsApp de quem topou a entrevista | Formulário e planilha do Google ([`kit/formulario-recrutamento.gs`](../../pesquisa/entrevistas/kit/formulario-recrutamento.gs)). **Nunca** no repositório | Marcar a conversa | Consentimento (o formulário diz para que serve) | Integrantes adicionados à planilha | Apagar a coluna do WhatsApp quando as entrevistas acabarem, como o formulário promete |
-| Ficha da entrevista (curso, região de origem, frequência de viagem, relato) | `trabalho-pratico/pesquisa/entrevistas/participante-NN.md` | Evidência da validação do problema (E2) | Consentimento, colhido no início da entrevista ([`kit/roteiro.md`](../../pesquisa/entrevistas/kit/roteiro.md)) | Repositório, que o professor acessa | Até o fim da disciplina. Participantes identificados só por número |
-| Áudio da entrevista, se a pessoa autorizar | Aparelho de quem entrevistou. **Nunca** no repositório ([roteiro](../../pesquisa/entrevistas/kit/roteiro.md)) | Não perder o relato ao preencher a ficha | Consentimento, pedido antes de gravar | Só quem entrevistou | *Proposta:* apagar depois que a ficha for preenchida |
-| Resultados dos testes do MVP | `trabalho-pratico/pesquisa/testes-mvp/` | Evidência da validação do MVP (E4) | Consentimento | Idem | Idem |
+| Primeiro nome e WhatsApp de quem topou a entrevista | Formulário e planilha do Google ([`kit/formulario-recrutamento.gs`](../pesquisa/entrevistas/kit/formulario-recrutamento.gs)). **Nunca** no repositório | Marcar a conversa | Consentimento (o formulário diz para que serve) | Integrantes adicionados à planilha | Apagar a coluna do WhatsApp quando as entrevistas acabarem, como o formulário promete |
+| Ficha da entrevista (curso, região de origem, frequência de viagem, relato) | `trabalho-pratico/pesquisa/entrevistas/participante-NN.md` | Evidência da validação do problema (E2) | Consentimento, colhido no início da entrevista ([`kit/roteiro.md`](../pesquisa/entrevistas/kit/roteiro.md)) | Repositório, que o professor acessa | Até o fim da disciplina. Participantes identificados só por número |
+| Áudio da entrevista, se a pessoa autorizar | Aparelho de quem entrevistou. **Nunca** no repositório ([roteiro](../pesquisa/entrevistas/kit/roteiro.md)) | Não perder o relato ao preencher a ficha | Consentimento, pedido antes de gravar | Só quem entrevistou | *Proposta:* apagar depois que a ficha for preenchida |
+| Resultados dos testes do MVP | `trabalho-pratico/entrega-04/testes/` | Evidência da validação do MVP (E4) | Consentimento | Idem | Idem |
 
 Isso segue a seção 22 do enunciado: não coletar dados desnecessários, preservar a identidade e guardar as evidências com responsabilidade.

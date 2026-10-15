@@ -88,8 +88,8 @@ O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informaç�
 
 | Marco | Data | Tema | Situação |
 |---|---|---|:-:|
-| **E1** | 29/09 | Problema e oportunidade — [PDF](trabalho-pratico/entregas/entrega-01/entrega-01.pdf) | 🔄 em revisão |
-| **E2** | 13/10 | Validação do problema e mercado — [PDF](trabalho-pratico/entregas/entrega-02/entrega-02.pdf) | 🔄 em revisão |
+| **E1** | 29/09 | Problema e oportunidade — [PDF](trabalho-pratico/entrega-01/entrega-01.pdf) | 🔄 em revisão |
+| **E2** | 13/10 | Validação do problema e mercado — [PDF](trabalho-pratico/entrega-02/entrega-02.pdf) | 🔄 em revisão |
 | **E3** | 27/10 | Proposta de valor, Business Model Canvas e escopo do MVP | ⬜ |
 | **E4** | 10/11 | MVP funcional, publicado e testado com ≥ 5 pessoas do público-alvo | ⬜ |
 | **E5** | 01/12 | Relatório final, formalização simulada, viabilidade, vídeo e pitch | ⬜ |
@@ -97,7 +97,7 @@ O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informaç�
 **Situação atual (29/09):** estrutura do software pronta (API, front, CI e deploy em preparação); Entrega 1 escrita, com evidências secundárias; entrevistas da Entrega 2 começam na semana 2. **Aplicação online:** ainda não publicada — o deploy é a tarefa [#3] da semana 1.
 
 > [!WARNING]
-> **O maior risco do projeto é legal, não técnico.** O DER-MG trata carona entre desconhecidos como transporte clandestino, e decisões judiciais usaram "rotas repetidas" e "atividade habitual" como critério — exatamente o que a viagem recorrente faz. Isso é hipótese H5 da [Entrega 1](trabalho-pratico/entregas/entrega-01/entrega-01.md) e será investigado nas entrevistas antes de a recorrência entrar no produto.
+> **O maior risco do projeto é legal, não técnico.** O DER-MG trata carona entre desconhecidos como transporte clandestino, e decisões judiciais usaram "rotas repetidas" e "atividade habitual" como critério — exatamente o que a viagem recorrente faz. Isso é hipótese H5 da [Entrega 1](trabalho-pratico/entrega-01/entrega-01.md) e será investigado nas entrevistas antes de a recorrência entrar no produto.
 
 ---
 
@@ -350,9 +350,8 @@ de-volta-a-minha-terra/
 ├── trabalho-pratico/                       SOBRE A DISCIPLINA
 │   ├── README.md                           o que o grupo precisa entregar, e quando
 │   ├── enunciado.pdf · uso-de-ia.md        o trabalho e o registro do uso de IA
-│   ├── entregas/                           só o PDF de cada entrega, como foi enviado
-│   ├── documentos/                         fontes dos PDFs: markdown, análises e gráficos
-│   └── pesquisa/                           entrevistas, testes do MVP e protótipo
+│   ├── entrega-01/ … entrega-05/           uma pasta por entrega: PDF enviado, texto e fontes/
+│   └── pesquisa/                           entrevistas e questionário (E2)
 ├── deploy/                                 PRODUÇÃO: compose (app + Postgres + Caddy) e .env.example
 ├── .github/                                CI, modelo de PR e modelos de issue
 ├── Dockerfile                              imagem única: build do Vue dentro do jar do Spring Boot

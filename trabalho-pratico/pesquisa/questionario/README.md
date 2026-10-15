@@ -1,6 +1,6 @@
 # Questionário "Como você volta para casa?" (E2)
 
-Respostas do formulário de recrutamento ([`../entrevistas/kit/formulario-recrutamento.gs`](../entrevistas/kit/formulario-recrutamento.gs)), coletadas de 01/10 a 13/10/2026 e analisadas na [Entrega 2](../../documentos/entrega-02/entrega-02.md).
+Respostas do formulário de recrutamento ([`../entrevistas/kit/formulario-recrutamento.gs`](../entrevistas/kit/formulario-recrutamento.gs)), coletadas de 01/10 a 13/10/2026 e analisadas na [Entrega 2](../../entrega-02/entrega-02.md).
 
 | Arquivo | O que é |
 |---|---|

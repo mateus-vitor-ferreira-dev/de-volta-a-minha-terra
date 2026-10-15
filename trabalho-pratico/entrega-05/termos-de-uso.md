@@ -8,7 +8,7 @@ versao: 1
 # Termos de uso — De volta à minha terra
 
 > [!IMPORTANT]
-> **Documento simulado**, feito para o trabalho prático de Empreendedorismo em Sistemas de Informação (UFLA, 2026/2). O empreendimento não está constituído e os campos `[a definir]` dependem da formalização simulada ([#47](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/47)). Antes de um lançamento público, estes termos precisariam passar por um advogado, principalmente a cláusula 4 ([requisitos, seção 10](../../../docs/requisitos.md#10-riscos): risco de caracterizar transporte remunerado).
+> **Documento simulado**, feito para o trabalho prático de Empreendedorismo em Sistemas de Informação (UFLA, 2026/2). O empreendimento não está constituído e os campos `[a definir]` dependem da formalização simulada ([#47](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/47)). Antes de um lançamento público, estes termos precisariam passar por um advogado, principalmente a cláusula 4 ([requisitos, seção 10](../../docs/requisitos.md#10-riscos): risco de caracterizar transporte remunerado).
 
 **Versão 1 · vigente a partir de [a definir]**
 

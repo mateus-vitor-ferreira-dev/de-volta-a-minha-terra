@@ -70,7 +70,7 @@ Usamos dois instrumentos, um complementando o outro:
 | **Quantidade** | 6 entrevistas | 28 respostas, 26 dentro do público-alvo |
 | **Registro** | Uma ficha anonimizada por participante (`participante-01.md` a `participante-06.md`). O áudio fica fora do repositório | Planilha de respostas, transcrita sem nome e sem contato em `respostas.csv` |
 
-**Como analisamos.** As respostas fechadas do questionário foram contadas e cruzadas (frequência × dificuldade, distância × dificuldade, meio de transporte × gasto) por um script versionado, `documentos/entrega-02/analise.py`. Qualquer pessoa pode refazer as contas. As entrevistas foram lidas lado a lado, pergunta por pergunta, para achar o que se repete. Cada hipótese foi confrontada com as duas fontes. Quando a marcação do entrevistador na ficha diverge do que a resposta registra, a análise segue a resposta e aponta a divergência (seção 10).
+**Como analisamos.** As respostas fechadas do questionário foram contadas e cruzadas (frequência × dificuldade, distância × dificuldade, meio de transporte × gasto) por um script versionado, `entrega-02/fontes/analise.py`. Qualquer pessoa pode refazer as contas. As entrevistas foram lidas lado a lado, pergunta por pergunta, para achar o que se repete. Cada hipótese foi confrontada com as duas fontes. Quando a marcação do entrevistador na ficha diverge do que a resposta registra, a análise segue a resposta e aponta a divergência (seção 10).
 
 **Limitações que pesam na leitura:**
 
@@ -100,9 +100,9 @@ São 4 passageiros e 2 motoristas, de 5 cursos e 3 cidades de origem. Todos são
 
 Das 28 respostas, 2 marcaram que não são estudantes da UFLA de outra cidade e foram descartadas. Entre as 26 válidas:
 
-![Distância de Lavras até a cidade de origem](graficos/distancia.svg)
+![Distância de Lavras até a cidade de origem](fontes/graficos/distancia.svg)
 
-![Com que frequência vai para a sua cidade](graficos/frequencia.svg)
+![Com que frequência vai para a sua cidade](fontes/graficos/frequencia.svg)
 
 - **77% moram a até 300 km** de Lavras, e metade a até 100 km.
 - **54% viajam pelo menos duas vezes por mês** (toda semana ou a cada 15 dias). O caso mais comum é viajar a cada 15 dias (38%).
@@ -171,20 +171,20 @@ O roteiro completo, o texto de consentimento e o script que cria o formulário e
 | Áudio das 6 entrevistas, gravado com consentimento | Guardado pelos entrevistadores fora do repositório (seção 22 do enunciado) e disponível ao professor se solicitado |
 | Respostas do questionário, sem nome e sem contato | `trabalho-pratico/pesquisa/questionario/respostas.csv` |
 | Roteiro, folha de entrevista e script do formulário | `trabalho-pratico/pesquisa/entrevistas/kit/` |
-| Script da análise e gráficos | `trabalho-pratico/documentos/entrega-02/analise.py` e `graficos/` |
+| Script da análise e gráficos | `trabalho-pratico/entrega-02/fontes/analise.py` e `fontes/graficos/` |
 | Tarefas e responsáveis | Issues #30, #33, #34, #36, #37 e #38 no board |
 
 Capturas da planilha de respostas em 13/10/2026 (colunas A a G; as colunas com nome e WhatsApp não aparecem):
 
-![Planilha de respostas, linhas 2 a 24](evidencias/planilha-linhas-02-a-24.png)
+![Planilha de respostas, linhas 2 a 24](fontes/evidencias/planilha-linhas-02-a-24.png)
 
-![Planilha de respostas, linhas 13 a 29](evidencias/planilha-linhas-13-a-29.png)
+![Planilha de respostas, linhas 13 a 29](fontes/evidencias/planilha-linhas-13-a-29.png)
 
 ## 8. Principais achados
 
-![Como foi para casa da última vez](graficos/meio.svg)
+![Como foi para casa da última vez](fontes/graficos/meio.svg)
 
-![O que deu trabalho nessa viagem](graficos/dificuldades.svg)
+![O que deu trabalho nessa viagem](fontes/graficos/dificuldades.svg)
 
 *\* Contagem mínima: 6 células estavam cortadas na captura (seção 3).*
 
@@ -197,7 +197,7 @@ Capturas da planilha de respostas em 13/10/2026 (colunas A a G; as colunas com n
 7. **Quem tem carro não sente o problema.** Os 2 respondentes que foram de carro próprio marcaram "nada, foi tranquilo". Os motoristas entrevistados levam amigos que os procuram e dividem os custos (P04) ou cobram pelo gasto do trajeto (P03).
 8. **Confiança se resolve pela rede de conhecidos.** Três entrevistados escolhem por afinidade ou por já conhecer quem leva (P01, P02, P05), e só 5 de 26 marcaram "achar alguém confiável" como dificuldade.
 
-![Quanto gastou só na ida](graficos/gasto.svg)
+![Quanto gastou só na ida](fontes/graficos/gasto.svg)
 
 ## 9. Padrões identificados
 
