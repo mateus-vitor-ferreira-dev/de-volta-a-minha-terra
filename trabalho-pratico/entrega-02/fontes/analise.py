@@ -2,7 +2,7 @@
 
 Uso: python3 analise.py   (a partir desta pasta; só usa a biblioteca padrão)
 
-Lê ../../pesquisa/questionario/respostas.csv, imprime as contagens e os
+Lê trabalho-pratico/pesquisa/questionario/respostas.csv, imprime as contagens e os
 cruzamentos usados no documento e grava os gráficos em graficos/*.svg.
 """
 

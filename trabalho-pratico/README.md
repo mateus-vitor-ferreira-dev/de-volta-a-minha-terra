@@ -43,11 +43,11 @@ Cada uma das cinco entregas vale **20%**. Na avaliação geral, os critérios pe
 
 | Marco | Data | Tema | Pasta | Tarefas |
 |---|---|---|---|---|
-| **E1** | **29/09** | Problema e oportunidade | [`entregas/entrega-01/`](entregas/entrega-01/entrega-01.pdf) | [milestone E1][e1] |
-| **E2** | **13/10** | Validação do problema e mercado | [`entregas/entrega-02/`](entregas/entrega-02/entrega-02.pdf) | [milestone E2][e2] |
-| **E3** | **27/10** | Proposta de valor, modelo de negócio e MVP | `entregas/entrega-03/` | [milestone E3][e3] |
-| **E4** | **10/11** | MVP funcional e validação | `entregas/entrega-04/` | [milestone E4][e4] |
-| **E5** | **01/12** | Entrega final e pitch | `entregas/entrega-05/`, com o relatório final e o pitch | [milestone E5][e5] |
+| **E1** | **29/09** | Problema e oportunidade | [`entrega-01/`](entrega-01/) · [PDF](entrega-01/entrega-01.pdf) | [milestone E1][e1] |
+| **E2** | **13/10** | Validação do problema e mercado | [`entrega-02/`](entrega-02/) · [PDF](entrega-02/entrega-02.pdf) | [milestone E2][e2] |
+| **E3** | **27/10** | Proposta de valor, modelo de negócio e MVP | [`entrega-03/`](entrega-03/) · rascunho | [milestone E3][e3] |
+| **E4** | **10/11** | MVP funcional e validação | [`entrega-04/`](entrega-04/) | [milestone E4][e4] |
+| **E5** | **01/12** | Entrega final e pitch | [`entrega-05/`](entrega-05/), com o relatório final e o pitch | [milestone E5][e5] |
 
 O board usa **semanas de 7 dias** (Semana 1 = 29/09 a 05/10) e tem o campo **Entrega** para filtrar por marco.
 
@@ -100,19 +100,20 @@ Boa parte já existe: o [documento de requisitos](../docs/requisitos.md) (priori
 
 O **fluxo principal** que precisa funcionar de ponta a ponta, publicado na internet:
 
-**Motorista anuncia a viagem → passageiro encontra por rota e data → vê os detalhes → reserva a vaga → recebe o valor, a chave Pix e o WhatsApp do motorista**
+**Motorista anuncia a viagem → compartilha no grupo de WhatsApp → passageiro encontra por rota e data (com datas próximas) → vê os detalhes → reserva a vaga → recebe o valor, a chave Pix e o WhatsApp do motorista**
 
-| O que entregar | Tarefa | Semana |
+O escopo foi revisto com as evidências da E2 ([#69](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/69)) e está detalhado na [Entrega 3](entrega-03/entrega-03.md), seções 6 a 9.
+
+| O que entregar | Tarefa | Período |
 |---|---|:-:|
-| Deploy, cidades do IBGE, cadastro e login | [#3](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/3) · [#4](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/4) · [#2](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/2) | 1 |
-| Perfil (WhatsApp, Pix) e anunciar viagem | [#5](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/5) · [#8](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/8) | 2 |
-| Busca com filtro por faculdade e detalhes | [#10](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/10) · [#11](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/11) | 3 |
-| Reserva e contato após a reserva | [#13](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/13) · [#14](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/14) | 4 |
-| Acabamento mobile e Lighthouse | [#20](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/20) | 5 |
-| **Testes com ≥ 5 pessoas do público-alvo** (1 por integrante) | [#21](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/21) | 6 |
-| Documento: links, instruções, fluxo com capturas, evidências dos testes, problemas e mudanças | [#45](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/45) | 6 |
+| Cidades do IBGE, cadastro e login | [#4](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/4) · [#2](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/2) | ✅ |
+| Servidor público, perfil (WhatsApp, Pix, curso, cidade natal) e anunciar viagem | [#3](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/3) · [#5](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/5) · [#8](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/8) | 16/10 – 22/10 |
+| Busca por rota e data com datas próximas, detalhes e compartilhar no WhatsApp | [#10](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/10) · [#11](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/11) · [#73](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/73) | 23/10 – 29/10 |
+| Reserva, contato após a reserva e acabamento mobile | [#13](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/13) · [#14](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/14) · [#20](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/20) | 30/10 – 05/11 |
+| **Testes com ≥ 5 pessoas do público-alvo** (1 por integrante), na rota piloto Lavras ⇄ Guapé | [#21](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/21) | 06/11 – 10/11 |
+| Documento: links, instruções, fluxo com capturas, evidências dos testes, problemas e mudanças | [#45](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/45) | 06/11 – 10/11 |
 
-Não é obrigatório nesta entrega: sistema completo, arquitetura de produção, design perfeito ou funções secundárias (enunciado, 17.5). Por isso viagem recorrente, verificação universitária, calculadora, cancelamento e e-mails ficam **depois** da E4, na ordem de prioridade que a E2 e a E3 confirmarem.
+Não é obrigatório nesta entrega: sistema completo, arquitetura de produção, design perfeito ou funções secundárias (enunciado, 17.5). Por isso viagem recorrente, verificação universitária, calculadora, cancelamento e e-mails ficam **depois** da E4, na ordem que os testes mostrarem (Entrega 3, seção 6.2).
 
 ### E5 — Entrega final e pitch (01/12)
 
@@ -151,21 +152,27 @@ trabalho-pratico/            TUDO O QUE É DA DISCIPLINA
 ├── README.md                este guia
 ├── enunciado.pdf            o trabalho
 ├── uso-de-ia.md             registro do uso de IA
-├── entregas/
-│   └── entrega-01/ …        só o PDF de cada entrega, exatamente como foi enviado
-├── documentos/
-│   └── entrega-01/ …        fontes dos PDFs: markdown, scripts de análise, gráficos e imagens
-└── pesquisa/                evidências com pessoas reais (anonimizadas)
-    ├── entrevistas/         fichas participante-NN.md (E2)
+├── entrega-01/              uma pasta por entrega
+│   ├── entrega-01.pdf       o PDF exatamente como foi enviado
+│   └── entrega-01.md        o texto que gerou o PDF
+├── entrega-02/
+│   ├── entrega-02.pdf · entrega-02.md
+│   └── fontes/              script de análise, gerar-pdf.sh, gráficos e capturas
+├── entrega-03/
+│   ├── entrega-03.md
+│   └── fontes/wireframes/   telas do fluxo principal
+├── entrega-04/              testes do MVP com usuários (testes/teste-NN.md)
+├── entrega-05/              LGPD, viabilidade, formalização, relatório final e pitch
+└── pesquisa/                evidências com pessoas reais da E2 (anonimizadas)
+    ├── entrevistas/         fichas participante-NN.md
     │   └── kit/             roteiro, folha de entrevista, formulário de recrutamento, modelo da ficha
-    ├── testes-mvp/          testes do MVP com usuários (E4)
-    └── prototipo/           wireframes (E3)
+    └── questionario/        respostas.csv, sem nome nem contato
 docs/                        o software: requisitos, arquitetura, ADRs e marca
 rotas-api/                   as rotas da API por assunto, com as coleções do Insomnia/Postman
 backend/ · frontend/         o código (o "src/" do enunciado)
 ```
 
-**Cada entrega tem duas pastas:** `entregas/entrega-NN/` guarda **só o PDF** exatamente como foi enviado, e `documentos/entrega-NN/` guarda o que gera esse PDF (markdown, análises, gráficos). Os checklists do enunciado estão nas seções 25 (E1), 26 (E2), 27 (E3) e 28 (E4); o pitch segue o Anexo D.
+**Cada entrega tem uma pasta só.** Na raiz dela ficam o PDF enviado (que não muda depois do envio) e o texto que o gerou; o que é só apoio (scripts, gráficos, imagens) vai para `fontes/`. Para refazer o PDF da E2, rode `entrega-02/fontes/gerar-pdf.sh` (precisa de Node e Chrome): ele refaz a análise e os gráficos a partir de `pesquisa/questionario/respostas.csv`. Os checklists do enunciado estão nas seções 25 (E1), 26 (E2), 27 (E3) e 28 (E4); o pitch segue o Anexo D.
 
 O enunciado pede `src/` na raiz "ou similar": aqui o código fica em `backend/` e `frontend/`, como explicado no [README](../README.md).
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="640" viewBox="0 0 320 640">
+<rect x="0.5" y="0.5" width="319" height="639" rx="18" fill="#ffffff" stroke="#231a15"/>
+<rect x="0" y="0" width="320" height="56" rx="0" fill="#ffffff" stroke="#c7ccd1"/>
+<text x="160.0" y="34" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#231a15" font-weight="bold" text-anchor="middle">Meu perfil</text>
+<text x="18" y="35" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" fill="#6b7280" font-weight="normal" text-anchor="start">‹</text>
+<circle cx="160" cy="104" r="32" fill="#f1f3f5" stroke="#c7ccd1"/>
+<circle cx="160" cy="96.0" r="10.666666666666666" fill="#c7ccd1"/>
+<text x="160" y="158" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" fill="#0a5c3c" font-weight="normal" text-anchor="middle">Trocar foto</text>
+<text x="20" y="176" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="start">Nome</text>
+<rect x="20" y="184" width="280" height="34" rx="6" fill="#f1f3f5" stroke="#c7ccd1"/>
+<text x="30" y="206" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#6b7280" font-weight="normal" text-anchor="start">Seu nome</text>
+<text x="20" y="234" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="start">WhatsApp</text>
+<rect x="20" y="242" width="280" height="34" rx="6" fill="#f1f3f5" stroke="#c7ccd1"/>
+<text x="30" y="264" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#6b7280" font-weight="normal" text-anchor="start">(DD) 9XXXX-XXXX</text>
+<text x="20" y="292" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="start">Curso</text>
+<rect x="20" y="300" width="280" height="34" rx="6" fill="#f1f3f5" stroke="#c7ccd1"/>
+<text x="30" y="322" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#6b7280" font-weight="normal" text-anchor="start">Ex.: Engenharia Ambiental</text>
+<text x="20" y="350" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="start">Cidade natal</text>
+<rect x="20" y="358" width="280" height="34" rx="6" fill="#f1f3f5" stroke="#c7ccd1"/>
+<text x="30" y="380" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#6b7280" font-weight="normal" text-anchor="start">Sua cidade</text>
+<text x="20" y="420" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#231a15" font-weight="bold" text-anchor="start">Para quem dá carona</text>
+<text x="20" y="442" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="start">Chave Pix</text>
+<rect x="20" y="450" width="280" height="34" rx="6" fill="#f1f3f5" stroke="#c7ccd1"/>
+<text x="30" y="472" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#6b7280" font-weight="normal" text-anchor="start">CPF, e-mail, telefone ou aleatória</text>
+<text x="20" y="510" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="start">Curso e cidade aparecem para quem vê</text>
+<text x="20" y="526" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" text-anchor="start">as suas viagens.</text>
+<rect x="20" y="560" width="280" height="42" rx="8" fill="#0a5c3c" stroke="#0a5c3c"/>
+<text x="160.0" y="586" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">Salvar</text>
+</svg>

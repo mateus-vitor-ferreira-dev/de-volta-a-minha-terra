@@ -4,27 +4,26 @@ projeto: De volta à minha terra
 veredito: APROVADO
 agente: analista-requisitos
 stack: Kotlin + Spring Boot + Vue 3 + PostgreSQL
-revisao: 3
-revisado_em: 2026-09-29
-rf_mvp: 13
-rf_total: 17
+revisao: 4
+revisado_em: 2026-10-15
+rf_mvp: 8
+rf_total: 18
 tags: [projetos, requisitos, mvp, padroes, ia-gerado]
 ---
 
 # Requisitos — De volta à minha terra
 
 ## 1. Visão do produto
-**Problema.** Estudantes universitários e outras pessoas que vivem fora da cidade natal têm dificuldade de encontrar transporte intermunicipal acessível, seguro e confiável para voltar para casa, especialmente nas rotas que fazem toda semana.
+**Problema.** Estudantes da UFLA de cidades a até cerca de 300 km, que voltam para casa a cada 15 dias, têm dificuldade de encontrar uma carona **no dia e no horário que precisam**. A oferta existe, mas está espalhada em grupos de mensagens e em aplicativos genéricos, com pouca oferta por rota (Entrega 2, seção 14).
 
-**Proposta de valor.** Conectar motoristas e passageiros para caronas intermunicipais seguras e econômicas, com foco na comunidade universitária e nas rotas recorrentes entre a cidade de estudo e a cidade natal.
+**Proposta de valor.** Para o passageiro: achar a carona da sua rota na data que você precisa, sem garimpar o grupo de WhatsApp. Para o motorista: anunciar uma vez, mandar o link no grupo e saber quem vai, sem responder um por um.
 
-**Hipótese que o MVP valida.** Uma plataforma web responsiva, onde motoristas anunciam caronas únicas ou recorrentes com preço transparente e passageiros reservam vagas com pessoas da própria faculdade, faz estudantes encontrarem carona de volta para casa de forma mais fácil e segura do que pelos grupos de WhatsApp de hoje.
+**Hipótese que o MVP valida (H4).** Com a busca por rota e data, o passageiro acha uma carona na data que precisa mais facilmente do que no grupo de WhatsApp, e o motorista aceita anunciar a viagem no app.
 
-**Métricas de sucesso do MVP:**
-- Número de viagens anunciadas, únicas e recorrentes (mínimo de 50 por semana)
-- Número de vagas reservadas por passageiros (mínimo de 100 por semana)
-- Percentual de usuários com perfil verificado por e-mail institucional (mínimo de 60% dos usuários ativos)
-- Taxa de retenção de usuários após a primeira viagem (mínimo de 30% após 30 dias)
+**Métricas de sucesso do MVP** (teste com ≥ 5 pessoas do público-alvo na rota piloto Lavras ⇄ Guapé, Entrega 3, seção 9.3):
+- 4 de 5 passageiros acham e reservam uma carona para a data pedida em menos de 2 minutos, sem ajuda
+- Pelo menos 2 motoristas reais publicam viagens de verdade na rota piloto
+- Pelo menos 3 de 5 participantes apontam uma vantagem concreta sobre o grupo de WhatsApp
 
 ## 2. Atores
 | Ator | Descrição |
@@ -38,28 +37,29 @@ tags: [projetos, requisitos, mvp, padroes, ia-gerado]
 | Código | Descrição | Ator | Depende de | Prior. |
 |---|---|---|---|---|
 | RF01 | **Cadastro e Login de Usuários.** O sistema deve permitir que novos usuários se cadastrem com qualquer e-mail e que usuários existentes façam login na plataforma. | Motorista, Passageiro | — | MUST |
-| RF02 | **Perfil do Usuário.** O sistema deve permitir que o usuário visualize e edite o próprio perfil: nome, foto, WhatsApp e, para motoristas, chave Pix e consumo médio do veículo (km/l). | Motorista, Passageiro | RF01 | MUST |
-| RF03 | **Anunciar Viagem Única.** O sistema deve permitir que um motorista anuncie uma viagem única, informando origem, destino, data/hora, quantidade de vagas e se há divisão de custos. | Motorista | RF02 | MUST |
-| RF04 | **Anunciar Viagem Recorrente.** O sistema deve permitir que um motorista anuncie uma viagem que se repete semanalmente (ex.: toda sexta-feira às 17h, de Lavras para Perdões), gerando automaticamente as ocorrências das próximas semanas. | Motorista | RF03 | MUST |
-| RF05 | **Buscar Viagens.** O sistema deve permitir que um usuário busque viagens por origem, destino e data, com a opção de filtrar "só motoristas da minha faculdade". | Passageiro | RF03, RF04 | MUST |
-| RF06 | **Visualizar Detalhes da Viagem.** O sistema deve exibir os detalhes de uma viagem: motorista (nome, foto, selo universitário), origem, destino, data/hora, vagas restantes, valor por passageiro e se a viagem é recorrente. | Passageiro | RF05, RF09 | MUST |
+| RF02 | **Perfil do Usuário.** O sistema deve permitir que o usuário visualize e edite o próprio perfil: nome, foto, WhatsApp, curso, cidade natal e, para motoristas, chave Pix. | Motorista, Passageiro | RF01 | MUST |
+| RF03 | **Anunciar Viagem Única.** O sistema deve permitir que um motorista anuncie uma viagem única, informando origem, destino, data/hora, quantidade de vagas, se há divisão de custos e o valor por passageiro. | Motorista | RF02 | MUST |
+| RF04 | **Anunciar Viagem Recorrente.** O sistema deve permitir que um motorista anuncie uma viagem que se repete toda semana ou a cada 15 dias (ex.: sexta sim, sexta não, às 17h, de Lavras para Guapé), gerando automaticamente as ocorrências das próximas semanas. | Motorista | RF03 | SHOULD |
+| RF05 | **Buscar Viagens.** O sistema deve permitir que um usuário busque viagens por origem, destino e data e, quando não houver viagem com vaga na data, mostrar as da mesma rota até 2 dias antes e depois. | Passageiro | RF03 | MUST |
+| RF06 | **Visualizar Detalhes da Viagem.** O sistema deve exibir os detalhes de uma viagem: motorista (nome, foto, curso e cidade natal), origem, destino, data/hora, vagas restantes e valor por passageiro. | Passageiro | RF05 | MUST |
 | RF07 | **Reservar Vaga (confirmação automática).** O sistema deve permitir que um passageiro reserve uma ou mais vagas em uma viagem, com a reserva confirmada imediatamente, sem aprovação do motorista. | Passageiro | RF06 | MUST |
 | RF08 | **Exibir Valor, Chave Pix e Contato após a Reserva.** Após a reserva, o sistema deve exibir ao passageiro o valor total, a chave Pix e o WhatsApp do motorista, e exibir ao motorista o WhatsApp do passageiro. | Motorista, Passageiro | RF02, RF07 | MUST |
-| RF09 | **Verificação Universitária e Selo no Perfil.** O sistema deve permitir que o usuário, **opcionalmente**, verifique um e-mail institucional (link de confirmação) e informe faculdade e curso. Usuários verificados passam a exibir um selo em perfil, anúncios e reservas. | Motorista, Passageiro | RF02 | MUST |
-| RF10 | **Minha Rota.** O sistema deve permitir que o usuário cadastre a cidade natal e a cidade de estudo, e a página inicial deve exibir automaticamente as próximas viagens entre essas duas cidades, nos dois sentidos. | Passageiro | RF02, RF05 | MUST |
-| RF11 | **Calculadora de Divisão Justa.** Ao anunciar uma viagem, o sistema deve sugerir o valor por passageiro com a fórmula `(distância ÷ consumo × preço do combustível + pedágios) ÷ (vagas + 1)`, em que o motorista informa distância, preço do combustível e pedágios. | Motorista | RF03 | MUST |
-| RF12 | **Minhas Viagens e Reservas (incluindo cancelamento).** O sistema deve oferecer ao motorista a lista das viagens anunciadas, com os passageiros de cada uma, e ao passageiro a lista das reservas. Deve permitir cancelar uma reserva (passageiro), cancelar uma viagem ou ocorrência (motorista) e remover um passageiro (motorista). | Motorista, Passageiro | RF07 | MUST |
-| RF13 | **Notificações por E-mail.** O sistema deve enviar e-mails nos eventos críticos: nova reserva (para o motorista), reserva confirmada (para o passageiro) e cancelamentos ou remoções (para a outra parte). | Motorista, Passageiro | RF07, RF12 | MUST |
+| RF09 | **Verificação Universitária e Selo no Perfil.** O sistema deve permitir que o usuário, **opcionalmente**, verifique um e-mail institucional (link de confirmação) e informe faculdade e curso. Usuários verificados passam a exibir um selo em perfil, anúncios e reservas, e a busca ganha o filtro "só da minha faculdade". | Motorista, Passageiro | RF02 | SHOULD |
+| RF10 | **Minha Rota.** O sistema deve permitir que o usuário cadastre a cidade natal e a cidade de estudo, e a página inicial deve exibir automaticamente as próximas viagens entre essas duas cidades, nos dois sentidos. | Passageiro | RF02, RF05 | COULD |
+| RF11 | **Calculadora de Divisão Justa.** Ao anunciar uma viagem, o sistema deve sugerir o valor por passageiro com a fórmula `(distância ÷ consumo × preço do combustível + pedágios) ÷ (vagas + 1)`, em que o motorista informa distância, preço do combustível e pedágios. | Motorista | RF03 | SHOULD |
+| RF12 | **Minhas Viagens e Reservas (incluindo cancelamento).** O sistema deve oferecer ao motorista a lista das viagens anunciadas, com os passageiros de cada uma, e ao passageiro a lista das reservas. Deve permitir cancelar uma reserva (passageiro), cancelar uma viagem ou ocorrência (motorista) e remover um passageiro (motorista). | Motorista, Passageiro | RF07 | SHOULD |
+| RF13 | **Notificações por E-mail.** O sistema deve enviar e-mails nos eventos críticos: nova reserva (para o motorista), reserva confirmada (para o passageiro) e cancelamentos ou remoções (para a outra parte). | Motorista, Passageiro | RF07, RF12 | SHOULD |
 | RF14 | **Vaga Cativa em Viagem Recorrente.** O sistema deve permitir que um passageiro fixe a própria vaga em uma viagem recorrente, sendo reservado automaticamente em todas as ocorrências futuras até cancelar. | Passageiro | RF04, RF07 | SHOULD |
 | RF15 | **Pedido de Carona.** O sistema deve permitir que um passageiro publique que procura carona (origem, destino, data/hora desejada), para que motoristas vejam essa demanda. | Passageiro, Motorista | RF01 | SHOULD |
 | RF16 | **Avaliação de Usuários.** O sistema deve permitir que motoristas e passageiros avaliem uns aos outros após a viagem. | Motorista, Passageiro | — | COULD |
 | RF17 | **Chat Interno.** O sistema deve oferecer um chat entre motorista e passageiro após a reserva. | Motorista, Passageiro | — | COULD |
+| RF18 | **Compartilhar Viagem no WhatsApp.** O sistema deve oferecer, ao publicar e nos detalhes da viagem, um botão que abre o WhatsApp com uma mensagem pronta (rota, data e hora, vagas, valor) e o link da viagem. | Motorista | RF03, RF06 | MUST |
 
 ```mermaid
 pie showData title Requisitos funcionais por prioridade
-    "MUST" : 13
-    "SHOULD" : 2
-    "COULD" : 2
+    "MUST" : 8
+    "SHOULD" : 7
+    "COULD" : 3
 ```
 
 ## 4. Requisitos não funcionais
@@ -80,7 +80,7 @@ pie showData title Requisitos funcionais por prioridade
 | RN01 | O pagamento é feito diretamente entre motorista e passageiro, fora da plataforma, pela chave Pix do motorista. |
 | RN02 | A carona deve apenas dividir custos, sem gerar lucro para o motorista, para não caracterizar transporte remunerado irregular. |
 | RN03 | O selo universitário é concedido só a quem confirma um e-mail de domínio institucional. A verificação é **opcional** e não restringe o uso da plataforma. |
-| RN04 | Toda viagem tem origem, destino e data/hora definidos. Viagens recorrentes se repetem semanalmente e mantêm 4 ocorrências publicadas à frente. |
+| RN04 | Toda viagem tem origem, destino e data/hora definidos. Viagens recorrentes se repetem toda semana ou a cada 15 dias e mantêm 4 semanas de ocorrências publicadas à frente. |
 | RN05 | Um passageiro não pode reservar mais vagas do que as disponíveis. |
 | RN06 | Reservas são confirmadas automaticamente. O motorista pode remover um passageiro, o que libera a vaga e notifica o passageiro. |
 | RN07 | WhatsApp e chave Pix de um usuário só ficam visíveis para quem tem reserva confirmada na mesma viagem. |
@@ -92,18 +92,18 @@ Critérios usados para considerar cada requisito atendido, no formato Dado / Qua
 |---|---|
 | RF01 | Dado que um usuário não está cadastrado, quando ele informa nome, e-mail e senha válidos, então o sistema deve criar sua conta e autenticá-lo. |
 | RF01 | Dado que um usuário está cadastrado, quando ele informa e-mail e senha corretos, então o sistema deve autenticá-lo e direcioná-lo para a página inicial. |
-| RF02 | Dado que um usuário está logado, quando ele edita nome, foto ou WhatsApp e salva, então o sistema deve atualizar o perfil. |
+| RF02 | Dado que um usuário está logado, quando ele edita nome, foto, WhatsApp, curso ou cidade natal e salva, então o sistema deve atualizar o perfil. |
 | RF02 | Dado que um motorista tenta anunciar uma viagem com divisão de custos sem ter chave Pix cadastrada, quando ele salva o anúncio, então o sistema deve pedir que cadastre a chave Pix antes de publicar. |
 | RF03 | Dado que um motorista está logado, quando ele preenche origem, destino, data, hora e vagas e salva, então o sistema deve publicar a viagem e exibi-la em "Minhas viagens". |
-| RF03 | Dado que o motorista marcou "com divisão de custos", quando ele anuncia a viagem, então o sistema deve exigir um valor por passageiro (digitado ou sugerido pela calculadora do RF11). |
+| RF03 | Dado que o motorista marcou "com divisão de custos", quando ele anuncia a viagem, então o sistema deve exigir um valor por passageiro e exibir o lembrete de que a carona serve só para dividir custos. |
 | RF04 | Dado que um motorista escolhe "recorrente" e informa dia da semana, horário, origem, destino e vagas, quando ele salva, então o sistema deve publicar as ocorrências das próximas 4 semanas, cada uma com as próprias vagas. |
 | RF04 | Dado que existe uma viagem recorrente, quando o motorista cancela apenas uma ocorrência, então as demais ocorrências devem continuar publicadas. |
 | RF04 | Dado que uma viagem recorrente está ativa, quando uma semana termina, então o sistema deve publicar a ocorrência seguinte para manter sempre 4 semanas à frente. |
-| RF05 | Dado que um passageiro informa origem, destino e data, quando ele busca, então o sistema deve listar as viagens únicas e as ocorrências de viagens recorrentes com vagas disponíveis, ordenadas por horário. |
-| RF05 | Dado que não há viagens para a busca, quando o passageiro busca, então o sistema deve informar que nenhuma viagem foi encontrada. |
-| RF05 | Dado que o passageiro é verificado e marca "só da minha faculdade", quando ele busca, então o sistema deve exibir apenas viagens de motoristas verificados no mesmo domínio institucional. |
+| RF05 | Dado que um passageiro informa origem, destino e data, quando ele busca, então o sistema deve listar as viagens com vagas disponíveis nessa data, ordenadas por horário. |
+| RF05 | Dado que não há viagem com vaga na data pedida, mas há na mesma rota até 2 dias antes ou depois, quando o passageiro busca, então o sistema deve informar que não há viagem no dia e listar essas viagens, com a data em destaque. |
+| RF05 | Dado que não há viagem na rota nem nas datas próximas, quando o passageiro busca, então o sistema deve informar que nenhuma viagem foi encontrada. |
 | RF06 | Dado que um passageiro abre uma viagem da lista, quando a página carrega, então o sistema deve exibir todos os detalhes acima, **sem** exibir o WhatsApp nem a chave Pix do motorista. |
-| RF06 | Dado que o motorista é verificado, quando o passageiro vê os detalhes, então o sistema deve exibir o selo com faculdade e curso. |
+| RF06 | Dado que o motorista não preencheu curso ou cidade natal, quando o passageiro vê os detalhes, então o sistema deve omitir o campo vazio. |
 | RF07 | Dado que uma viagem tem vagas, quando o passageiro reserva N vagas, então o sistema deve confirmar a reserva na hora e reduzir as vagas disponíveis em N. |
 | RF07 | Dado que duas pessoas tentam reservar a última vaga ao mesmo tempo, quando ambas confirmam, então apenas uma reserva deve ser aceita e a outra deve receber a mensagem de que não há vagas suficientes. |
 | RF08 | Dado que o passageiro tem reserva confirmada, quando ele abre a reserva, então o sistema deve exibir o valor total (vagas × valor por passageiro), a chave Pix com botão "copiar" e um link `wa.me` para o WhatsApp do motorista. |
@@ -112,6 +112,7 @@ Critérios usados para considerar cada requisito atendido, no formato Dado / Qua
 | RF09 | Dado que um usuário informa um e-mail de domínio institucional reconhecido, quando ele clica no link de confirmação, então o sistema deve marcar o perfil como verificado e exibir o selo "Estudante <Faculdade> · <Curso>". |
 | RF09 | Dado que um usuário informa um e-mail de domínio não institucional, quando ele submete, então o sistema deve recusar a verificação e explicar o motivo. |
 | RF09 | Dado que um usuário não é verificado, quando ele usa a plataforma, então ele deve poder anunciar, buscar e reservar normalmente, só que sem o selo. |
+| RF09 | Dado que o passageiro é verificado e marca "só da minha faculdade", quando ele busca, então o sistema deve exibir apenas viagens de motoristas verificados no mesmo domínio institucional. |
 | RF10 | Dado que o usuário cadastrou as duas cidades, quando ele acessa a página inicial, então o sistema deve listar as próximas viagens entre elas nos dois sentidos. |
 | RF10 | Dado que o usuário não cadastrou as cidades, quando ele acessa a página inicial, então o sistema deve convidá-lo a cadastrar a rota. |
 | RF11 | Dado que o motorista informa distância, consumo, preço do combustível, pedágios e vagas, quando ele pede o cálculo, então o sistema deve exibir o valor sugerido por passageiro e o detalhamento da conta. |
@@ -121,50 +122,57 @@ Critérios usados para considerar cada requisito atendido, no formato Dado / Qua
 | RF12 | Dado que o motorista remove um passageiro, quando confirma, então o sistema deve liberar a vaga e notificar o passageiro. |
 | RF13 | Dado que um passageiro reserva uma vaga, quando a reserva é confirmada, então o motorista deve receber um e-mail com nome, vagas e link da viagem, e o passageiro deve receber um e-mail com valor, Pix e contato do motorista. |
 | RF13 | Dado que uma reserva ou viagem é cancelada, quando o cancelamento é processado, então a outra parte deve receber um e-mail em até 5 minutos. |
+| RF18 | Dado que um motorista acabou de anunciar uma viagem, quando ele toca em "Compartilhar no WhatsApp", então o WhatsApp deve abrir com a mensagem pronta e o link da viagem. |
+| RF18 | Dado que alguém abre o link de uma viagem sem estar logado, quando a página carrega, então deve ver os detalhes e, ao tentar reservar, ser levado ao login e voltar para a viagem depois. |
+| RF18 | Dado que a viagem não tem mais vagas, quando alguém abre o link, então a tela deve informar que a viagem está lotada. |
 
 ## 7. Decisões de escopo
+Revisadas com as evidências da Entrega 2 (revisão 4, seção 15). Detalhes em `trabalho-pratico/entrega-03/entrega-03.md`, seção 6.
+
 | Req. | Prior. | Por quê |
 |---|---|---|
 | RF01 | MUST | Essencial para qualquer interação com a plataforma e para identificar os usuários. |
-| RF02 | MUST | O WhatsApp e a chave Pix são indispensáveis, porque contato e pagamento acontecem fora do app. |
-| RF03 | MUST | Funcionalidade central para o motorista oferecer caronas. |
-| RF04 | MUST | A rota fixa semanal é o comportamento principal do público universitário e um dos dois modos de viagem definidos no briefing. |
-| RF05 | MUST | Funcionalidade central para o passageiro encontrar caronas. O filtro por faculdade é o diferencial de confiança. |
-| RF06 | MUST | Informação necessária para o passageiro decidir se reserva. |
+| RF02 | MUST | WhatsApp e Pix são indispensáveis, porque contato e pagamento acontecem fora do app. Curso e cidade natal apoiam a escolha por afinidade, como as pessoas já escolhem (P01, P02, P05). |
+| RF03 | MUST | Sem oferta não há produto. O valor é digitado; a calculadora ficou para depois. |
+| RF04 | SHOULD | Combina com a rotina quinzenal (38% do questionário), mas não é necessária para testar H4, e "rota repetida" é o critério da fiscalização (H5 ainda não testada). |
+| RF05 | MUST | A dor nº 1 é achar carona no dia e horário certos (42%). As datas próximas atacam essa dor; o filtro por faculdade saiu com a verificação. |
+| RF06 | MUST | O passageiro escolhe por horário, preço e afinidade. |
 | RF07 | MUST | Ação principal do passageiro. Com a confirmação automática, o MVP não precisa de um fluxo de aprovação. |
 | RF08 | MUST | Pagamento e comunicação acontecem fora do app. Sem isso, as duas pessoas não conseguem combinar a viagem. |
-| RF09 | MUST | Principal diferencial e camada de confiança do produto. |
-| RF10 | MUST | Diferencial de conveniência para o público principal: abrir o app e já ver "sexta para casa, domingo de volta". |
-| RF11 | MUST | Deixa o preço transparente e sustenta a regra de divisão de custos sem lucro (RN02). A versão do MVP é só a fórmula, sem API de mapas. |
-| RF12 | MUST | Imprevistos são comuns. Sem cancelamento o sistema fica rígido, e remover um passageiro substitui o antigo fluxo de aprovação. |
-| RF13 | MUST | Com a confirmação automática, o motorista precisa saber que alguém reservou. Push fica fora do MVP. |
-| RF14 | SHOULD | É a evolução natural da viagem recorrente e muito valiosa para quem faz a rota toda semana, mas no MVP dá para reservar semana a semana. |
-| RF15 | SHOULD | Resolve o problema de "app vazio", mas o MVP valida primeiro a oferta dos motoristas. |
-| RF16 | COULD | Aumenta a confiança no longo prazo; no MVP, a verificação universitária cumpre esse papel. |
-| RF17 | COULD | No MVP o contato é pelo WhatsApp (RF08). |
+| RF09 | SHOULD | Confiança não é a dor (19%): as pessoas a resolvem viajando com conhecidos. Vira apoio para quem não é da rede do motorista. |
+| RF10 | COULD | Conveniência; a busca já resolve. |
+| RF11 | SHOULD | "Preço combinado antes" não apareceu como dor; os motoristas já dividem igualmente ou pelo gasto. |
+| RF12 | SHOULD | Imprevistos acontecem, mas não é preciso cancelar para testar H4. Entra depois da E4. |
+| RF13 | SHOULD | No teste, o motorista acompanha pelo app e pelo WhatsApp. Entra junto com o RF12. |
+| RF14 | SHOULD | Depende do RF04. |
+| RF15 | SHOULD | Sobe de prioridade se a busca vazia aparecer nos testes do MVP. |
+| RF16 | COULD | A confiança hoje vem da rede de conhecidos. |
+| RF17 | COULD | A conversa já acontece no WhatsApp (RF08). |
+| RF18 | MUST | O grupo de WhatsApp é o canal nº 1 (35%) e o concorrente a vencer: o app alimenta o grupo em vez de competir com ele. |
 
 ## 8. Fora do escopo
 - Processamento de pagamentos no app: a plataforma só exibe o valor e a chave Pix.
-- Avaliações e reputação: no MVP, a confiança vem da verificação universitária.
+- Avaliações e reputação: no MVP, a confiança vem da rede de conhecidos e do perfil (curso e cidade natal).
 - Chat interno: a comunicação é pelo WhatsApp (RF08).
-- Notificações push: no MVP, só e-mail.
-- Aprovação manual de reservas: a confirmação é automática (RN06).
+- Notificações push: depois do MVP, só e-mail (RF13).
+- Aprovação manual de reservas: a confirmação é automática (RN06). Revisar se as entrevistas com motoristas mostrarem o contrário.
 - Mapas e rastreamento em tempo real, e cálculo automático de distância por API de mapas.
+- Rotas acima de cerca de 300 km: a dor desse público é o preço do ônibus, outro problema.
 
 ## 9. Premissas
-- A maioria do público-alvo tem e-mail institucional, mas usuários sem ele usam a plataforma normalmente, só que sem o selo.
 - Os usuários estão familiarizados com Pix e WhatsApp e dispostos a usá-los.
-- Na calculadora, o motorista informa manualmente distância, preço do combustível e pedágios.
+- O público vê os grupos de carona do WhatsApp todos os dias, então um link compartilhado lá chega a quem procura.
 - Uma boa responsividade web basta para a experiência mobile, sem app nativo no MVP.
+- Na calculadora (RF11), o motorista informa manualmente distância, preço do combustível e pedágios.
 
 ## 10. Riscos
 | Risco | Impacto | Mitigação |
 |---|---|---|
 | Poucos motoristas no início, com poucas viagens e passageiros desistindo. | ALTO | Lançar em 1 ou 2 universidades e rotas; convidar pessoalmente motoristas que já oferecem carona em grupos de WhatsApp; as viagens recorrentes mantêm a oferta visível. |
 | Golpes ou erros no pagamento fora do app. | MEDIO | Orientação clara na tela da reserva; aviso de responsabilidade; canal de denúncia por e-mail. |
-| Caracterização de transporte remunerado. | ALTO | Calculadora com aviso de valor acima do custo (RF11); termos de uso claros; consulta jurídica antes do lançamento público. |
-| Domínios institucionais variados ou difíceis de validar. | MEDIO | Começar com uma lista de domínios das universidades-alvo; verificação opcional; aprovação manual para casos específicos. |
-| Prazo de 9 semanas insuficiente para as 13 funcionalidades MUST. | ALTO | Ordem de corte definida: RF10 (Minha rota) sai primeiro, depois RF11 vira valor digitado; revisão do escopo no fim da semana 4. |
+| Caracterização de transporte remunerado. | ALTO | Lembrete de divisão de custos no anúncio (RF03) e, depois, aviso de valor acima do custo na calculadora (RF11); recorrência fora do MVP até testar H5 com motoristas; termos de uso claros; consulta jurídica antes do lançamento público. |
+| Domínios institucionais variados ou difíceis de validar (RF09, depois do MVP). | BAIXO | Começar com uma lista de domínios das universidades-alvo; verificação opcional; aprovação manual para casos específicos. |
+| Prazo curto até a E4 (10/11), com um único desenvolvedor. | ALTO | MVP reduzido de 13 para 8 RFs MUST na revisão 4. Se ainda apertar: datas próximas viram só o aviso de "nenhuma viagem no dia"; curso e cidade natal ficam só no perfil. |
 | No-show de passageiros ou desistência de motoristas. | MEDIO | Notificação por e-mail no cancelamento; política de cancelamento a definir (ver perguntas em aberto). |
 
 ## 11. Padrões do projeto
@@ -180,7 +188,7 @@ Todo termo do negócio tem **um** nome no código. Termo novo entra aqui antes d
 |---|---|---|---|
 | Viagem | `Viagem` | `viagens` | Única ou ocorrência gerada por uma viagem recorrente. |
 | Reserva | `Reserva` | `reservas` | Confirmada automaticamente (RN06). |
-| Viagem recorrente | `ViagemRecorrente` | `viagens_recorrentes` | Regra semanal que gera as `viagens` das próximas 4 semanas. |
+| Viagem recorrente | `ViagemRecorrente` | `viagens_recorrentes` | Regra semanal ou quinzenal que gera as `viagens` das próximas 4 semanas. |
 | Usuário | `Usuario` | `usuarios` | Motorista e passageiro são papéis do mesmo usuário, não tabelas. |
 | Motorista / Passageiro | `motorista / passageiro` | — | Nomes de papel: `viagens.motorista_id`, `reservas.passageiro_id`. |
 | Vaga | `vagas` | — | Atributo: `vagas_total` na viagem; vagas livres são calculadas, não gravadas. |
@@ -319,23 +327,19 @@ Um requisito só é considerado pronto quando:
 - O motorista pode editar uma viagem recorrente (horário, vagas) depois de publicada? Isso afeta as ocorrências que já têm reservas?
 
 ## 13. Checklist do MVP
-- [ ] RF01 — Cadastro e Login de Usuários
+- [x] RF01 — Cadastro e Login de Usuários
 - [ ] RF02 — Perfil do Usuário
 - [ ] RF03 — Anunciar Viagem Única
-- [ ] RF04 — Anunciar Viagem Recorrente
 - [ ] RF05 — Buscar Viagens
 - [ ] RF06 — Visualizar Detalhes da Viagem
 - [ ] RF07 — Reservar Vaga (confirmação automática)
 - [ ] RF08 — Exibir Valor, Chave Pix e Contato após a Reserva
-- [ ] RF09 — Verificação Universitária e Selo no Perfil
-- [ ] RF10 — Minha Rota
-- [ ] RF11 — Calculadora de Divisão Justa
-- [ ] RF12 — Minhas Viagens e Reservas (incluindo cancelamento)
-- [ ] RF13 — Notificações por E-mail
+- [ ] RF18 — Compartilhar Viagem no WhatsApp
 
 ## 14. Pontos de atenção
-> [!warning] Verificação automática do escopo
-> - 13 de 17 RFs são MUST (76%). O MVP pode não ser mínimo — revise o que realmente valida a hipótese.
+> [!warning] Escopo
+> - 8 de 18 RFs são MUST (44%), todos no fluxo principal. O que ficou de fora espera o resultado dos testes do MVP.
+> - H5 (motoristas aceitam anunciar apesar da fiscalização) ainda não tem evidência primária: entrevistas complementares na issue #34.
 
 ## 15. Histórico de revisões
 | Revisão | Data | Resumo |
@@ -343,8 +347,19 @@ Um requisito só é considerado pronto quando:
 | 1 | — | versão inicial gerada pelo Agente Analista de Requisitos |
 | 2 | 29/09/2026 | escopo do MVP enxugado |
 | 3 | 29/09/2026 | padrões do projeto e novo layout do documento |
+| 4 | 15/10/2026 | escopo revisto com as evidências da Entrega 2 (issues #12 e #69) |
 
-**O que mudou desde a versão inicial:**
+**Revisão 4: pivô com as evidências da Entrega 2** (formato da seção 10 do enunciado):
+
+| | |
+|---|---|
+| **Hipótese original** | Viagens recorrentes com preço transparente, entre pessoas da mesma faculdade, resolvem a volta para casa melhor que os grupos de WhatsApp; a confiança (verificação universitária) é o principal diferencial |
+| **Evidências** | 6 entrevistas e 26 respostas válidas ao questionário: horário é a dor nº 1 (42%); confiança, só 19%; 6 de 7 usuários de aplicativo reclamam do horário; 35% acham carona em grupo de WhatsApp |
+| **Aprendizado** | O problema é o encontro entre oferta e procura na mesma rota e data, não a segurança |
+| **Decisão** | Prosseguir com ajustes |
+| **Alteração** | RF04, RF09, RF11, RF12 e RF13 saem do MVP (SHOULD); RF10 vira COULD; RF05 ganha datas próximas e perde o filtro por faculdade; RF02 e RF06 ganham curso e cidade natal; RF18 (compartilhar no WhatsApp) entra como MUST; RN04 aceita recorrência quinzenal; métricas de sucesso trocadas por métricas do teste com usuários |
+
+**O que mudou desde a versão inicial (revisões 1 a 3):**
 
 - **Padrões do projeto adicionados (seção 11):** idioma, glossário, nomenclatura, arquivos, migrations, fluxo Git, commits/PRs, definição de pronto e proibições.
 - **Stack definida:** Kotlin + Spring Boot + Vue 3 + PostgreSQL (seção 11.10).
