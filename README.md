@@ -352,7 +352,7 @@ de-volta-a-minha-terra/
 │   ├── enunciado.pdf · uso-de-ia.md        o trabalho e o registro do uso de IA
 │   ├── entrega-01/ … entrega-05/           uma pasta por entrega: PDF enviado, texto e fontes/
 │   └── pesquisa/                           entrevistas e questionário (E2)
-├── deploy/                                 PRODUÇÃO: compose (app + Postgres + Caddy) e .env.example
+├── deploy/                                 PRODUÇÃO: guia da Oracle Always Free, compose (app + Postgres + Caddy) e .env.example
 ├── .github/                                CI, modelo de PR e modelos de issue
 ├── Dockerfile                              imagem única: build do Vue dentro do jar do Spring Boot
 └── docker-compose.yml                      Postgres local na porta 5434

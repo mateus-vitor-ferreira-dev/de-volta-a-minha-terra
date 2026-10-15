@@ -303,11 +303,11 @@ O projeto é o trabalho prático de Empreendedorismo em SI (UFLA), com cinco ent
 
 | Serviço | Plano | Custo/mês |
 |---|---|---|
-| Servidor com Docker (imagem única + PostgreSQL + Caddy) | VPS ou plataforma que aceite Dockerfile (ADR 0005) | a definir na escolha do host |
+| Servidor com Docker (imagem única + PostgreSQL + Caddy) | Oracle Cloud Always Free, VM ARM com 2 OCPU e 12 GB (ADR 0005, `deploy/README.md`) | R$ 0 |
 | Resend (e-mails) | Free (3 mil/mês, 100/dia) | R$ 0 |
 | Sentry (erros) | Developer (gratuito) | R$ 0 |
-| Domínio `.com.br` | Registro.br (R$ 40/ano) | ≈ R$ 3,50 |
-| **Total** | | **≈ R$ 3,50 + o servidor** |
+| Domínio | `sslip.io` (grátis) ou `.com.br` no Registro.br (R$ 40/ano) | R$ 0 a ≈ R$ 3,50 |
+| **Total** | | **R$ 0** com o domínio grátis do `sslip.io`; ≈ R$ 3,50 com domínio próprio |
 
 Quando deixa de bastar: o limite de **100 e-mails/dia** da Resend é o primeiro teto (cada reserva gera 2 e-mails) — ao passar de ~40 reservas/dia, subir para o plano pago. O consumo do servidor cresce com CPU/memória da JVM: manter a imagem enxuta (JRE 21, `-XX:MaxRAMPercentage=75`).
 
