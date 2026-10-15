@@ -8,6 +8,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.servlet.resource.NoResourceFoundException
 
 /** Converte as exceções dos controllers no formato único de erro da API. */
@@ -17,7 +18,7 @@ class TratadorDeErros {
 
     @ExceptionHandler(ErroDeNegocio::class)
     fun tratarErroDeNegocio(erro: ErroDeNegocio): ResponseEntity<ErroResposta> =
-        ResponseEntity.status(erro.status).body(ErroResposta(erro.codigo, erro.message))
+        ResponseEntity.status(erro.status).body(ErroResposta(erro.codigo, erro.message, erro.campos))
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun tratarDadosInvalidos(erro: MethodArgumentNotValidException): ResponseEntity<ErroResposta> {
@@ -32,6 +33,13 @@ class TratadorDeErros {
     @ExceptionHandler(HttpMessageNotReadableException::class)
     fun tratarCorpoIlegivel(): ResponseEntity<ErroResposta> =
         ResponseEntity.badRequest().body(ErroResposta("CORPO_INVALIDO", "O corpo da requisição não é um JSON válido"))
+
+    /** Parâmetro de caminho ou de consulta com tipo errado, como `/api/viagens/abc`. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException::class)
+    fun tratarParametroInvalido(erro: MethodArgumentTypeMismatchException): ResponseEntity<ErroResposta> =
+        ResponseEntity
+            .badRequest()
+            .body(ErroResposta("DADOS_INVALIDOS", "Valor inválido no parâmetro ${erro.name}"))
 
     @ExceptionHandler(NoResourceFoundException::class)
     fun tratarRotaInexistente(): ResponseEntity<ErroResposta> =

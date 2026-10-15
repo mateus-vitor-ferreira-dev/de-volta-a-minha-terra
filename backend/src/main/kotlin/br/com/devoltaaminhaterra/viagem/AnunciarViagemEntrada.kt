@@ -1,0 +1,30 @@
+package br.com.devoltaaminhaterra.viagem
+
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
+import jakarta.validation.constraints.NotNull
+import java.time.LocalDate
+import java.time.LocalTime
+
+/**
+ * Anúncio de viagem única (RF03). `data` e `hora` são o horário de Brasília, como a pessoa digitou;
+ * o serviço converte para UTC. As regras que dependem de mais de um campo ficam no ViagemService.
+ */
+data class AnunciarViagemEntrada(
+    @NotNull(message = "Informe a cidade de origem")
+    val origemCidadeId: Long? = null,
+    @NotNull(message = "Informe a cidade de destino")
+    val destinoCidadeId: Long? = null,
+    @NotNull(message = "Informe a data")
+    val data: LocalDate? = null,
+    @NotNull(message = "Informe a hora")
+    val hora: LocalTime? = null,
+    @NotNull(message = "Informe as vagas")
+    @Min(value = 1, message = "As vagas vão de 1 a 6")
+    @Max(value = 6, message = "As vagas vão de 1 a 6")
+    val vagasTotal: Int? = null,
+    @NotNull(message = "Diga se a viagem tem divisão de custos")
+    val temDivisaoDeCustos: Boolean? = null,
+    /** Valor por passageiro. Obrigatório com divisão de custos; sem ela, é ignorado e vira 0. */
+    val precoCentavos: Int? = null,
+)
