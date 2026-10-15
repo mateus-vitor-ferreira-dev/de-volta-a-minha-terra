@@ -1,6 +1,6 @@
 # Viagens
 
-Viagens anunciadas pelos motoristas (RF03), gravadas pela migration `V009__criar_tabela_viagens.sql`. Vagas livres não são gravadas: saem das reservas. Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/viagem/`.
+Viagens anunciadas pelos motoristas (RF03) e a busca por rota e data (RF05), gravadas pela migration `V009__criar_tabela_viagens.sql`. Vagas livres não são gravadas: saem das reservas. Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/viagem/`.
 
 **Horário:** a API recebe `data` e `hora` no horário de Brasília, como a pessoa digitou, e devolve `partidaEm` em UTC (ISO 8601). Ex.: `"data": "2026-10-16", "hora": "17:00"` vira `"partidaEm": "2026-10-16T20:00:00Z"`.
 
@@ -93,6 +93,113 @@ curl -i -b cookies.txt -c cookies.txt \
   -H "Content-Type: application/json" \
   -H "X-XSRF-TOKEN: $TOKEN" \
   -d '{"origemCidadeId":3138203,"destinoCidadeId":3128105,"data":"2026-10-16","hora":"17:00","vagasTotal":3,"temDivisaoDeCustos":true,"precoCentavos":2500}'
+```
+
+---
+
+## GET `/api/viagens`
+
+Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, traz as da mesma rota de **até 2 dias antes e 2 dias depois** (as datas próximas), em vez de uma lista vazia.
+
+| | |
+|---|---|
+| **Acesso** | público (quem chega pelo link do grupo procura antes de ter conta) |
+| **Requisitos** | RF05, RN07 |
+| **Corpo** | nenhum |
+
+### Parâmetros
+
+| Parâmetro | Onde | Tipo | Obrigatório | Exemplo |
+|---|---|---|---|---|
+| `origem` | query | número | sim | `3138203` (código IBGE, veja [`cidades/`](../cidades/)) |
+| `destino` | query | número | sim | `3128105`; diferente da origem |
+| `data` | query | data `AAAA-MM-DD` | sim | `2026-10-16`, no horário de Brasília |
+
+### Regras
+
+- Só entram viagens `PUBLICADA`, com vaga livre e que ainda não partiram, da rota exata (o sentido contrário é outra rota).
+- O dia é o dia **de Brasília**: uma viagem às 23h do dia 16 (`2026-10-17T02:00:00Z`) é do dia 16.
+- `noDia`: as viagens da data pedida, por horário.
+- `datasProximas`: só quando `noDia` vem vazia; as viagens de 2 dias antes até 2 dias depois, por data e horário, sem as que já partiram. Com viagem no dia, vem vazia.
+- As duas vazias: nenhuma viagem encontrada.
+- Vagas livres = vagas totais menos as reservas confirmadas. Enquanto a reserva (RF07) não existe, são as vagas totais.
+- Do motorista, só o nome. **Nunca** WhatsApp, Pix ou e-mail (RN07).
+
+### Respostas
+
+**200 OK**: com viagem no dia.
+
+```json
+{
+  "origem": { "id": 3138203, "nome": "Lavras", "uf": "MG" },
+  "destino": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
+  "data": "2026-10-16",
+  "noDia": [
+    {
+      "id": 42,
+      "origem": { "id": 3138203, "nome": "Lavras", "uf": "MG" },
+      "destino": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
+      "partidaEm": "2026-10-16T20:00:00Z",
+      "vagasLivres": 3,
+      "temDivisaoDeCustos": true,
+      "precoCentavos": 2500,
+      "nomeDoMotorista": "Ana Souza"
+    }
+  ],
+  "datasProximas": []
+}
+```
+
+**200 OK**: sem viagem no dia, com viagem nas datas próximas.
+
+```json
+{
+  "origem": { "id": 3138203, "nome": "Lavras", "uf": "MG" },
+  "destino": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
+  "data": "2026-10-16",
+  "noDia": [],
+  "datasProximas": [
+    {
+      "id": 41,
+      "origem": { "id": 3138203, "nome": "Lavras", "uf": "MG" },
+      "destino": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
+      "partidaEm": "2026-10-15T20:00:00Z",
+      "vagasLivres": 2,
+      "temDivisaoDeCustos": false,
+      "precoCentavos": 0,
+      "nomeDoMotorista": "Bruno Lima"
+    }
+  ]
+}
+```
+
+| Campo | Observação |
+|---|---|
+| `origem`, `destino` | as cidades da busca; vêm mesmo sem nenhuma viagem, para a tela mostrar a rota |
+| `data` | a data pedida |
+| `noDia[]`, `datasProximas[]` | `partidaEm` em UTC; `precoCentavos` por passageiro (0 = carona gratuita) |
+
+| Status | `codigo` | Quando |
+|---|---|---|
+| 400 | `DADOS_INVALIDOS` | parâmetro faltando, cidade inexistente, origem igual ao destino ou data fora do formato. Veja `campos` (`origem`, `destino`, `data`) |
+
+Exemplo de 400:
+
+```json
+{
+  "codigo": "DADOS_INVALIDOS",
+  "mensagem": "Confira os campos destacados",
+  "campos": {
+    "destino": "O destino precisa ser diferente da origem",
+    "data": "Data inválida. Use o formato AAAA-MM-DD"
+  }
+}
+```
+
+### Exemplo com curl
+
+```bash
+curl -i "http://localhost:8080/api/viagens?origem=3138203&destino=3128105&data=2026-10-16"
 ```
 
 ---
