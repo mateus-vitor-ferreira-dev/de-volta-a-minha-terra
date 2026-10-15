@@ -9,6 +9,7 @@ Uma pasta por assunto. Cada uma tem a documentação das rotas e uma coleção s
 | [`autenticacao/`](autenticacao/) | CSRF, cadastro, login, logout e usuário logado | Cadastro e login não; as outras, sim |
 | [`cidades/`](cidades/) | Autocompletar dos municípios do IBGE | Não |
 | [`faculdades/`](faculdades/) | Faculdades de uma cidade, do e-MEC | Não |
+| [`viagens/`](viagens/) | Anunciar viagem única, minhas viagens e resumo da viagem | Anunciar e minhas viagens, sim; o resumo, não |
 
 [`_modelo.md`](_modelo.md) é o molde para documentar uma rota nova.
 
@@ -69,7 +70,7 @@ O front decide o que fazer pelo `codigo`, nunca pelo texto da `mensagem`.
 
 | Status | `codigo` | Quando |
 |---|---|---|
-| 400 | `DADOS_INVALIDOS` | Algum campo não passou na validação. Veja `campos` |
+| 400 | `DADOS_INVALIDOS` | Algum campo ou parâmetro não passou na validação. Veja `campos`, quando houver |
 | 400 | `CORPO_INVALIDO` | O corpo não é um JSON válido |
 | 401 | `NAO_AUTENTICADO` | Rota exige login e não há sessão válida |
 | 401 | `CREDENCIAIS_INVALIDAS` | Login com e-mail ou senha errados |
@@ -78,6 +79,7 @@ O front decide o que fazer pelo `codigo`, nunca pelo texto da `mensagem`.
 | 404 | `NAO_ENCONTRADO` | Rota ou recurso inexistente |
 | 405 | `METODO_NAO_PERMITIDO` | Método HTTP errado para a rota |
 | 409 | `EMAIL_JA_CADASTRADO` | Cadastro com um e-mail que já tem conta |
+| 422 | `CHAVE_PIX_OBRIGATORIA` | Viagem com divisão de custos anunciada por quem não tem chave Pix no perfil |
 | 423 | `CONTA_BLOQUEADA` | 5 senhas erradas seguidas: login bloqueado por 15 minutos (RNF02) |
 | 500 | `ERRO_INTERNO` | Erro inesperado. O detalhe fica só no log da API |
 
