@@ -150,47 +150,39 @@ create table usuarios (
 );
 create unique index uq_usuarios_email on usuarios (lower(email)) where removido_em is null;
 
--- V010__criar_tabela_viagens_recorrentes.sql
-create table viagens_recorrentes (
-    id                 bigint generated always as identity primary key,
-    motorista_id       bigint   not null references usuarios(id),
-    origem_cidade_id   bigint   not null references cidades(id),
-    destino_cidade_id  bigint   not null references cidades(id),
-    dia_semana         smallint not null check (dia_semana between 1 and 7),  -- ISO: 1 = segunda
-    horario            time     not null,                                    -- horário de Brasília
-    vagas_total        smallint not null check (vagas_total between 1 and 6),
-    preco_centavos     integer  not null default 0 check (preco_centavos >= 0), -- 0 = gratuita
-    encerrada_em       timestamptz,
-    criado_em          timestamptz not null default now(),
-    atualizado_em      timestamptz not null default now(),
-    check (origem_cidade_id <> destino_cidade_id)
-);
+-- V008__adicionar_curso_em_usuarios.sql (RF02: escolha por afinidade, Entrega 2)
+alter table usuarios add column curso varchar(120);
 
--- V011__criar_tabela_viagens.sql
+-- V009__criar_tabela_viagens.sql (RF03)
 create table viagens (
-    id                    bigint generated always as identity primary key,
-    motorista_id          bigint   not null references usuarios(id),
-    viagem_recorrente_id  bigint   references viagens_recorrentes(id),
-    origem_cidade_id      bigint   not null references cidades(id),
-    destino_cidade_id     bigint   not null references cidades(id),
-    partida_em            timestamptz not null,
-    vagas_total           smallint not null check (vagas_total between 1 and 6),
-    preco_centavos        integer  not null default 0 check (preco_centavos >= 0),
-    status                varchar(20) not null default 'PUBLICADA'
-                          check (status in ('PUBLICADA', 'CANCELADA', 'CONCLUIDA')),
-    criado_em             timestamptz not null default now(),
-    atualizado_em         timestamptz not null default now(),
-    check (origem_cidade_id <> destino_cidade_id)
+    id                     bigint generated always as identity primary key,
+    motorista_id           bigint      not null references usuarios(id),
+    origem_cidade_id       bigint      not null references cidades(id),
+    destino_cidade_id      bigint      not null references cidades(id),
+    partida_em             timestamptz not null,                  -- UTC; a tela mostra no horário de Brasília
+    vagas_total            smallint    not null check (vagas_total between 1 and 6),
+    tem_divisao_de_custos  boolean     not null,
+    preco_centavos         integer     not null default 0 check (preco_centavos >= 0), -- por passageiro
+    status                 varchar(20) not null default 'PUBLICADA'
+                           check (status in ('PUBLICADA', 'CANCELADA', 'CONCLUIDA')),
+    criado_em              timestamptz not null default now(),
+    atualizado_em          timestamptz not null default now(),
+    check (origem_cidade_id <> destino_cidade_id),
+    -- RN02: com divisão de custos há valor; sem ela, a carona é gratuita (0)
+    check ((tem_divisao_de_custos and preco_centavos > 0) or (not tem_divisao_de_custos and preco_centavos = 0))
 );
--- o job pode rodar N vezes sem duplicar ocorrências (RN04)
-create unique index uq_viagens_viagem_recorrente_id_partida_em
-    on viagens (viagem_recorrente_id, partida_em) where viagem_recorrente_id is not null;
 -- busca (RF05) e Minha rota (RF10)
 create index idx_viagens_origem_destino_partida
     on viagens (origem_cidade_id, destino_cidade_id, partida_em) where status = 'PUBLICADA';
 create index idx_viagens_motorista_id on viagens (motorista_id);
 
--- V012__criar_tabela_reservas.sql
+-- Viagem recorrente (RF04, depois do MVP): numa migration própria, cria viagens_recorrentes
+-- (motorista, origem, destino, dia da semana, frequência semanal ou quinzenal, horário de Brasília,
+-- vagas, divisão de custos, preço, encerrada_em) e acrescenta em viagens a coluna
+-- viagem_recorrente_id com o índice único (viagem_recorrente_id, partida_em), que deixa o job
+-- rodar N vezes sem duplicar ocorrências (RN04).
+
+-- Reservas (RF07): próxima migration, `V010__criar_tabela_reservas.sql`
 create table reservas (
     id             bigint generated always as identity primary key,
     viagem_id      bigint   not null references viagens(id),
@@ -217,7 +209,7 @@ select coalesce(sum(vagas), 0) from reservas where viagem_id = :viagemId and sta
 
 Duas pessoas disputando a última vaga ficam em fila no `for update`: a segunda lê o total já atualizado e recebe 409.
 
-**Ordem das migrations:** `V001__criar_tabela_cidades` · `V002__criar_tabela_usuarios` · `V003__criar_tabelas_spring_session` · `V004__carregar_cidades_ibge` · `V005__criar_tabela_faculdades` · `V006__criar_tabela_faculdades_cidades` · `V007__carregar_faculdades_emec` · `V008__criar_tabela_dominios_institucionais` · `V009__criar_tabela_verificacoes_universitarias` · `V010__criar_tabela_viagens_recorrentes` · `V011__criar_tabela_viagens` · `V012__criar_tabela_reservas` · `V013__criar_tabela_emails_pendentes` · `V014__criar_tabela_shedlock`.
+**Ordem das migrations:** `V001__criar_tabela_cidades` · `V002__criar_tabela_usuarios` · `V003__criar_tabelas_spring_session` · `V004__carregar_cidades_ibge` · `V005__criar_tabela_faculdades` · `V006__criar_tabela_faculdades_cidades` · `V007__carregar_faculdades_emec` · `V008__adicionar_curso_em_usuarios` · `V009__criar_tabela_viagens` (já existem). As próximas seguem a ordem do MVP: reservas (RF07) primeiro; depois, fora do MVP, saída de e-mails e ShedLock (RF13), viagens recorrentes (RF04) e domínios e verificações universitárias (RF09). O número de cada uma é o próximo livre quando ela for criada.
 
 ## 6. API
 
@@ -232,7 +224,7 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | POST | `/api/sessoes` | público | login (bloqueia após 5 falhas) | RF01, RNF02 |
 | DELETE | `/api/sessoes/atual` | autenticado | logout | RF01 |
 | GET | `/api/usuarios/eu` | autenticado | perfil do usuário logado | RF02 |
-| PATCH | `/api/usuarios/eu` | autenticado | edita nome, foto, WhatsApp, Pix, consumo, rota | RF02, RF10 |
+| PATCH | `/api/usuarios/eu` | autenticado | edita nome, foto, WhatsApp, curso, cidade natal e Pix (campo ausente não muda; `null` apaga) | RF02 |
 | DELETE | `/api/usuarios/eu` | autenticado | exclui a conta (anonimiza dados) | RNF01 |
 
 **Verificação universitária**
@@ -249,10 +241,10 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | GET | `/api/cidades?busca=lav` | público | autocompletar de cidades | RF03, RF05 |
 | GET | `/api/faculdades?cidadeId=&busca=` | público | faculdades com curso presencial na cidade | RF05, RF09 |
 | GET | `/api/divisao-de-custos?distanciaKm=&consumo=&precoCombustivelCentavos=&pedagiosCentavos=&vagas=` | autenticado | valor sugerido e detalhamento | RF11, RN02 |
-| POST | `/api/viagens` | autenticado | anuncia viagem única | RF03, RN04 |
+| POST | `/api/viagens` | autenticado | anuncia viagem única; com divisão de custos exige chave Pix no perfil (422 `CHAVE_PIX_OBRIGATORIA`) | RF03, RN02, RN04 |
 | POST | `/api/viagens-recorrentes` | autenticado | anuncia viagem recorrente e gera 4 semanas | RF04, RN04 |
 | DELETE | `/api/viagens-recorrentes/{id}` | dono | encerra a recorrência (ocorrências com reserva continuam) | RF04 |
-| GET | `/api/viagens?origemId=&destinoId=&data=&somenteMinhaFaculdade=` | público | busca com filtro por faculdade | RF05 |
+| GET | `/api/viagens?origem=&destino=&data=` | público | busca por rota e data; sem viagem no dia, traz as de até 2 dias antes e depois | RF05 |
 | GET | `/api/viagens/{id}` | público | detalhes, sem WhatsApp nem Pix | RF06, RN07 |
 | POST | `/api/viagens/{id}/cancelamento` | dono | cancela a viagem ou ocorrência e notifica passageiros | RF12, RF13 |
 | GET | `/api/minha-rota/viagens` | autenticado | próximas viagens nos dois sentidos da rota | RF10 |
@@ -265,10 +257,10 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | GET | `/api/reservas/{id}` | participante | valor total, Pix e WhatsApp | RF08, RN07 |
 | POST | `/api/reservas/{id}/cancelamento` | passageiro dono | cancela a reserva e notifica o motorista | RF12, RF13 |
 | DELETE | `/api/viagens/{id}/reservas/{reservaId}` | motorista da viagem | remove o passageiro | RF12, RN06 |
-| GET | `/api/usuarios/eu/viagens` | autenticado | viagens anunciadas com passageiros e contatos | RF08, RF12 |
+| GET | `/api/viagens/minhas` | autenticado | viagens futuras do motorista; os passageiros e contatos entram com a reserva (RF08) | RF03, RF08, RF12 |
 | GET | `/api/usuarios/eu/reservas` | autenticado | reservas do passageiro | RF12 |
 
-Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há vagas suficientes" }`) com status HTTP coerente: 400 validação, 401 sem sessão, 403 sem permissão, 404 inexistente, 409 conflito de regra de negócio, 423 login bloqueado (RNF02). Corpo, cabeçalhos e respostas de cada rota, prontos para o Insomnia e o Postman, ficam em [`rotas-api/`](../rotas-api/).
+Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há vagas suficientes" }`) com status HTTP coerente: 400 validação (com `campos`, o erro de cada campo), 401 sem sessão, 403 sem permissão, 404 inexistente, 409 conflito de estado (ex.: vaga disputada), 422 regra de negócio que o usuário resolve em outro lugar (ex.: falta a chave Pix no perfil), 423 login bloqueado (RNF02). Corpo, cabeçalhos e respostas de cada rota, prontos para o Insomnia e o Postman, ficam em [`rotas-api/`](../rotas-api/).
 
 ## 7. Segurança e conformidade
 
