@@ -49,6 +49,7 @@ const router = createRouter({
       component: () => import('@/features/viagens/paginas/PaginaResultadosDaBusca.vue'),
     },
     {
+      // Pública: é o link que o motorista manda no grupo de WhatsApp (RF18)
       path: '/viagens/:id(\\d+)',
       name: 'viagem',
       component: () => import('@/features/viagens/paginas/PaginaDetalhesDaViagem.vue'),

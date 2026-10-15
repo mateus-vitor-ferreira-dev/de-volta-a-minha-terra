@@ -1,6 +1,20 @@
 import { api } from '@/lib/api'
 import type { CidadeResumo } from '@/lib/cidades'
 
+export type StatusViagem = 'PUBLICADA' | 'CANCELADA' | 'CONCLUIDA'
+
+/**
+ * O que qualquer pessoa vê de quem leva (RF06). Campo que o motorista não preencheu vem `null`.
+ * Nunca traz WhatsApp nem Pix: esses só aparecem depois da reserva (RN07).
+ */
+export interface Motorista {
+  id: number
+  nome: string
+  fotoUrl: string | null
+  curso: string | null
+  cidadeNatal: CidadeResumo | null
+}
+
 /** Chamadas de viagens. Detalhes em rotas-api/viagens/. */
 export interface Viagem {
   id: number
@@ -9,9 +23,13 @@ export interface Viagem {
   /** Instante da partida em UTC (ISO 8601) */
   partidaEm: string
   vagasTotal: number
+  /** Calculadas pela API a partir das reservas */
+  vagasLivres: number
   temDivisaoDeCustos: boolean
   /** Valor por passageiro; 0 quando não há divisão de custos */
   precoCentavos: number
+  status: StatusViagem
+  motorista: Motorista
 }
 
 export interface AnunciarViagemEntrada {

@@ -30,7 +30,7 @@ class ViagemController(
         @AuthenticationPrincipal usuarioId: Long,
     ): List<ViagemResposta> = viagemService.listarMinhasViagens(usuarioId)
 
-    /** Resumo da viagem, para a tela de viagem publicada e o link compartilhado. Público, sem contatos (RN07). */
+    /** Detalhes da viagem (RF06), também abertos pelo link compartilhado (RF18). Público, sem contatos (RN07). */
     @GetMapping("/{id}")
     fun buscarPorId(
         @PathVariable id: Long,

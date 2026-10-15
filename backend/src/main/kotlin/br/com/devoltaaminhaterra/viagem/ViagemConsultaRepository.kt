@@ -7,7 +7,10 @@ import java.sql.ResultSet
 import java.sql.Timestamp
 import java.time.Instant
 
-/** Consultas de leitura das viagens, já com o nome das cidades, e o que o anúncio precisa conferir. */
+/**
+ * Consultas de leitura das viagens, já com o nome das cidades e o que se mostra do motorista (RF06),
+ * e o que o anúncio precisa conferir.
+ */
 @Repository
 class ViagemConsultaRepository(
     private val jdbcClient: JdbcClient,
@@ -64,8 +67,10 @@ class ViagemConsultaRepository(
             .query(Boolean::class.java)
             .single()
 
-    private fun paraResposta(linha: ResultSet) =
-        ViagemResposta(
+    private fun paraResposta(linha: ResultSet): ViagemResposta {
+        val vagasTotal = linha.getInt("vagas_total")
+        val cidadeNatalId = linha.getLong("cidade_natal_id").takeUnless { linha.wasNull() }
+        return ViagemResposta(
             id = linha.getLong("id"),
             origem =
                 CidadeResposta(
@@ -80,20 +85,50 @@ class ViagemConsultaRepository(
                     linha.getString("destino_uf"),
                 ),
             partidaEm = linha.getTimestamp("partida_em").toInstant(),
-            vagasTotal = linha.getInt("vagas_total"),
+            vagasTotal = vagasTotal,
+            vagasLivres = calcularVagasLivres(vagasTotal),
             temDivisaoDeCustos = linha.getBoolean("tem_divisao_de_custos"),
             precoCentavos = linha.getInt("preco_centavos"),
+            status = StatusViagem.valueOf(linha.getString("status")),
+            motorista =
+                MotoristaResposta(
+                    id = linha.getLong("motorista_id"),
+                    nome = linha.getString("motorista_nome"),
+                    fotoUrl = linha.getString("motorista_foto_url"),
+                    curso = linha.getString("motorista_curso"),
+                    cidadeNatal =
+                        cidadeNatalId?.let {
+                            CidadeResposta(it, linha.getString("cidade_natal_nome"), linha.getString("cidade_natal_uf"))
+                        },
+                ),
         )
+    }
+
+    /**
+     * Único lugar que calcula as vagas livres (glossário: calculadas, nunca gravadas). Ainda não há
+     * reservas, então todas estão livres; a reserva (#13, RF07) passa a subtrair as confirmadas.
+     */
+    private fun calcularVagasLivres(vagasTotal: Int): Int = vagasTotal
 
     private companion object {
+        /**
+         * Viagem com origem, destino e o que o passageiro pode ver do motorista. Nunca selecione
+         * aqui e-mail, WhatsApp ou chave Pix (RN07). Campo em branco do perfil sai como `null`.
+         */
         val SELECAO_DA_VIAGEM =
             """
-            select v.id, v.partida_em, v.vagas_total, v.tem_divisao_de_custos, v.preco_centavos,
+            select v.id, v.partida_em, v.vagas_total, v.tem_divisao_de_custos, v.preco_centavos, v.status,
                    o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
-                   d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf
+                   d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
+                   m.id as motorista_id, m.nome as motorista_nome,
+                   nullif(trim(m.foto_url), '') as motorista_foto_url,
+                   nullif(trim(m.curso), '') as motorista_curso,
+                   cn.id as cidade_natal_id, cn.nome as cidade_natal_nome, cn.uf as cidade_natal_uf
             from viagens v
             join cidades o on o.id = v.origem_cidade_id
             join cidades d on d.id = v.destino_cidade_id
+            join usuarios m on m.id = v.motorista_id
+            left join cidades cn on cn.id = m.cidade_natal_id
             """.trimIndent()
     }
 }

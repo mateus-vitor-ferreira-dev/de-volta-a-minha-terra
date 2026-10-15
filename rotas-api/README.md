@@ -9,7 +9,7 @@ Uma pasta por assunto. Cada uma tem a documentação das rotas e uma coleção s
 | [`autenticacao/`](autenticacao/) | CSRF, cadastro, login, logout e usuário logado | Cadastro e login não; as outras, sim |
 | [`cidades/`](cidades/) | Autocompletar dos municípios do IBGE | Não |
 | [`faculdades/`](faculdades/) | Faculdades de uma cidade, do e-MEC | Não |
-| [`viagens/`](viagens/) | Anunciar viagem única, buscar viagens, minhas viagens e resumo da viagem | Anunciar e minhas viagens, sim; a busca e o resumo, não |
+| [`viagens/`](viagens/) | Anunciar viagem única, buscar viagens, minhas viagens e detalhes da viagem | Anunciar e minhas viagens, sim; a busca e os detalhes, não |
 
 [`_modelo.md`](_modelo.md) é o molde para documentar uma rota nova.
 
