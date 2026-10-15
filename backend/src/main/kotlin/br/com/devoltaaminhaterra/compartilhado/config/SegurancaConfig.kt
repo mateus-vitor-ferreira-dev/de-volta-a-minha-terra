@@ -40,6 +40,9 @@ class SegurancaConfig(
                 it.requestMatchers("/actuator/health").permitAll()
                 it.requestMatchers(HttpMethod.GET, "/api/csrf", "/api/cidades", "/api/faculdades").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/sessoes").permitAll()
+                // Resumo da viagem é público (link compartilhado); "minhas" vem antes porque exige login
+                it.requestMatchers(HttpMethod.GET, "/api/viagens/minhas").authenticated()
+                it.requestMatchers(HttpMethod.GET, "/api/viagens/{id}").permitAll()
                 it.requestMatchers("/error").permitAll()
                 it.requestMatchers("/api/**", "/actuator/**").authenticated()
                 // Fora da API, só a SPA (SpaConfig): páginas e arquivos estáticos são públicos

@@ -12,5 +12,20 @@ import { RouterLink } from 'vue-router'
     >
       Meu perfil
     </RouterLink>
+
+    <nav class="mt-4 grid gap-3" aria-label="Viagens">
+      <RouterLink
+        :to="{ name: 'anunciar-viagem' }"
+        class="inline-flex min-h-12 items-center justify-center rounded-placa bg-placa px-5 pt-3 pb-2.5 font-bold text-white hover:bg-placa-escura"
+      >
+        Anunciar viagem
+      </RouterLink>
+      <RouterLink
+        :to="{ name: 'minhas-viagens' }"
+        class="inline-flex min-h-12 items-center justify-center rounded-placa border-2 border-placa-texto px-5 pt-3 pb-2.5 font-bold text-placa-texto hover:bg-superficie"
+      >
+        Minhas viagens
+      </RouterLink>
+    </nav>
   </main>
 </template>
