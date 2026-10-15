@@ -7,6 +7,7 @@ import { ErroDaApi } from '@/lib/api'
 
 import { buscarViagem, type Viagem } from '../api'
 import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import ResumoDaViagem from '../componentes/ResumoDaViagem.vue'
 
 /** Confirmação logo depois de publicar (wireframe 02). */
@@ -66,10 +67,8 @@ onMounted(async () => {
           <ResumoDaViagem :viagem="viagem" />
         </section>
 
-        <!--
-          RF18 (#73): o botão "Compartilhar no WhatsApp", com a prévia da mensagem para o grupo de
-          carona, entra aqui, acima de "Ver minhas viagens" (wireframe 02).
-        -->
+        <!-- RF18: o grupo de WhatsApp é o canal nº 1, então o link vai para lá (wireframe 02) -->
+        <CompartilharNoWhatsApp :viagem="viagem" principal mostrar-previa />
 
         <RouterLink
           :to="{ name: 'minhas-viagens' }"

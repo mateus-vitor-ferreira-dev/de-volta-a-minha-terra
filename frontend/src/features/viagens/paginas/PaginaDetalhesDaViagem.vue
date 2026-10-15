@@ -12,6 +12,7 @@ import { formatarCentavos } from '@/lib/utils/moeda'
 
 import { buscarViagem, type Viagem } from '../api'
 import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import { verificarDisponibilidade, type Disponibilidade } from '../disponibilidade'
 
 /**
@@ -203,6 +204,8 @@ onMounted(() => Promise.all([carregarViagem(), verificarSessao()]))
               Reserva em breve
             </button>
           </template>
+
+          <CompartilharNoWhatsApp :viagem="viagem" />
         </template>
       </template>
 

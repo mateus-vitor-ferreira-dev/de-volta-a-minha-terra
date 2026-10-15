@@ -6,6 +6,7 @@ import {
   formatarDia,
   formatarHora,
   formatarPartida,
+  formatarPartidaNaFrase,
   hojeNoFuso,
 } from './data'
 
@@ -21,6 +22,13 @@ describe('formatarPartida', () => {
   it('escreve sábado e domingo sem sufixo', () => {
     expect(formatarPartida('2026-10-17T15:00:00Z')).toBe('Sábado, 17/10 · 12:00')
     expect(formatarPartida('2026-10-18T15:00:00Z')).toBe('Domingo, 18/10 · 12:00')
+  })
+})
+
+describe('formatarPartidaNaFrase', () => {
+  it('escreve a partida em minúsculas, no horário de Brasília', () => {
+    expect(formatarPartidaNaFrase('2026-10-16T20:00:00Z')).toBe('sexta, 16/10, às 17:00')
+    expect(formatarPartidaNaFrase('2026-10-17T15:00:00Z')).toBe('sábado, 17/10, às 12:00')
   })
 })
 

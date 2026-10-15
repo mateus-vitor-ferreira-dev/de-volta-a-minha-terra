@@ -136,6 +136,17 @@ describe('PaginaDetalhesDaViagem', () => {
     expect(pagina.find('button').exists()).toBe(false)
   })
 
+  it('compartilha no WhatsApp com a mensagem e o link desta viagem', async () => {
+    responder(VIAGEM)
+    const pagina = await abrir()
+
+    const compartilhar = pagina.get('a[href^="https://wa.me/?text="]')
+    expect(compartilhar.text()).toContain('Compartilhar no WhatsApp')
+    const mensagem = new URL(compartilhar.attributes('href')!).searchParams.get('text')
+    expect(mensagem).toContain('Vou de Lavras para Guapé')
+    expect(mensagem).toContain(`${window.location.origin}/viagens/42`)
+  })
+
   it('viagem inexistente mostra uma mensagem amigável', async () => {
     responder(null)
     const pagina = await abrir()
