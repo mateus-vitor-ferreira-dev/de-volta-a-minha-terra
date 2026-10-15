@@ -26,6 +26,25 @@ const router = createRouter({
       component: () => import('@/features/perfil/paginas/PaginaPerfil.vue'),
       meta: { exigeLogin: true },
     },
+    {
+      path: '/viagens/nova',
+      name: 'anunciar-viagem',
+      component: () => import('@/features/viagens/paginas/PaginaAnunciarViagem.vue'),
+      meta: { exigeLogin: true },
+    },
+    {
+      path: '/viagens/minhas',
+      name: 'minhas-viagens',
+      component: () => import('@/features/viagens/paginas/PaginaMinhasViagens.vue'),
+      meta: { exigeLogin: true },
+    },
+    {
+      path: '/viagens/:id(\\d+)/publicada',
+      name: 'viagem-publicada',
+      component: () => import('@/features/viagens/paginas/PaginaViagemPublicada.vue'),
+      props: true,
+      meta: { exigeLogin: true },
+    },
   ],
 })
 

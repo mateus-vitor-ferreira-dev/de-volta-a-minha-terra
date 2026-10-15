@@ -1,0 +1,293 @@
+<script setup lang="ts">
+import { nextTick, reactive, ref, useTemplateRef } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+
+import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
+import CampoCidade from '@/components/ui/CampoCidade.vue'
+import CampoTexto from '@/components/ui/CampoTexto.vue'
+import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
+import { ErroDaApi } from '@/lib/api'
+import { hojeNoFuso } from '@/lib/utils/data'
+import { reaisParaCentavos } from '@/lib/utils/moeda'
+
+import { anunciarViagem } from '../api'
+import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import {
+  validarAnuncio,
+  VAGAS_MAXIMO,
+  VAGAS_MINIMO,
+  type CampoDaViagem,
+  type ErrosDaViagem,
+  type FormularioDeViagem,
+} from '../validacao'
+
+const router = useRouter()
+const route = useRoute()
+
+const formulario = reactive<FormularioDeViagem>({
+  origem: null,
+  destino: null,
+  data: '',
+  hora: '',
+  vagasTotal: 3,
+  temDivisaoDeCustos: true,
+  valor: '',
+})
+const erros = reactive<ErrosDaViagem>({})
+const aviso = ref('')
+const faltaChavePix = ref(false)
+const publicando = ref(false)
+const hoje = hojeNoFuso()
+
+const caixaDeAviso = useTemplateRef<InstanceType<typeof AvisoDoFormulario>>('caixaDeAviso')
+const caixaDoPix = useTemplateRef<HTMLElement>('caixaDoPix')
+const formularioEl = useTemplateRef<HTMLFormElement>('formularioEl')
+
+const CAMPOS: CampoDaViagem[] = [
+  'origemCidadeId',
+  'destinoCidadeId',
+  'data',
+  'hora',
+  'vagasTotal',
+  'precoCentavos',
+]
+
+const OPCOES_DE_DIVISAO = [
+  { valor: true, texto: 'Sim' },
+  { valor: false, texto: 'Não' },
+]
+
+function mostrarErros(novos: ErrosDaViagem) {
+  for (const campo of CAMPOS) erros[campo] = novos[campo]
+}
+
+function mudarVagas(passo: number) {
+  formulario.vagasTotal = Math.min(
+    VAGAS_MAXIMO,
+    Math.max(VAGAS_MINIMO, formulario.vagasTotal + passo),
+  )
+}
+
+async function focarPrimeiroErro() {
+  await nextTick()
+  formularioEl.value?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus()
+}
+
+async function mostrarAviso(mensagem: string) {
+  aviso.value = mensagem
+  await nextTick()
+  caixaDeAviso.value?.focar()
+}
+
+async function publicar() {
+  aviso.value = ''
+  faltaChavePix.value = false
+  mostrarErros(validarAnuncio(formulario, hoje))
+  if (Object.values(erros).some(Boolean)) {
+    await focarPrimeiroErro()
+    return
+  }
+
+  publicando.value = true
+  try {
+    const viagem = await anunciarViagem({
+      origemCidadeId: formulario.origem!.id,
+      destinoCidadeId: formulario.destino!.id,
+      data: formulario.data,
+      hora: formulario.hora,
+      vagasTotal: formulario.vagasTotal,
+      temDivisaoDeCustos: formulario.temDivisaoDeCustos,
+      precoCentavos: formulario.temDivisaoDeCustos
+        ? (reaisParaCentavos(formulario.valor) ?? null)
+        : null,
+    })
+    await router.push({ name: 'viagem-publicada', params: { id: viagem.id } })
+  } catch (erro) {
+    if (!(erro instanceof ErroDaApi)) {
+      await mostrarAviso(
+        'Não foi possível publicar a viagem agora. Confira sua conexão e tente de novo.',
+      )
+    } else if (erro.codigo === 'CHAVE_PIX_OBRIGATORIA') {
+      faltaChavePix.value = true
+      await nextTick()
+      caixaDoPix.value?.focus()
+    } else if (erro.codigo === 'DADOS_INVALIDOS') {
+      mostrarErros(erro.campos)
+      await focarPrimeiroErro()
+    } else if (erro.status === 401) {
+      await router.push({ name: 'entrar', query: { voltarPara: route.fullPath } })
+    } else {
+      await mostrarAviso(erro.message)
+    }
+  } finally {
+    publicando.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="min-h-dvh bg-neblina">
+    <CabecalhoDaTela titulo="Anunciar viagem" :voltar-para="{ name: 'inicio' }" />
+
+    <main class="mx-auto w-full max-w-md px-4 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))]">
+      <form ref="formularioEl" class="grid gap-5" novalidate @submit.prevent="publicar">
+        <AvisoDoFormulario v-if="aviso" ref="caixaDeAviso" :mensagem="aviso" />
+
+        <div
+          v-if="faltaChavePix"
+          ref="caixaDoPix"
+          role="alert"
+          tabindex="-1"
+          class="grid gap-2 rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem]"
+        >
+          <p class="font-semibold">
+            Para anunciar com divisão de custos, cadastre sua chave Pix no perfil. É por ela que os
+            passageiros pagam a parte deles.
+          </p>
+          <RouterLink
+            to="/perfil"
+            class="inline-flex min-h-11 items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
+          >
+            Cadastrar chave Pix no perfil
+          </RouterLink>
+        </div>
+
+        <CampoCidade
+          id="origem"
+          v-model="formulario.origem"
+          rotulo="Saindo de"
+          placeholder="Cidade de origem"
+          :erro="erros.origemCidadeId"
+        />
+
+        <CampoCidade
+          id="destino"
+          v-model="formulario.destino"
+          rotulo="Indo para"
+          placeholder="Cidade de destino"
+          :erro="erros.destinoCidadeId"
+        />
+
+        <div class="grid grid-cols-1 gap-5 min-[360px]:grid-cols-2 min-[360px]:gap-3">
+          <CampoTexto
+            v-model="formulario.data"
+            rotulo="Data"
+            :erro="erros.data"
+            type="date"
+            name="data"
+            :min="hoje"
+            required
+          />
+          <CampoTexto
+            v-model="formulario.hora"
+            rotulo="Hora"
+            :erro="erros.hora"
+            type="time"
+            name="hora"
+            required
+          />
+        </div>
+
+        <div class="grid gap-1.5">
+          <span id="rotulo-vagas" class="text-[0.9375rem] font-bold">Vagas</span>
+          <div class="flex items-center gap-3" role="group" aria-labelledby="rotulo-vagas">
+            <button
+              type="button"
+              class="grid size-12 cursor-pointer place-items-center rounded-placa border-2 border-linha bg-superficie text-2xl font-bold text-tinta hover:border-placa-texto disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Uma vaga a menos"
+              :disabled="formulario.vagasTotal <= VAGAS_MINIMO"
+              @click="mudarVagas(-1)"
+            >
+              −
+            </button>
+            <output
+              class="min-w-10 text-center text-[1.5rem] font-extrabold tabular-nums"
+              aria-live="polite"
+              aria-labelledby="rotulo-vagas"
+            >
+              {{ formulario.vagasTotal }}
+            </output>
+            <button
+              type="button"
+              class="grid size-12 cursor-pointer place-items-center rounded-placa border-2 border-linha bg-superficie text-2xl font-bold text-tinta hover:border-placa-texto disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Uma vaga a mais"
+              :disabled="formulario.vagasTotal >= VAGAS_MAXIMO"
+              @click="mudarVagas(1)"
+            >
+              +
+            </button>
+          </div>
+          <p v-if="erros.vagasTotal" class="text-[0.9375rem] text-erro">{{ erros.vagasTotal }}</p>
+        </div>
+
+        <fieldset class="grid gap-1.5">
+          <legend class="mb-1.5 text-[0.9375rem] font-bold">Divisão de custos?</legend>
+          <div class="grid grid-cols-2 gap-3">
+            <label
+              v-for="opcao in OPCOES_DE_DIVISAO"
+              :key="opcao.texto"
+              class="flex min-h-12 cursor-pointer items-center justify-center rounded-placa border-2 font-bold transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--foco)"
+              :class="
+                formulario.temDivisaoDeCustos === opcao.valor
+                  ? 'border-placa bg-placa text-white'
+                  : 'border-linha bg-superficie text-tinta hover:border-placa-texto'
+              "
+            >
+              <input
+                v-model="formulario.temDivisaoDeCustos"
+                type="radio"
+                name="temDivisaoDeCustos"
+                :value="opcao.valor"
+                class="sr-only"
+              />
+              {{ opcao.texto }}
+            </label>
+          </div>
+        </fieldset>
+
+        <template v-if="formulario.temDivisaoDeCustos">
+          <CampoTexto
+            v-model="formulario.valor"
+            rotulo="Valor por passageiro"
+            :erro="erros.precoCentavos"
+            dica="Em reais, por pessoa. Ex.: 25,00"
+            name="valor"
+            inputmode="decimal"
+            placeholder="R$ 0,00"
+            autocomplete="off"
+            maxlength="12"
+            required
+          />
+
+          <p
+            class="flex gap-3 rounded-placa border-l-4 border-terra bg-superficie px-4 py-3 text-[0.9375rem]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="mt-0.5 size-5 shrink-0 text-terra"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4M12 8h.01" />
+            </svg>
+            <span>A carona serve só para dividir custos (combustível e pedágio), sem lucro.</span>
+          </p>
+        </template>
+
+        <BotaoPrincipal
+          type="submit"
+          class="mt-1 w-full"
+          :carregando="publicando"
+          texto-carregando="Publicando"
+        >
+          Publicar viagem
+        </BotaoPrincipal>
+      </form>
+    </main>
+  </div>
+</template>

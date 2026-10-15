@@ -1,0 +1,68 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+
+import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
+
+import { listarMinhasViagens, type Viagem } from '../api'
+import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import ResumoDaViagem from '../componentes/ResumoDaViagem.vue'
+
+/** As próximas viagens que o usuário anunciou. Reservas e passageiros entram com o RF08. */
+const viagens = ref<Viagem[] | null>(null)
+const erro = ref('')
+
+onMounted(async () => {
+  try {
+    viagens.value = await listarMinhasViagens()
+  } catch {
+    erro.value =
+      'Não foi possível carregar suas viagens agora. Confira sua conexão e tente de novo.'
+  }
+})
+</script>
+
+<template>
+  <div class="min-h-dvh bg-neblina">
+    <CabecalhoDaTela titulo="Minhas viagens" :voltar-para="{ name: 'inicio' }">
+      <template #acao>
+        <RouterLink
+          :to="{ name: 'anunciar-viagem' }"
+          class="inline-flex min-h-11 items-center rounded-placa px-3 font-bold text-placa-texto hover:bg-neblina"
+        >
+          Anunciar
+        </RouterLink>
+      </template>
+    </CabecalhoDaTela>
+
+    <main
+      class="mx-auto grid w-full max-w-md gap-4 px-4 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))]"
+    >
+      <AvisoDoFormulario v-if="erro" :mensagem="erro" />
+
+      <p v-else-if="viagens === null" class="text-center text-apoio" role="status">
+        Carregando suas viagens…
+      </p>
+
+      <div v-else-if="viagens.length === 0" class="grid gap-4 text-center">
+        <p class="text-apoio">Você não tem viagens anunciadas para os próximos dias.</p>
+        <RouterLink
+          :to="{ name: 'anunciar-viagem' }"
+          class="inline-flex min-h-12 items-center justify-center rounded-placa bg-placa px-5 pt-3 pb-2.5 font-bold text-white hover:bg-placa-escura"
+        >
+          Anunciar viagem
+        </RouterLink>
+      </div>
+
+      <ul v-else class="grid gap-3">
+        <li
+          v-for="viagem in viagens"
+          :key="viagem.id"
+          class="rounded-cartao border border-linha bg-superficie p-4"
+        >
+          <ResumoDaViagem :viagem="viagem" />
+        </li>
+      </ul>
+    </main>
+  </div>
+</template>
