@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "De volta à minha terra · Autenticação",
-    "description": "Cadastro, login, logout e usuário logado. Rode primeiro 'Obter token CSRF'; os cookies XSRF-TOKEN e SESSION vão sozinhos. Guia: rotas-api/README.md",
+    "description": "Cadastro, login, logout e perfil do usuário logado. Rode primeiro 'Obter token CSRF'; os cookies XSRF-TOKEN e SESSION vão sozinhos. Guia: rotas-api/README.md",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -437,7 +437,7 @@
       ]
     },
     {
-      "name": "Usuário logado",
+      "name": "Meu perfil",
       "request": {
         "method": "GET",
         "header": [],
@@ -452,7 +452,7 @@
             "eu"
           ]
         },
-        "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: rotas-api/autenticacao/usuarios.md"
+        "description": "Perfil do usuário da sessão atual, com WhatsApp e Pix porque é o próprio dono (RN07). Exige o cookie SESSION. Detalhes: rotas-api/autenticacao/usuarios.md"
       },
       "response": [
         {
@@ -471,7 +471,7 @@
                 "eu"
               ]
             },
-            "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: rotas-api/autenticacao/usuarios.md"
+            "description": "Perfil do usuário da sessão atual, com WhatsApp e Pix porque é o próprio dono (RN07). Exige o cookie SESSION. Detalhes: rotas-api/autenticacao/usuarios.md"
           },
           "status": "OK",
           "code": 200,
@@ -482,7 +482,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 1,\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\"\n}"
+          "body": "{\n  \"id\": 1,\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"fotoUrl\": \"https://exemplo.com/fotos/ana.jpg\",\n  \"whatsapp\": \"35999991234\",\n  \"curso\": \"Engenharia Ambiental\",\n  \"cidadeNatal\": {\n    \"id\": 3149903,\n    \"nome\": \"Perdões\",\n    \"uf\": \"MG\"\n  },\n  \"chavePix\": \"ana.souza@email.com\"\n}"
         },
         {
           "name": "401 · sem sessão",
@@ -500,7 +500,239 @@
                 "eu"
               ]
             },
-            "description": "Usuário da sessão atual. Exige o cookie SESSION. Detalhes: rotas-api/autenticacao/usuarios.md"
+            "description": "Perfil do usuário da sessão atual, com WhatsApp e Pix porque é o próprio dono (RN07). Exige o cookie SESSION. Detalhes: rotas-api/autenticacao/usuarios.md"
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"NAO_AUTENTICADO\",\n  \"mensagem\": \"Faça login para continuar\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Editar meu perfil",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/eu",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "eu"
+          ]
+        },
+        "description": "Edita o perfil. Campo ausente não muda; null ou texto vazio apaga. WhatsApp só com dígitos e DDD; cidadeNatalId é o código do IBGE. Detalhes: rotas-api/autenticacao/usuarios.md",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"fotoUrl\": \"https://exemplo.com/fotos/ana.jpg\",\n  \"whatsapp\": \"35999991234\",\n  \"curso\": \"Engenharia Ambiental\",\n  \"cidadeNatalId\": 3149903,\n  \"chavePix\": \"ana.souza@email.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 · perfil atualizado",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/eu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "eu"
+              ]
+            },
+            "description": "Edita o perfil. Campo ausente não muda; null ou texto vazio apaga. WhatsApp só com dígitos e DDD; cidadeNatalId é o código do IBGE. Detalhes: rotas-api/autenticacao/usuarios.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"fotoUrl\": \"https://exemplo.com/fotos/ana.jpg\",\n  \"whatsapp\": \"35999991234\",\n  \"curso\": \"Engenharia Ambiental\",\n  \"cidadeNatalId\": 3149903,\n  \"chavePix\": \"ana.souza@email.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 1,\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana.souza@email.com\",\n  \"fotoUrl\": \"https://exemplo.com/fotos/ana.jpg\",\n  \"whatsapp\": \"35999991234\",\n  \"curso\": \"Engenharia Ambiental\",\n  \"cidadeNatal\": {\n    \"id\": 3149903,\n    \"nome\": \"Perdões\",\n    \"uf\": \"MG\"\n  },\n  \"chavePix\": \"ana.souza@email.com\"\n}"
+        },
+        {
+          "name": "400 · campos inválidos",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/eu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "eu"
+              ]
+            },
+            "description": "Edita o perfil. Campo ausente não muda; null ou texto vazio apaga. WhatsApp só com dígitos e DDD; cidadeNatalId é o código do IBGE. Detalhes: rotas-api/autenticacao/usuarios.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"fotoUrl\": \"https://exemplo.com/fotos/ana.jpg\",\n  \"whatsapp\": \"35999991234\",\n  \"curso\": \"Engenharia Ambiental\",\n  \"cidadeNatalId\": 3149903,\n  \"chavePix\": \"ana.souza@email.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Confira os campos destacados\",\n  \"campos\": {\n    \"whatsapp\": \"Informe o WhatsApp com DDD, só números\"\n  }\n}"
+        },
+        {
+          "name": "400 · cidade natal inexistente",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/eu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "eu"
+              ]
+            },
+            "description": "Edita o perfil. Campo ausente não muda; null ou texto vazio apaga. WhatsApp só com dígitos e DDD; cidadeNatalId é o código do IBGE. Detalhes: rotas-api/autenticacao/usuarios.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"fotoUrl\": \"https://exemplo.com/fotos/ana.jpg\",\n  \"whatsapp\": \"35999991234\",\n  \"curso\": \"Engenharia Ambiental\",\n  \"cidadeNatalId\": 3149903,\n  \"chavePix\": \"ana.souza@email.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CIDADE_NAO_ENCONTRADA\",\n  \"mensagem\": \"Cidade natal não encontrada. Escolha uma cidade da lista\"\n}"
+        },
+        {
+          "name": "401 · sem sessão",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/eu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "eu"
+              ]
+            },
+            "description": "Edita o perfil. Campo ausente não muda; null ou texto vazio apaga. WhatsApp só com dígitos e DDD; cidadeNatalId é o código do IBGE. Detalhes: rotas-api/autenticacao/usuarios.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"fotoUrl\": \"https://exemplo.com/fotos/ana.jpg\",\n  \"whatsapp\": \"35999991234\",\n  \"curso\": \"Engenharia Ambiental\",\n  \"cidadeNatalId\": 3149903,\n  \"chavePix\": \"ana.souza@email.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "status": "Unauthorized",
           "code": 401,
