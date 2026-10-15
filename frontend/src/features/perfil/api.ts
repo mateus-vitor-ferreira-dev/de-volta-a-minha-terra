@@ -1,0 +1,32 @@
+import { api } from '@/lib/api'
+import type { CidadeResumo } from '@/lib/cidades'
+
+/** Perfil do próprio usuário (RF02). Detalhes em rotas-api/autenticacao/usuarios.md. */
+export interface Perfil {
+  id: number
+  nome: string
+  email: string
+  fotoUrl: string | null
+  whatsapp: string | null
+  curso: string | null
+  cidadeNatal: CidadeResumo | null
+  chavePix: string | null
+}
+
+/** Campo ausente não muda; `null` ou texto vazio apaga. */
+export interface AtualizarPerfilEntrada {
+  nome?: string
+  fotoUrl?: string | null
+  whatsapp?: string | null
+  curso?: string | null
+  cidadeNatalId?: number | null
+  chavePix?: string | null
+}
+
+export function buscarPerfil(): Promise<Perfil> {
+  return api<Perfil>('/usuarios/eu')
+}
+
+export function atualizarPerfil(entrada: AtualizarPerfilEntrada): Promise<Perfil> {
+  return api<Perfil>('/usuarios/eu', { method: 'PATCH', body: JSON.stringify(entrada) })
+}

@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { exigirLogin } from './exigir-login'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -18,7 +20,15 @@ const router = createRouter({
       name: 'cadastro',
       component: () => import('@/features/autenticacao/paginas/PaginaCadastro.vue'),
     },
+    {
+      path: '/perfil',
+      name: 'perfil',
+      component: () => import('@/features/perfil/paginas/PaginaPerfil.vue'),
+      meta: { exigeLogin: true },
+    },
   ],
 })
+
+router.beforeEach(exigirLogin)
 
 export default router
