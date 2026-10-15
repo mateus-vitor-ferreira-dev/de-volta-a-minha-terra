@@ -11,7 +11,8 @@ import java.time.Instant
 /**
  * Conta de quem usa a plataforma. Motorista e passageiro são papéis do mesmo usuário.
  *
- * Perfil, Pix, WhatsApp e rota (RF02, RF10) entram no mapeamento junto com as suas funcionalidades.
+ * A cidade de estudo (RF10) e o consumo do carro (RF11) entram no mapeamento junto com as suas
+ * funcionalidades.
  */
 @Entity
 @Table(name = "usuarios")
@@ -26,6 +27,18 @@ class Usuario(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
+
+    // Perfil (RF02). WhatsApp e Pix só aparecem para terceiros depois da reserva (RN07)
+    var fotoUrl: String? = null
+
+    var whatsapp: String? = null
+
+    var curso: String? = null
+
+    /** Código do IBGE da cidade natal (`cidades.id`). */
+    var cidadeNatalId: Long? = null
+
+    var chavePix: String? = null
 
     var tentativasLoginFalhas: Short = 0
 

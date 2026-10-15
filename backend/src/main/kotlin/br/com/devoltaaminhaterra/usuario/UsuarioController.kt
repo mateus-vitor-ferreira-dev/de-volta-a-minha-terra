@@ -7,6 +7,7 @@ import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -32,9 +33,16 @@ class UsuarioController(
         return UsuarioResposta.de(usuario)
     }
 
-    /** Usuário da sessão atual. O perfil completo (WhatsApp, Pix, rota) chega com o RF02. */
+    /** Perfil do usuário da sessão atual (RF02), com WhatsApp e Pix porque é o próprio dono (RN07). */
     @GetMapping("/eu")
     fun buscarUsuarioLogado(
         @AuthenticationPrincipal usuarioId: Long,
-    ): UsuarioResposta = UsuarioResposta.de(usuarioService.buscarAtivoPorId(usuarioId))
+    ): PerfilResposta = usuarioService.buscarPerfil(usuarioId)
+
+    /** Edição do perfil (RF02): campo ausente não muda; `null` ou texto vazio apaga. */
+    @PatchMapping("/eu")
+    fun atualizarPerfil(
+        @AuthenticationPrincipal usuarioId: Long,
+        @Valid @RequestBody entrada: AtualizarPerfilEntrada,
+    ): PerfilResposta = usuarioService.atualizarPerfil(usuarioId, entrada)
 }
