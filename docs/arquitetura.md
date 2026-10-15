@@ -182,7 +182,7 @@ create index idx_viagens_motorista_id on viagens (motorista_id);
 -- viagem_recorrente_id com o índice único (viagem_recorrente_id, partida_em), que deixa o job
 -- rodar N vezes sem duplicar ocorrências (RN04).
 
--- V012__criar_tabela_reservas.sql
+-- Reservas (RF07): próxima migration, `V010__criar_tabela_reservas.sql`
 create table reservas (
     id             bigint generated always as identity primary key,
     viagem_id      bigint   not null references viagens(id),
