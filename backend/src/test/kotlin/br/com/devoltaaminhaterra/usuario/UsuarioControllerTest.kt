@@ -1,13 +1,17 @@
 package br.com.devoltaaminhaterra.usuario
 
 import br.com.devoltaaminhaterra.TesteDeApi
+import jakarta.servlet.http.Cookie
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
+import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 
 class UsuarioControllerTest : TesteDeApi() {
     @Autowired
@@ -100,5 +104,151 @@ class UsuarioControllerTest : TesteDeApi() {
             status { isUnauthorized() }
             jsonPath("$.codigo") { value("NAO_AUTENTICADO") }
         }
+    }
+
+    @Test
+    fun `perfil de quem acabou de se cadastrar vem com os campos opcionais vazios`() {
+        val sessao = cadastrar().cookieDeSessao()
+
+        mockMvc.get("/api/usuarios/eu") { cookie(sessao) }.andExpect {
+            status { isOk() }
+            jsonPath("$.nome") { value("Ana Souza") }
+            jsonPath("$.fotoUrl") { value(null) }
+            jsonPath("$.whatsapp") { value(null) }
+            jsonPath("$.curso") { value(null) }
+            jsonPath("$.cidadeNatal") { value(null) }
+            jsonPath("$.chavePix") { value(null) }
+        }
+    }
+
+    @Test
+    fun `edicao do perfil grava os campos e o GET devolve a cidade natal por extenso`() {
+        val sessao = cadastrar().cookieDeSessao()
+        relogio.avancar(Duration.ofHours(1))
+
+        atualizarPerfil(
+            sessao,
+            """
+            {"nome":"  Ana Lima ","fotoUrl":"https://exemplo.com/ana.jpg","whatsapp":"35999991234",
+             "curso":"Engenharia Ambiental","cidadeNatalId":$PERDOES,"chavePix":"ana@email.com"}
+            """.trimIndent(),
+        ).andExpect {
+            status { isOk() }
+            jsonPath("$.nome") { value("Ana Lima") }
+            jsonPath("$.cidadeNatal.nome") { value("Perdões") }
+        }
+
+        mockMvc.get("/api/usuarios/eu") { cookie(sessao) }.andExpect {
+            status { isOk() }
+            jsonPath("$.nome") { value("Ana Lima") }
+            jsonPath("$.email") { value("ana@email.com") }
+            jsonPath("$.fotoUrl") { value("https://exemplo.com/ana.jpg") }
+            jsonPath("$.whatsapp") { value("35999991234") }
+            jsonPath("$.curso") { value("Engenharia Ambiental") }
+            jsonPath("$.cidadeNatal.id") { value(PERDOES) }
+            jsonPath("$.cidadeNatal.nome") { value("Perdões") }
+            jsonPath("$.cidadeNatal.uf") { value("MG") }
+            jsonPath("$.chavePix") { value("ana@email.com") }
+        }
+        assertEquals(relogio.instant(), usuarioRepository.findAll().single().atualizadoEm)
+    }
+
+    @Test
+    fun `campo ausente nao muda e null ou texto vazio apagam o campo`() {
+        val sessao = cadastrar().cookieDeSessao()
+        atualizarPerfil(
+            sessao,
+            """{"whatsapp":"35999991234","curso":"Direito","cidadeNatalId":$PERDOES,"chavePix":"ana@email.com"}""",
+        )
+
+        atualizarPerfil(sessao, """{"curso":"","cidadeNatalId":null}""").andExpect {
+            status { isOk() }
+            jsonPath("$.nome") { value("Ana Souza") }
+            jsonPath("$.whatsapp") { value("35999991234") }
+            jsonPath("$.chavePix") { value("ana@email.com") }
+            jsonPath("$.curso") { value(null) }
+            jsonPath("$.cidadeNatal") { value(null) }
+        }
+    }
+
+    @Test
+    fun `edicao com campos invalidos devolve 400 e nao grava nada`() {
+        val sessao = cadastrar().cookieDeSessao()
+
+        atualizarPerfil(
+            sessao,
+            """{"nome":"  ","whatsapp":"(35) 99999-1234","fotoUrl":"javascript:alert(1)","curso":"${"a".repeat(
+                121,
+            )}"}""",
+        ).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.codigo") { value("DADOS_INVALIDOS") }
+            jsonPath("$.campos.nome") { value("Informe o nome") }
+            jsonPath("$.campos.whatsapp") { value("Informe o WhatsApp com DDD, só números") }
+            jsonPath("$.campos.fotoUrl") { exists() }
+            jsonPath("$.campos.curso") { value("O curso pode ter no máximo 120 caracteres") }
+        }
+        atualizarPerfil(sessao, """{"nome":null,"whatsapp":"359999"}""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.campos.nome") { value("Informe o nome") }
+            jsonPath("$.campos.whatsapp") { exists() }
+        }
+
+        val usuario = usuarioRepository.findAll().single()
+        assertEquals("Ana Souza", usuario.nome)
+        assertNull(usuario.whatsapp)
+    }
+
+    @Test
+    fun `edicao com cidade natal inexistente devolve 400`() {
+        val sessao = cadastrar().cookieDeSessao()
+
+        atualizarPerfil(sessao, """{"curso":"Direito","cidadeNatalId":9999999}""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.codigo") { value("CIDADE_NAO_ENCONTRADA") }
+        }
+        assertNull(usuarioRepository.findAll().single().curso)
+    }
+
+    @Test
+    fun `edicao do perfil sem sessao devolve 401`() {
+        mockMvc
+            .patch("/api/usuarios/eu") {
+                comCsrf()
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"nome":"Ana"}"""
+            }.andExpect {
+                status { isUnauthorized() }
+                jsonPath("$.codigo") { value("NAO_AUTENTICADO") }
+            }
+    }
+
+    @Test
+    fun `edicao do perfil sem token CSRF devolve 403`() {
+        val sessao = cadastrar().cookieDeSessao()
+
+        mockMvc
+            .patch("/api/usuarios/eu") {
+                cookie(sessao)
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"nome":"Ana"}"""
+            }.andExpect {
+                status { isForbidden() }
+                jsonPath("$.codigo") { value("CSRF_INVALIDO") }
+            }
+    }
+
+    private fun atualizarPerfil(
+        sessao: Cookie,
+        corpo: String,
+    ) = mockMvc.patch("/api/usuarios/eu") {
+        comCsrf()
+        cookie(sessao)
+        contentType = MediaType.APPLICATION_JSON
+        content = corpo
+    }
+
+    private companion object {
+        const val PERDOES = 3149903
     }
 }
