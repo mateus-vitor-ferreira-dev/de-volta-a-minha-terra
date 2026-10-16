@@ -38,7 +38,17 @@ class ReservaController(
             ?.let { ResponseEntity.ok(it) }
             ?: ResponseEntity.noContent().build()
 
-    /** A reserva, para quem reservou ou para o motorista da viagem (tela "Reserva confirmada"). */
+    /**
+     * Passageiros confirmados com o WhatsApp de cada um, para o motorista combinar o encontro. Só ele
+     * vê: telefone de passageiro não fica exposto a quem só abriu o link da viagem.
+     */
+    @GetMapping("/api/viagens/{viagemId}/passageiros")
+    fun listarPassageiros(
+        @PathVariable viagemId: Long,
+        @AuthenticationPrincipal usuarioId: Long,
+    ): List<PassageiroDaViagem> = reservaService.listarPassageiros(viagemId, usuarioId)
+
+    /** A reserva com os contatos para combinar a viagem, para quem reservou ou para o motorista dela. */
     @GetMapping("/api/reservas/{id}")
     fun buscarPorId(
         @PathVariable id: Long,

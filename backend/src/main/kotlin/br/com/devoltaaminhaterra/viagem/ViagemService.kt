@@ -17,8 +17,9 @@ class ViagemService(
     /**
      * RF03, RN02 e RN04: publica a viagem única do motorista logado.
      *
-     * Primeiro os campos (respondem 400 com a mensagem de cada um); depois a chave Pix, que é do
-     * perfil e não do formulário (422 CHAVE_PIX_OBRIGATORIA, para o front levar ao perfil).
+     * Primeiro os campos (respondem 400 com a mensagem de cada um); depois a chave Pix e o WhatsApp,
+     * que são do perfil e não do formulário (422 CHAVE_PIX_OBRIGATORIA e WHATSAPP_OBRIGATORIO, para o
+     * front levar ao perfil).
      */
     @Transactional
     fun anunciar(
@@ -61,6 +62,15 @@ class ViagemService(
                 HttpStatus.UNPROCESSABLE_CONTENT,
                 "CHAVE_PIX_OBRIGATORIA",
                 "Cadastre sua chave Pix no perfil para anunciar com divisão de custos",
+            )
+        }
+
+        // Depois de reservar, o passageiro chama o motorista no WhatsApp: sem ele, não há com quem combinar
+        if (!viagemConsultaRepository.motoristaTemWhatsapp(motoristaId)) {
+            throw ErroDeNegocio(
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                "WHATSAPP_OBRIGATORIO",
+                "Cadastre seu WhatsApp no perfil para os passageiros combinarem a viagem com você",
             )
         }
 

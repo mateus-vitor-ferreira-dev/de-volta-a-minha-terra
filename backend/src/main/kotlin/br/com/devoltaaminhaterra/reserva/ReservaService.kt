@@ -83,7 +83,7 @@ class ReservaService(
     ): ReservaResposta {
         val reserva = reservaRepository.findById(id).orElse(null)
         val resposta = reserva?.let { paraResposta(it) }
-        if (resposta == null || (reserva.passageiroId != usuarioId && resposta.viagem.motorista.id != usuarioId)) {
+        if (resposta == null || (resposta.passageiro.id != usuarioId && resposta.viagem.motorista.id != usuarioId)) {
             throw ErroDeNegocio(HttpStatus.NOT_FOUND, "NAO_ENCONTRADO", "Reserva não encontrada")
         }
         return resposta
@@ -99,15 +99,42 @@ class ReservaService(
             .buscarIdDaReservaConfirmada(viagemId, passageiroId)
             ?.let { paraResposta(reservaRepository.findById(it).orElseThrow()) }
 
+    /**
+     * Os passageiros confirmados da viagem, com o WhatsApp de cada um, só para o motorista
+     * dela. Para qualquer outra pessoa a lista não existe (404), como a reserva.
+     */
+    @Transactional(readOnly = true)
+    fun listarPassageiros(
+        viagemId: Long,
+        usuarioId: Long,
+    ): List<PassageiroDaViagem> {
+        val viagem = viagemConsultaRepository.buscarPorId(viagemId)
+        if (viagem == null || viagem.motorista.id != usuarioId) {
+            throw ErroDeNegocio(HttpStatus.NOT_FOUND, "NAO_ENCONTRADO", "Viagem não encontrada")
+        }
+        return reservaConsultaRepository.listarPassageirosConfirmados(viagemId)
+    }
+
     private fun paraResposta(reserva: Reserva): ReservaResposta {
         val viagem = viagemConsultaRepository.buscarPorId(reserva.viagemId)!!
+        val contatos = reservaConsultaRepository.buscarContatos(reserva.id!!)
+        // Cancelada ou removida, a pessoa deixa de participar da viagem e perde os contatos
+        val confirmada = reserva.status == StatusReserva.CONFIRMADA
         return ReservaResposta(
             id = reserva.id!!,
             vagas = reserva.vagas.toInt(),
             status = reserva.status,
             valorTotalCentavos = reserva.vagas * viagem.precoCentavos,
             criadoEm = reserva.criadoEm,
-            passageiroId = reserva.passageiroId,
+            passageiro =
+                PassageiroResposta(
+                    id = contatos.passageiroId,
+                    nome = contatos.passageiroNome,
+                    fotoUrl = contatos.passageiroFotoUrl,
+                    whatsapp = contatos.passageiroWhatsapp.takeIf { confirmada },
+                ),
+            contatoDoMotorista =
+                ContatoDoMotorista(contatos.motoristaWhatsapp, contatos.motoristaChavePix).takeIf { confirmada },
             viagem = viagem,
         )
     }

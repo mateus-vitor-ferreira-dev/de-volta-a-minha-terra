@@ -8,7 +8,7 @@ import { listarMinhasViagens, type Viagem } from '../api'
 import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
 import ResumoDaViagem from '../componentes/ResumoDaViagem.vue'
 
-/** As próximas viagens que o usuário anunciou. Reservas e passageiros entram com o RF08. */
+/** As próximas viagens que o usuário anunciou. Os passageiros de cada uma ficam nos detalhes. */
 const viagens = ref<Viagem[] | null>(null)
 const erro = ref('')
 

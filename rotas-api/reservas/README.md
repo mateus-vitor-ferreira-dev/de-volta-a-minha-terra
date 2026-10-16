@@ -1,10 +1,10 @@
 # Reservas
 
-Reserva de vagas numa viagem (RF07), confirmada na hora, sem aprovação do motorista (RN06). Gravadas pela migration `V010__criar_tabela_reservas.sql`. Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/reserva/`.
+Reserva de vagas numa viagem (RF07), confirmada na hora, sem aprovação do motorista (RN06), e os contatos para combinar a viagem (RF08). Gravadas pela migration `V010__criar_tabela_reservas.sql`. Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/reserva/`.
 
 **Sem overbooking (RN05):** a reserva trava a viagem (`select ... for update`) antes de contar as vagas livres. Quem disputa a última vaga espera em fila; o primeiro reserva e o seguinte recebe `409 SEM_VAGAS`. Teste: `ReservaControllerTest`, com Postgres de verdade.
 
-**Contatos:** nenhuma rota daqui devolve WhatsApp nem chave Pix ainda. Eles entram no `GET /api/reservas/{id}` com o RF08 ([#14](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/14)), só para quem participa da viagem (RN07).
+**Contatos (RF08, RN07):** WhatsApp e chave Pix só saem para quem participa da viagem, o passageiro da reserva e o motorista, e só enquanto a reserva está `CONFIRMADA`. Cancelada ou removida, os contatos voltam `null`. Nenhuma outra rota da API devolve esses dados.
 
 ---
 
@@ -46,7 +46,7 @@ Cookies: `SESSION` e `XSRF-TOKEN`.
 
 ### Respostas
 
-**201 Created**: a reserva, no formato do [`GET /api/reservas/{id}`](#get-apireservasid).
+**201 Created**: a reserva, já com os contatos, no formato do [`GET /api/reservas/{id}`](#get-apireservasid).
 
 | Status | `codigo` | Quando |
 |---|---|---|
@@ -115,7 +115,7 @@ A reserva, para o passageiro que reservou ou para o motorista da viagem. É a te
 | | |
 |---|---|
 | **Acesso** | participante: o passageiro dono ou o motorista da viagem |
-| **Requisitos** | RF07; RF08 acrescenta os contatos |
+| **Requisitos** | RF07, RF08, RN07 |
 
 ### Parâmetros
 
@@ -134,7 +134,16 @@ A reserva, para o passageiro que reservou ou para o motorista da viagem. É a te
   "status": "CONFIRMADA",
   "valorTotalCentavos": 5000,
   "criadoEm": "2026-10-16T15:00:00Z",
-  "passageiroId": 9,
+  "passageiro": {
+    "id": 9,
+    "nome": "Bruno Lima",
+    "fotoUrl": null,
+    "whatsapp": "35988887777"
+  },
+  "contatoDoMotorista": {
+    "whatsapp": "35999990000",
+    "chavePix": "ana-pix-ficticia"
+  },
   "viagem": {
     "id": 42,
     "origem": { "id": 3138203, "nome": "Lavras", "uf": "MG" },
@@ -160,6 +169,10 @@ A reserva, para o passageiro que reservou ou para o motorista da viagem. É a te
 |---|---|---|
 | `status` | texto | `CONFIRMADA`; `CANCELADA` e `REMOVIDA` chegam com o RF12 |
 | `valorTotalCentavos` | número | `vagas` × `viagem.precoCentavos`; `0` na carona gratuita |
+| `passageiro.whatsapp` | texto ou `null` | só dígitos, com DDD, para o motorista chamar; `null` se a reserva não está confirmada |
+| `contatoDoMotorista` | objeto ou `null` | `null` se a reserva não está confirmada |
+| `contatoDoMotorista.whatsapp` | texto ou `null` | só dígitos, com DDD. O front monta `https://wa.me/55<número>` |
+| `contatoDoMotorista.chavePix` | texto ou `null` | `null` na carona gratuita (RN01) |
 | `viagem` | objeto | a viagem como no [`GET /api/viagens/{id}`](../viagens/README.md#get-apiviagensid), sem contatos |
 
 | Status | `codigo` | Quando |
@@ -171,4 +184,42 @@ A reserva, para o passageiro que reservou ou para o motorista da viagem. É a te
 
 ```bash
 curl -i -b cookies.txt http://localhost:8080/api/reservas/77
+```
+
+---
+
+## GET `/api/viagens/{viagemId}/passageiros`
+
+Os passageiros confirmados da viagem, na ordem em que reservaram, com o WhatsApp de cada um. A tela de detalhes mostra a lista ao motorista.
+
+| | |
+|---|---|
+| **Acesso** | só o motorista da viagem |
+| **Requisitos** | RF08, RN07 |
+
+### Respostas
+
+**200 OK**
+
+```json
+[
+  {
+    "reservaId": 77,
+    "vagas": 2,
+    "passageiro": { "id": 9, "nome": "Bruno Lima", "fotoUrl": null, "whatsapp": "35988887777" }
+  }
+]
+```
+
+Lista vazia quando ninguém reservou. Reservas canceladas ou removidas não entram.
+
+| Status | `codigo` | Quando |
+|---|---|---|
+| 401 | `NAO_AUTENTICADO` | sem sessão |
+| 404 | `NAO_ENCONTRADO` | viagem inexistente **ou de outro motorista** |
+
+### Exemplo com curl
+
+```bash
+curl -i -b cookies.txt http://localhost:8080/api/viagens/42/passageiros
 ```

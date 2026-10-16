@@ -49,7 +49,7 @@ Cookies: `SESSION` e `XSRF-TOKEN`.
 | `temDivisaoDeCustos` | booleano | sim | `false` = carona gratuita |
 | `precoCentavos` | número | com divisão de custos | valor **por passageiro**, em centavos, de 1 a 100000 (R$ 1.000,00). Sem divisão de custos é ignorado e gravado como 0 |
 
-Com divisão de custos, o motorista precisa ter **chave Pix** cadastrada no perfil, porque é por ela que os passageiros pagam (RN01). Sem a chave, a API responde 422 e o front leva ao perfil.
+O motorista precisa ter **WhatsApp** no perfil, porque é por ele que os passageiros combinam a viagem depois de reservar (RF08). Com divisão de custos, precisa também da **chave Pix**, porque é por ela que os passageiros pagam (RN01). Sem um ou outro, a API responde 422 e o front leva ao perfil.
 
 ### Respostas
 
@@ -83,6 +83,7 @@ Com divisão de custos, o motorista precisa ter **chave Pix** cadastrada no perf
 | 401 | `NAO_AUTENTICADO` | sem sessão |
 | 403 | `CSRF_INVALIDO` | sem o cabeçalho `X-XSRF-TOKEN` |
 | 422 | `CHAVE_PIX_OBRIGATORIA` | com divisão de custos, mas o motorista não tem chave Pix no perfil |
+| 422 | `WHATSAPP_OBRIGATORIO` | o motorista não tem WhatsApp no perfil |
 
 Exemplo de 400:
 

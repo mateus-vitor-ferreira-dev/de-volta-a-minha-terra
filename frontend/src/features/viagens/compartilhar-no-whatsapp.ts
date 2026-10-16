@@ -1,4 +1,4 @@
-import { formatarPartidaNaFrase } from '@/lib/utils/data'
+import { formatarPartidaComPreposicao } from '@/lib/utils/data'
 import { formatarCentavos } from '@/lib/utils/moeda'
 
 import type { Viagem } from './api'
@@ -25,11 +25,9 @@ export function montarMensagemDaViagem(
     viagem.precoCentavos > 0
       ? `${formatarCentavos(viagem.precoCentavos)} por pessoa`
       : 'carona gratuita'
-  const partida = formatarPartidaNaFrase(viagem.partidaEm)
-  // "na sexta", mas "no sábado" e "no domingo"
-  const preposicao = /^(sábado|domingo)/.test(partida) ? 'no' : 'na'
+  const partida = formatarPartidaComPreposicao(viagem.partidaEm)
   return [
-    `Vou de ${viagem.origem.nome} para ${viagem.destino.nome} ${preposicao} ${partida}.`,
+    `Vou de ${viagem.origem.nome} para ${viagem.destino.nome} ${partida}.`,
     `${vagas}, ${valor}.`,
     `Reserve pelo link: ${linkDaViagem}`,
   ].join('\n')

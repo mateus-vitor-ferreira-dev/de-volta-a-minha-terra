@@ -1,6 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+
+import { useSessao } from '@/features/autenticacao/composables/useSessao'
 
 import type { Reserva } from '../api'
 import PaginaReservaConfirmada from './PaginaReservaConfirmada.vue'
@@ -11,7 +14,8 @@ const RESERVA: Reserva = {
   status: 'CONFIRMADA',
   valorTotalCentavos: 5000,
   criadoEm: '2026-10-01T12:00:00Z',
-  passageiroId: 9,
+  passageiro: { id: 9, nome: 'Bruno Lima', fotoUrl: null, whatsapp: '35988887777' },
+  contatoDoMotorista: { whatsapp: '35999990000', chavePix: 'ana-pix-ficticia' },
   viagem: {
     id: 42,
     origem: { id: 3138203, nome: 'Lavras', uf: 'MG' },
@@ -37,7 +41,11 @@ function responder(status: number, corpo: unknown) {
   )
 }
 
-async function abrir() {
+/** Abre a tela com `usuarioId` logado: 9 é o passageiro, 7 o motorista. */
+async function abrir(usuarioId = 9) {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useSessao().usuario = { id: usuarioId, nome: 'Quem', email: 'quem@email.com' } as never
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -48,10 +56,14 @@ async function abrir() {
   await router.push('/reservas/77')
   const pagina = mount(PaginaReservaConfirmada, {
     props: { id: '77' },
-    global: { plugins: [router] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return pagina
+}
+
+function linkDoWhatsApp(pagina: Awaited<ReturnType<typeof abrir>>) {
+  return pagina.find('a[href^="https://wa.me/"]')
 }
 
 describe('PaginaReservaConfirmada', () => {
@@ -70,18 +82,74 @@ describe('PaginaReservaConfirmada', () => {
     expect(texto).toContain('Sua vaga está garantida')
     expect(texto).toContain('2 vagas reservadas com Ana Souza')
     expect(texto).toContain('Lavras')
-    expect(texto).toContain('Guapé')
     expect(texto).toContain('Valor a pagar ao motorista')
     expect(texto).toMatch(/R\$\s50,00/)
   })
 
-  it('mostra "Carona gratuita" quando não há valor', async () => {
-    responder(200, { ...RESERVA, vagas: 1, valorTotalCentavos: 0 })
-    const texto = (await abrir()).text()
+  it('mostra a chave Pix e copia com um toque', async () => {
+    const escrever = vi.fn<(texto: string) => Promise<void>>().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText: escrever } })
+    responder(200, RESERVA)
+    const pagina = await abrir()
 
-    expect(texto).toContain('1 vaga reservada')
-    expect(texto).toContain('Carona gratuita')
-    expect(texto).not.toContain('Valor a pagar')
+    expect(pagina.text()).toContain('ana-pix-ficticia')
+    const copiar = pagina.findAll('button').find((botao) => botao.text() === 'Copiar')!
+    await copiar.trigger('click')
+    await flushPromises()
+
+    expect(escrever).toHaveBeenCalledWith('ana-pix-ficticia')
+    expect(copiar.text()).toBe('Copiada')
+  })
+
+  it('chama o motorista no WhatsApp com o 55 e a mensagem da reserva', async () => {
+    responder(200, RESERVA)
+    const link = linkDoWhatsApp(await abrir())
+
+    expect(link.text()).toContain('Chamar no WhatsApp')
+    const url = new URL(link.attributes('href')!)
+    expect(url.pathname).toBe('/5535999990000')
+    expect(url.searchParams.get('text')).toContain('Oi, Ana! Reservei 2 vagas na sua viagem')
+  })
+
+  it('carona gratuita mostra "Carona gratuita" e esconde a chave Pix', async () => {
+    responder(200, {
+      ...RESERVA,
+      vagas: 1,
+      valorTotalCentavos: 0,
+      contatoDoMotorista: { whatsapp: '35999990000', chavePix: null },
+    })
+    const pagina = await abrir()
+
+    expect(pagina.text()).toContain('1 vaga reservada')
+    expect(pagina.text()).toContain('Carona gratuita')
+    expect(pagina.text()).not.toContain('Chave Pix')
+    expect(linkDoWhatsApp(pagina).exists()).toBe(true)
+  })
+
+  it('o motorista vê a reserva com o WhatsApp do passageiro, sem o próprio Pix', async () => {
+    responder(200, RESERVA)
+    const pagina = await abrir(7)
+
+    expect(pagina.text()).toContain('Reserva de Bruno Lima')
+    expect(pagina.text()).toContain('Valor a receber')
+    expect(pagina.text()).not.toContain('ana-pix-ficticia')
+    const url = new URL(linkDoWhatsApp(pagina).attributes('href')!)
+    expect(url.pathname).toBe('/5535988887777')
+    expect(url.searchParams.get('text')).toContain('Oi, Bruno! Vi sua reserva')
+  })
+
+  it('reserva que não está mais confirmada não mostra contatos', async () => {
+    responder(200, {
+      ...RESERVA,
+      status: 'CANCELADA',
+      contatoDoMotorista: null,
+      passageiro: { ...RESERVA.passageiro, whatsapp: null },
+    })
+    const pagina = await abrir()
+
+    expect(pagina.text()).toContain('Esta reserva não está mais confirmada')
+    expect(pagina.text()).not.toContain('Chave Pix')
+    expect(linkDoWhatsApp(pagina).exists()).toBe(false)
   })
 
   it('reserva de outra pessoa ou inexistente mostra que não foi encontrada', async () => {

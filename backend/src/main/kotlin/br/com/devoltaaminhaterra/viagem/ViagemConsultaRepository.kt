@@ -67,6 +67,18 @@ class ViagemConsultaRepository(
             .query(Boolean::class.java)
             .single()
 
+    /** Se o motorista tem WhatsApp no perfil: é por onde os passageiros falam com ele depois de reservar. */
+    fun motoristaTemWhatsapp(motoristaId: Long): Boolean =
+        jdbcClient
+            .sql(
+                """
+                select count(*) > 0 from usuarios
+                where id = :id and removido_em is null and nullif(trim(whatsapp), '') is not null
+                """.trimIndent(),
+            ).param("id", motoristaId)
+            .query(Boolean::class.java)
+            .single()
+
     private fun paraResposta(linha: ResultSet): ViagemResposta {
         val cidadeNatalId = linha.getLong("cidade_natal_id").takeUnless { linha.wasNull() }
         return ViagemResposta(

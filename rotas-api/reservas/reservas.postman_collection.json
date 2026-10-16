@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "De volta à minha terra · Reservas",
-    "description": "Reservar vagas numa viagem (confirmação imediata), a minha reserva numa viagem e os detalhes da reserva. Faça login pela coleção Autenticação e rode 'Obter token CSRF' desta coleção antes do POST. Troque o 42 pelo id de uma viagem e o 77 pelo id da reserva. Guia: rotas-api/README.md",
+    "description": "Reservar vagas numa viagem (confirmação imediata), a minha reserva numa viagem os detalhes da reserva com WhatsApp e Pix, e os passageiros da viagem para o motorista. Faça login pela coleção Autenticação e rode 'Obter token CSRF' desta coleção antes do POST. Troque o 42 pelo id de uma viagem e o 77 pelo id da reserva. Guia: rotas-api/README.md",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -122,7 +122,27 @@
             "77"
           ]
         },
-        "description": "A reserva, para o passageiro dono ou o motorista da viagem; 404 para qualquer outra pessoa. Detalhes: rotas-api/reservas/README.md"
+        "description": "A reserva com valor total, WhatsApp e Pix do motorista e WhatsApp do passageiro, para o passageiro dono ou o motorista da viagem; 404 para qualquer outra pessoa. Detalhes: rotas-api/reservas/README.md"
+      }
+    },
+    {
+      "name": "Passageiros da viagem (motorista)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens/42/passageiros",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens",
+            "42",
+            "passageiros"
+          ]
+        },
+        "description": "Passageiros confirmados com WhatsApp, só para o motorista da viagem; 404 para os outros. Detalhes: rotas-api/reservas/README.md"
       }
     }
   ]

@@ -256,10 +256,11 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 |---|---|---|---|---|
 | POST | `/api/viagens/{id}/reservas` | autenticado | reserva N vagas (confirmação imediata); exige WhatsApp no perfil | RF07, RN05, RN06 |
 | GET | `/api/viagens/{id}/reservas/minha` | autenticado | a reserva confirmada de quem está logado nesta viagem (204 se não tem) | RF07 |
-| GET | `/api/reservas/{id}` | participante | valor total, Pix e WhatsApp | RF08, RN07 |
+| GET | `/api/reservas/{id}` | participante | valor total, Pix e WhatsApp (só com a reserva confirmada) | RF08, RN07 |
+| GET | `/api/viagens/{id}/passageiros` | motorista da viagem | passageiros confirmados com WhatsApp | RF08, RN07 |
 | POST | `/api/reservas/{id}/cancelamento` | passageiro dono | cancela a reserva e notifica o motorista | RF12, RF13 |
 | DELETE | `/api/viagens/{id}/reservas/{reservaId}` | motorista da viagem | remove o passageiro | RF12, RN06 |
-| GET | `/api/viagens/minhas` | autenticado | viagens futuras do motorista; os passageiros e contatos entram com a reserva (RF08) | RF03, RF08, RF12 |
+| GET | `/api/viagens/minhas` | autenticado | viagens futuras do motorista; os passageiros ficam em `/api/viagens/{id}/passageiros` | RF03, RF12 |
 | GET | `/api/usuarios/eu/reservas` | autenticado | reservas do passageiro | RF12 |
 
 Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há vagas suficientes" }`) com status HTTP coerente: 400 validação (com `campos`, o erro de cada campo), 401 sem sessão, 403 sem permissão, 404 inexistente, 409 conflito de estado (ex.: vaga disputada), 422 regra de negócio que o usuário resolve em outro lugar (ex.: falta a chave Pix no perfil), 423 login bloqueado (RNF02). Corpo, cabeçalhos e respostas de cada rota, prontos para o Insomnia e o Postman, ficam em [`rotas-api/`](../rotas-api/).
@@ -268,7 +269,7 @@ Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há 
 
 - **Autenticação:** senha com BCrypt (custo 12); sessão em cookie `HttpOnly; Secure; SameSite=Lax`; CSRF por cookie + cabeçalho `X-XSRF-TOKEN` (`CookieCsrfTokenRepository`). Após 5 falhas, a conta fica bloqueada por 15 minutos (RNF02).
 - **Autorização por recurso:** toda rota "dono"/"participante" confere o usuário da sessão no serviço, não só no controller — teste de integração para cada caso de acesso negado.
-- **Dados pessoais (LGPD, RNF01, RN07):** WhatsApp e Pix só saem no `GET /api/reservas/{id}` e nas listas "eu", para participantes. Logs registram apenas IDs (padrão de log sem e-mail, telefone ou Pix). Exclusão de conta anonimiza nome, e-mail, WhatsApp e Pix, preservando reservas para histórico, e apaga as sessões.
+- **Dados pessoais (LGPD, RNF01, RN07):** WhatsApp e Pix só saem no `GET /api/reservas/{id}` (e na resposta da reserva) e no `GET /api/viagens/{id}/passageiros`, para participantes com reserva confirmada. Logs registram apenas IDs (padrão de log sem e-mail, telefone ou Pix). Exclusão de conta anonimiza nome, e-mail, WhatsApp e Pix, preservando reservas para histórico, e apaga as sessões.
 - **Validação:** Bean Validation nos DTOs de entrada; o servidor revalida o valor da divisão (aviso de RN02) mesmo que o front já calcule.
 - **Limite de requisições:** Bucket4j em login, cadastro e verificação (ex.: 10/min por IP) contra força bruta e abuso de envio de e-mail.
 - **Segredos:** apenas em variáveis de ambiente do servidor (`deploy/.env`); `.env` fora do Git.

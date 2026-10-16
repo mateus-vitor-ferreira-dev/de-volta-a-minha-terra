@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
+import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import CabecalhoDaTela from '@/features/viagens/componentes/CabecalhoDaTela.vue'
 import { descreverVagas } from '@/features/viagens/formatacao'
 import { ErroDaApi } from '@/lib/api'
@@ -10,17 +11,26 @@ import { formatarPartida } from '@/lib/utils/data'
 import { formatarCentavos } from '@/lib/utils/moeda'
 
 import { buscarReserva, type Reserva } from '../api'
+import ChamarNoWhatsApp from '../componentes/ChamarNoWhatsApp.vue'
+import ChavePix from '../componentes/ChavePix.vue'
+import { mensagemParaOMotorista, mensagemParaOPassageiro } from '../mensagens'
 
 /**
- * Confirmação logo depois de reservar (RF07, wireframe 06). O valor total já aparece aqui; a chave
- * Pix com "copiar" e o botão do WhatsApp do motorista entram com o RF08 (#14).
+ * A reserva (wireframe 06). Para o passageiro: valor total, chave Pix com "copiar" e o
+ * WhatsApp do motorista. Para o motorista, que também abre esta tela: o WhatsApp do passageiro.
+ * Os contatos só vêm enquanto a reserva está confirmada.
  */
 const props = defineProps<{
   id: string
 }>()
 
+const sessao = useSessao()
+
 const reserva = ref<Reserva | null>(null)
 const erro = ref('')
+
+const ehMotorista = computed(() => sessao.usuario?.id === reserva.value?.viagem.motorista.id)
+const confirmada = computed(() => reserva.value?.status === 'CONFIRMADA')
 
 const descricaoDasVagas = computed(() =>
   reserva.value?.vagas === 1 ? '1 vaga reservada' : `${reserva.value?.vagas} vagas reservadas`,
@@ -40,7 +50,10 @@ onMounted(async () => {
 
 <template>
   <div class="min-h-dvh bg-neblina">
-    <CabecalhoDaTela titulo="Reserva confirmada" :voltar-para="{ name: 'inicio' }" />
+    <CabecalhoDaTela
+      :titulo="confirmada || !reserva ? 'Reserva confirmada' : 'Reserva'"
+      :voltar-para="{ name: 'inicio' }"
+    />
 
     <main
       class="mx-auto grid w-full max-w-md gap-6 px-4 pt-8 pb-[max(3rem,env(safe-area-inset-bottom))]"
@@ -50,6 +63,7 @@ onMounted(async () => {
       <template v-else-if="reserva">
         <div class="grid justify-items-center gap-3 text-center">
           <span
+            v-if="confirmada"
             class="grid size-16 place-items-center rounded-full bg-placa text-white"
             aria-hidden="true"
           >
@@ -65,8 +79,15 @@ onMounted(async () => {
               <path d="M20 6 9 17l-5-5" />
             </svg>
           </span>
-          <h2 class="text-[1.5rem] leading-tight font-extrabold">Sua vaga está garantida</h2>
-          <p class="text-apoio">{{ descricaoDasVagas }} com {{ reserva.viagem.motorista.nome }}</p>
+          <h2 class="text-[1.5rem] leading-tight font-extrabold text-balance">
+            <template v-if="!confirmada">Esta reserva não está mais confirmada</template>
+            <template v-else-if="ehMotorista">Reserva de {{ reserva.passageiro.nome }}</template>
+            <template v-else>Sua vaga está garantida</template>
+          </h2>
+          <p class="text-apoio">
+            {{ descricaoDasVagas }}
+            <template v-if="!ehMotorista">com {{ reserva.viagem.motorista.nome }}</template>
+          </p>
         </div>
 
         <!-- Sem as vagas do carro (o ResumoDaViagem é do motorista): aqui só importam as reservadas -->
@@ -85,7 +106,9 @@ onMounted(async () => {
 
         <section class="grid gap-1 rounded-cartao border border-linha bg-superficie p-5">
           <p class="text-[0.9375rem] text-apoio">
-            {{ reserva.valorTotalCentavos > 0 ? 'Valor a pagar ao motorista' : 'Valor' }}
+            <template v-if="reserva.valorTotalCentavos === 0">Valor</template>
+            <template v-else-if="ehMotorista">Valor a receber</template>
+            <template v-else>Valor a pagar ao motorista</template>
           </p>
           <p class="text-[1.75rem] leading-tight font-extrabold">
             {{
@@ -100,11 +123,37 @@ onMounted(async () => {
           </p>
         </section>
 
-        <p
-          class="rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem] font-semibold"
-        >
-          Combine o ponto de encontro e o pagamento direto com o motorista.
-        </p>
+        <template v-if="reserva.contatoDoMotorista && !ehMotorista">
+          <ChavePix
+            v-if="reserva.contatoDoMotorista.chavePix"
+            :chave="reserva.contatoDoMotorista.chavePix"
+          />
+
+          <p
+            class="rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem] font-semibold"
+          >
+            Combine o ponto de encontro e o pagamento direto com o motorista.
+          </p>
+
+          <ChamarNoWhatsApp
+            v-if="reserva.contatoDoMotorista.whatsapp"
+            :numero="reserva.contatoDoMotorista.whatsapp"
+            :mensagem="
+              mensagemParaOMotorista(reserva.viagem.motorista.nome, reserva.vagas, reserva.viagem)
+            "
+            principal
+          />
+          <p v-else class="text-center text-apoio">
+            O motorista tirou o WhatsApp do perfil. Procure por ele no grupo da carona.
+          </p>
+        </template>
+
+        <ChamarNoWhatsApp
+          v-else-if="ehMotorista && reserva.passageiro.whatsapp"
+          :numero="reserva.passageiro.whatsapp"
+          :mensagem="mensagemParaOPassageiro(reserva.passageiro.nome, reserva.viagem)"
+          principal
+        />
 
         <RouterLink
           :to="{ name: 'inicio' }"

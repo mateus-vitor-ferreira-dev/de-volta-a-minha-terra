@@ -283,20 +283,93 @@ class ReservaControllerTest : TesteDeApi() {
     }
 
     @Test
-    fun `reserva nunca traz WhatsApp nem Pix antes do RF08`() {
+    fun `passageiro ve valor total, chave Pix e WhatsApp do motorista e o motorista ve o do passageiro`() {
+        val ana = entrarComo("ana@email.com", whatsapp = "35999990000")
+        val viagemId = anunciarViagem(motorista = ana, precoCentavos = 2500)
+        val bruno = entrarComo("bruno@email.com", whatsapp = "35988887777", nome = "Bruno Lima")
+        jdbcTemplate.update(
+            "update usuarios set foto_url = 'https://exemplo.com/bruno.jpg' where email = 'bruno@email.com'",
+        )
+        val reservaId = idDe(reservar(bruno, viagemId, vagas = 2))
+
+        for (quem in listOf(bruno, ana)) {
+            mockMvc.get("/api/reservas/$reservaId") { cookie(quem) }.andExpect {
+                status { isOk() }
+                jsonPath("$.valorTotalCentavos") { value(5000) }
+                jsonPath("$.contatoDoMotorista.whatsapp") { value("35999990000") }
+                jsonPath("$.contatoDoMotorista.chavePix") { value("chave-pix-ficticia") }
+                jsonPath("$.passageiro.nome") { value("Bruno Lima") }
+                jsonPath("$.passageiro.fotoUrl") { value("https://exemplo.com/bruno.jpg") }
+                jsonPath("$.passageiro.whatsapp") { value("35988887777") }
+            }
+        }
+    }
+
+    @Test
+    fun `a resposta da reserva ja traz os contatos`() {
+        val viagemId = anunciarViagem()
+
+        reservar(entrarComo("bruno@email.com"), viagemId, vagas = 1).andExpect {
+            status { isCreated() }
+            jsonPath("$.contatoDoMotorista.whatsapp") { value("35900000000") }
+            jsonPath("$.contatoDoMotorista.chavePix") { value("chave-pix-ficticia") }
+        }
+    }
+
+    @Test
+    fun `carona gratuita nao mostra a chave Pix`() {
+        val viagemId = anunciarViagem(temDivisaoDeCustos = false, precoCentavos = null)
+
+        reservar(entrarComo("bruno@email.com"), viagemId, vagas = 1).andExpect {
+            status { isCreated() }
+            jsonPath("$.valorTotalCentavos") { value(0) }
+            jsonPath("$.contatoDoMotorista.whatsapp") { value("35900000000") }
+            jsonPath("$.contatoDoMotorista.chavePix") { value(null) }
+        }
+    }
+
+    @Test
+    fun `reserva que deixou de estar confirmada perde os contatos`() {
+        val viagemId = anunciarViagem()
+        val bruno = entrarComo("bruno@email.com")
+        val reservaId = idDe(reservar(bruno, viagemId, vagas = 1))
+        jdbcTemplate.update("update reservas set status = 'CANCELADA' where id = ?", reservaId)
+
+        mockMvc.get("/api/reservas/$reservaId") { cookie(bruno) }.andExpect {
+            status { isOk() }
+            jsonPath("$.status") { value("CANCELADA") }
+            jsonPath("$.contatoDoMotorista") { value(null) }
+            jsonPath("$.passageiro.whatsapp") { value(null) }
+        }
+    }
+
+    @Test
+    fun `motorista ve os passageiros confirmados com WhatsApp, e so ele`() {
         val ana = entrarComo("ana@email.com")
-        jdbcTemplate.update("update usuarios set whatsapp = '35999990000' where email = 'ana@email.com'")
-        val viagemId = anunciarViagem(motorista = ana)
+        val viagemId = anunciarViagem(motorista = ana, vagasTotal = 4)
+        val bruno = entrarComo("bruno@email.com", whatsapp = "35988887777")
+        val carla = entrarComo("carla@email.com", whatsapp = "35977776666")
+        reservar(bruno, viagemId, vagas = 1)
+        relogio.avancar(Duration.ofMinutes(5))
+        reservar(carla, viagemId, vagas = 2)
+        val davi = entrarComo("davi@email.com")
+        val reservaDoDavi = idDe(reservar(davi, viagemId, vagas = 1))
+        jdbcTemplate.update("update reservas set status = 'CANCELADA' where id = ?", reservaDoDavi)
 
-        val corpo =
-            reservar(entrarComo("bruno@email.com", whatsapp = "35988887777"), viagemId, vagas = 1)
-                .andReturn()
-                .response.contentAsString
-
-        assertEquals(false, corpo.contains("whatsapp", ignoreCase = true))
-        assertEquals(false, corpo.contains("pix", ignoreCase = true))
-        assertEquals(false, corpo.contains("35999990000"))
-        assertEquals(false, corpo.contains("35988887777"))
+        mockMvc.get("/api/viagens/$viagemId/passageiros") { cookie(ana) }.andExpect {
+            status { isOk() }
+            jsonPath("$.length()") { value(2) }
+            jsonPath("$[0].vagas") { value(1) }
+            jsonPath("$[0].passageiro.whatsapp") { value("35988887777") }
+            jsonPath("$[0].passageiro.fotoUrl") { value(null) }
+            jsonPath("$[1].vagas") { value(2) }
+            jsonPath("$[1].passageiro.whatsapp") { value("35977776666") }
+        }
+        mockMvc.get("/api/viagens/$viagemId/passageiros") { cookie(bruno) }.andExpect {
+            status { isNotFound() }
+        }
+        mockMvc.get("/api/viagens/999/passageiros") { cookie(ana) }.andExpect { status { isNotFound() } }
+        mockMvc.get("/api/viagens/$viagemId/passageiros").andExpect { status { isUnauthorized() } }
     }
 
     /** Dispara as reservas de todos ao mesmo tempo e devolve o status HTTP de cada uma. */
@@ -350,8 +423,9 @@ class ReservaControllerTest : TesteDeApi() {
     private fun entrarComo(
         email: String,
         whatsapp: String? = "35900000000",
+        nome: String = "Ana Souza",
     ): Cookie {
-        val sessao = cadastrar(email = email).cookieDeSessao()
+        val sessao = cadastrar(nome = nome, email = email).cookieDeSessao()
         jdbcTemplate.update(
             "update usuarios set chave_pix = 'chave-pix-ficticia', whatsapp = ? where email = ?",
             whatsapp,

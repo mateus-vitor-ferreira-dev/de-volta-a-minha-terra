@@ -3,9 +3,26 @@ import { api } from '@/lib/api'
 
 export type StatusReserva = 'CONFIRMADA' | 'CANCELADA' | 'REMOVIDA'
 
+/** Quem reservou, como o motorista vê. `whatsapp` é `null` se a reserva não está confirmada. */
+export interface Passageiro {
+  id: number
+  nome: string
+  fotoUrl: string | null
+  whatsapp: string | null
+}
+
 /**
- * Reserva de vagas (RF07). Detalhes em rotas-api/reservas/. A viagem vem como nos detalhes, sem
- * WhatsApp nem Pix: os contatos entram com o RF08 (#14).
+ * Como pagar e falar com o motorista. `chavePix` é `null` na carona gratuita; os dois podem
+ * vir `null` se o motorista apagou o dado do perfil depois de anunciar.
+ */
+export interface ContatoDoMotorista {
+  whatsapp: string | null
+  chavePix: string | null
+}
+
+/**
+ * Reserva de vagas, com o que as duas pessoas precisam para combinar a viagem. Detalhes em
+ * rotas-api/reservas/.
  */
 export interface Reserva {
   id: number
@@ -14,8 +31,17 @@ export interface Reserva {
   /** Vagas × valor por passageiro; 0 na carona gratuita */
   valorTotalCentavos: number
   criadoEm: string
-  passageiroId: number
+  passageiro: Passageiro
+  /** `null` quando a reserva não está mais confirmada: quem saiu da viagem perde o contato */
+  contatoDoMotorista: ContatoDoMotorista | null
   viagem: Viagem
+}
+
+/** Um passageiro confirmado na lista que o motorista vê da própria viagem. */
+export interface PassageiroDaViagem {
+  reservaId: number
+  vagas: number
+  passageiro: Passageiro
 }
 
 /** Reserva confirmada na hora (RN06). 409 SEM_VAGAS quando outra pessoa levou as vagas antes. */
@@ -33,4 +59,9 @@ export function buscarReserva(id: number | string): Promise<Reserva> {
 /** A reserva confirmada de quem está logado nesta viagem; `undefined` quando não reservou (204). */
 export function buscarMinhaReserva(viagemId: number): Promise<Reserva | undefined> {
   return api<Reserva | undefined>(`/viagens/${viagemId}/reservas/minha`)
+}
+
+/** Passageiros confirmados da viagem, com WhatsApp. Só o motorista dela; para os outros, 404. */
+export function listarPassageiros(viagemId: number): Promise<PassageiroDaViagem[]> {
+  return api<PassageiroDaViagem[]>(`/viagens/${viagemId}/passageiros`)
 }

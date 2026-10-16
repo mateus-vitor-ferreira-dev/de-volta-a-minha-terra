@@ -66,6 +66,12 @@ export function formatarPartidaNaFrase(instante: string | Date): string {
   return `${semana}, ${diaEMes.format(data)}, às ${horaEMinuto.format(data)}`
 }
 
+/** "na sexta, 16/10, às 17:00", mas "no sábado" e "no domingo": a partida dentro de uma frase. */
+export function formatarPartidaComPreposicao(instante: string | Date): string {
+  const partida = formatarPartidaNaFrase(instante)
+  return `${/^(sábado|domingo)/.test(partida) ? 'no' : 'na'} ${partida}`
+}
+
 /** A data de hoje em Brasília, no formato do input de data ("2026-10-16"). */
 export function hojeNoFuso(agora: Date = new Date()): string {
   return dataIso.format(agora)
