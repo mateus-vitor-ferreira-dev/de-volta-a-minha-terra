@@ -40,9 +40,9 @@ export function formatarHora(instante: string | Date): string {
   return horaEMinuto.format(new Date(instante))
 }
 
-/** "Sexta, 16/10 · 17:00" */
+/** "Sexta, 16/10, às 17:00" */
 export function formatarPartida(instante: string | Date): string {
-  return `${formatarDia(instante)} · ${formatarHora(instante)}`
+  return `${formatarDia(instante)}, às ${formatarHora(instante)}`
 }
 
 /**

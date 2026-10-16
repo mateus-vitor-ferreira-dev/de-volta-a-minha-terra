@@ -29,19 +29,19 @@ async function copiar() {
 <template>
   <div class="grid gap-1.5">
     <p id="rotulo-chave-pix" class="text-[0.9375rem] font-bold">Chave Pix</p>
-    <div class="flex items-stretch gap-2">
+    <!--
+      A chave ocupa a linha e o botão fica ao lado. Quando não cabem juntos (chave de e-mail em tela
+      estreita), o botão desce inteiro para a linha de baixo, em vez de a chave quebrar no meio.
+    -->
+    <div class="flex flex-wrap items-stretch gap-2">
       <p
         ref="campo"
-        class="flex min-h-12 min-w-0 flex-1 items-center rounded-placa border-2 border-linha bg-superficie px-3.5 py-2 font-semibold break-all select-all"
+        class="flex min-h-12 min-w-0 grow-[999] basis-56 items-center rounded-placa border-2 border-linha bg-superficie px-3.5 py-2 font-semibold [overflow-wrap:anywhere] select-all"
         aria-labelledby="rotulo-chave-pix"
       >
         {{ chave }}
       </p>
-      <button
-        type="button"
-        class="min-h-12 shrink-0 cursor-pointer rounded-placa border-2 border-placa-texto px-4 font-bold text-placa-texto hover:bg-superficie"
-        @click="copiar"
-      >
+      <button type="button" class="botao-secundario grow px-4" @click="copiar">
         {{ copiada ? 'Copiada' : 'Copiar' }}
       </button>
     </div>

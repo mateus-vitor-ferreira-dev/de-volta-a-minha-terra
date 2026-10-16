@@ -14,7 +14,7 @@ import {
   type ErrosDaBusca,
   type FormularioDeBusca,
 } from '../busca'
-import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 
 /** Busca de carona por rota e data (wireframe 03, RF05). Pública: não exige login. */
 const router = useRouter()

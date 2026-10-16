@@ -19,12 +19,7 @@ const link = computed(() => linkDoWhatsAppPara(props.numero, props.mensagem))
     :href="link"
     target="_blank"
     rel="noopener noreferrer"
-    class="inline-flex min-h-12 items-center justify-center gap-2 rounded-placa px-5 pt-3 pb-2.5 text-[1.0625rem] font-bold transition-colors"
-    :class="
-      principal
-        ? 'bg-placa text-white hover:bg-placa-escura'
-        : 'border-2 border-placa-texto text-placa-texto hover:bg-superficie'
-    "
+    :class="principal ? 'botao-principal' : 'botao-secundario'"
   >
     <svg
       viewBox="0 0 24 24"

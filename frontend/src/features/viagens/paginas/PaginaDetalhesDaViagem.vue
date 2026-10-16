@@ -14,7 +14,7 @@ import { formatarPartida } from '@/lib/utils/data'
 import { formatarCentavos } from '@/lib/utils/moeda'
 
 import { buscarViagem, type Viagem } from '../api'
-import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import { verificarDisponibilidade, type Disponibilidade } from '../disponibilidade'
 import { descreverVagas } from '../formatacao'
@@ -107,10 +107,7 @@ onMounted(async () => {
         <p class="text-apoio">
           O link pode estar incompleto ou a viagem foi removida. Peça um link novo a quem mandou.
         </p>
-        <RouterLink
-          :to="{ name: 'inicio' }"
-          class="inline-flex min-h-12 items-center justify-center rounded-placa border-2 border-placa-texto px-5 pt-3 pb-2.5 font-bold text-placa-texto hover:bg-superficie"
-        >
+        <RouterLink :to="{ name: 'inicio' }" class="botao-secundario">
           Ir para o início
         </RouterLink>
       </div>
@@ -186,7 +183,7 @@ onMounted(async () => {
           </p>
           <RouterLink
             :to="{ name: 'reserva', params: { id: minhaReserva.id } }"
-            class="inline-flex min-h-11 items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
+            class="link-de-texto"
           >
             Ver minha reserva
           </RouterLink>
@@ -226,7 +223,7 @@ onMounted(async () => {
             <RouterLink
               v-else-if="!sessao.usuario"
               :to="{ name: 'entrar', query: { voltarPara: route.fullPath } }"
-              class="inline-flex min-h-12 items-center justify-center rounded-placa bg-placa px-5 pt-3 pb-2.5 text-[1.0625rem] font-bold text-white hover:bg-placa-escura"
+              class="botao-principal"
             >
               Reservar vaga
             </RouterLink>

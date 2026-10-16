@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** A ação principal da tela. Tem a mesma borda branca por dentro das placas de estrada. */
+/** A ação principal da tela, como <button>. Links com o mesmo papel usam a classe botao-principal. */
 defineProps<{
   carregando?: boolean
   textoCarregando?: string
@@ -8,7 +8,7 @@ defineProps<{
 
 <template>
   <button
-    class="botao-principal inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-placa bg-placa px-5 pt-3 pb-2.5 text-[1.0625rem] font-bold text-white transition-[background-color,transform] duration-150 hover:bg-placa-escura active:scale-[0.98] disabled:cursor-wait disabled:opacity-80"
+    class="botao-principal"
     :disabled="carregando"
     :aria-busy="carregando ? 'true' : undefined"
   >
@@ -21,17 +21,3 @@ defineProps<{
     <slot v-else />
   </button>
 </template>
-
-<style scoped>
-.botao-principal {
-  box-shadow:
-    inset 0 0 0 2px var(--placa),
-    inset 0 0 0 4px rgb(255 255 255 / 0.9);
-}
-
-.botao-principal:hover {
-  box-shadow:
-    inset 0 0 0 2px var(--placa-escura),
-    inset 0 0 0 4px rgb(255 255 255 / 0.9);
-}
-</style>

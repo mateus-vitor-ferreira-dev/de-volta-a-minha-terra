@@ -1,9 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { aposNavegar } from './apos-navegar'
 import { exigirLogin } from './exigir-login'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  // Tela nova abre no topo; voltar devolve a rolagem de onde a pessoa estava
+  scrollBehavior: (_destino, _origem, posicaoSalva) => posicaoSalva ?? { top: 0 },
   routes: [
     {
       path: '/',
@@ -14,39 +17,43 @@ const router = createRouter({
       path: '/entrar',
       name: 'entrar',
       component: () => import('@/features/autenticacao/paginas/PaginaEntrar.vue'),
+      meta: { titulo: 'Entrar' },
     },
     {
       path: '/cadastro',
       name: 'cadastro',
       component: () => import('@/features/autenticacao/paginas/PaginaCadastro.vue'),
+      meta: { titulo: 'Criar conta' },
     },
     {
       path: '/perfil',
       name: 'perfil',
       component: () => import('@/features/perfil/paginas/PaginaPerfil.vue'),
-      meta: { exigeLogin: true },
+      meta: { titulo: 'Meu perfil', exigeLogin: true },
     },
     {
       path: '/viagens/nova',
       name: 'anunciar-viagem',
       component: () => import('@/features/viagens/paginas/PaginaAnunciarViagem.vue'),
-      meta: { exigeLogin: true },
+      meta: { titulo: 'Anunciar viagem', exigeLogin: true },
     },
     {
       path: '/viagens/minhas',
       name: 'minhas-viagens',
       component: () => import('@/features/viagens/paginas/PaginaMinhasViagens.vue'),
-      meta: { exigeLogin: true },
+      meta: { titulo: 'Minhas viagens', exigeLogin: true },
     },
     {
       path: '/buscar',
       name: 'buscar',
       component: () => import('@/features/viagens/paginas/PaginaBuscarViagens.vue'),
+      meta: { titulo: 'Buscar carona' },
     },
     {
       path: '/buscar/resultados',
       name: 'resultados-da-busca',
       component: () => import('@/features/viagens/paginas/PaginaResultadosDaBusca.vue'),
+      meta: { titulo: 'Viagens encontradas' },
     },
     {
       // Pública: é o link que o motorista manda no grupo de WhatsApp (RF18)
@@ -54,24 +61,26 @@ const router = createRouter({
       name: 'viagem',
       component: () => import('@/features/viagens/paginas/PaginaDetalhesDaViagem.vue'),
       props: true,
+      meta: { titulo: 'Detalhes da viagem' },
     },
     {
       path: '/viagens/:id(\\d+)/publicada',
       name: 'viagem-publicada',
       component: () => import('@/features/viagens/paginas/PaginaViagemPublicada.vue'),
       props: true,
-      meta: { exigeLogin: true },
+      meta: { titulo: 'Viagem publicada', exigeLogin: true },
     },
     {
       path: '/reservas/:id(\\d+)',
       name: 'reserva',
       component: () => import('@/features/reservas/paginas/PaginaReservaConfirmada.vue'),
       props: true,
-      meta: { exigeLogin: true },
+      meta: { titulo: 'Sua reserva', exigeLogin: true },
     },
   ],
 })
 
 router.beforeEach(exigirLogin)
+router.afterEach(aposNavegar)
 
 export default router

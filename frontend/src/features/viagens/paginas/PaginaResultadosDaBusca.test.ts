@@ -82,7 +82,7 @@ describe('PaginaResultadosDaBusca', () => {
     const cartoes = pagina.findAll('li')
     expect(cartoes).toHaveLength(2)
     expect(cartoes[0]?.text()).toContain('17:00')
-    expect(cartoes[0]?.text()).toContain('Ana Souza · 3 vagas')
+    expect(cartoes[0]?.text()).toContain('Ana Souza, 3 vagas livres')
     expect(cartoes[1]?.text()).toContain('Carona gratuita')
     expect(cartoes[1]?.text()).toContain('1 vaga')
     expect(cartoes[0]?.get('a').attributes('href')).toBe('/viagens/7')
