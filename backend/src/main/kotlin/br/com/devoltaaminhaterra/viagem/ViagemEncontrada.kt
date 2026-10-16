@@ -16,4 +16,6 @@ data class ViagemEncontrada(
     val temDivisaoDeCustos: Boolean,
     val precoCentavos: Int,
     val nomeDoMotorista: String,
+    /** Para a pessoa não ver a própria viagem entre as que pode reservar */
+    val motoristaId: Long,
 )

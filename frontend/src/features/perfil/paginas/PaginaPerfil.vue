@@ -28,7 +28,14 @@ import {
 
 /** Meu perfil (RF02): nome, foto, WhatsApp, curso, cidade natal e, para quem dá carona, a chave Pix. */
 type Campo =
-  'nome' | 'fotoUrl' | 'whatsapp' | 'curso' | 'cidadeNatal' | 'chavePix' | 'consumoKmPorLitro'
+  | 'nome'
+  | 'fotoUrl'
+  | 'whatsapp'
+  | 'curso'
+  | 'cidadeNatal'
+  | 'cidadeEstudo'
+  | 'chavePix'
+  | 'consumoKmPorLitro'
 
 const sessao = useSessao()
 const router = useRouter()
@@ -40,6 +47,7 @@ const formulario = reactive({
   whatsapp: '',
   curso: '',
   cidadeNatal: null as CidadeResumo | null,
+  cidadeEstudo: null as CidadeResumo | null,
   chavePix: '',
   /** Como a pessoa digitou, com vírgula: "12,5" */
   consumo: '',
@@ -79,6 +87,7 @@ function preencher(perfil: Perfil) {
   formulario.whatsapp = perfil.whatsapp ? formatarTelefone(perfil.whatsapp) : ''
   formulario.curso = perfil.curso ?? ''
   formulario.cidadeNatal = perfil.cidadeNatal
+  formulario.cidadeEstudo = perfil.cidadeEstudo
   formulario.chavePix = perfil.chavePix ?? ''
   formulario.consumo =
     perfil.consumoKmPorLitro === null ? '' : String(perfil.consumoKmPorLitro).replace('.', ',')
@@ -107,6 +116,10 @@ function validar(): boolean {
   errosDosCampos.whatsapp = validarWhatsapp(formulario.whatsapp)
   errosDosCampos.curso = undefined
   errosDosCampos.cidadeNatal = undefined
+  errosDosCampos.cidadeEstudo =
+    formulario.cidadeEstudo && formulario.cidadeEstudo.id === formulario.cidadeNatal?.id
+      ? 'A cidade onde você estuda precisa ser diferente da natal'
+      : undefined
   errosDosCampos.chavePix = undefined
   errosDosCampos.consumoKmPorLitro = validarConsumo(formulario.consumo)
   return Object.values(errosDosCampos).every((erro) => !erro)
@@ -140,6 +153,7 @@ async function salvar() {
       whatsapp: somenteDigitos(formulario.whatsapp),
       curso: formulario.curso.trim(),
       cidadeNatalId: formulario.cidadeNatal?.id ?? null,
+      cidadeEstudoId: formulario.cidadeEstudo?.id ?? null,
       chavePix: formulario.chavePix.trim(),
       consumoKmPorLitro: lerConsumo(formulario.consumo) ?? null,
     })
@@ -158,6 +172,7 @@ async function salvar() {
       errosDosCampos.curso = erro.campos.curso
       errosDosCampos.chavePix = erro.campos.chavePix
       errosDosCampos.consumoKmPorLitro = erro.campos.consumoKmPorLitro
+      errosDosCampos.cidadeEstudo = erro.campos.cidadeEstudoId
       await focarPrimeiroErro()
     } else if (erro.codigo === 'CIDADE_NAO_ENCONTRADA') {
       errosDosCampos.cidadeNatal = 'Escolha a sua cidade na lista'
@@ -261,6 +276,15 @@ async function salvar() {
           placeholder="Sua cidade"
           :erro="errosDosCampos.cidadeNatal"
           name="cidadeNatal"
+        />
+
+        <CampoCidade
+          v-model="formulario.cidadeEstudo"
+          rotulo="Cidade onde você estuda"
+          placeholder="Cidade da faculdade"
+          :erro="errosDosCampos.cidadeEstudo"
+          dica="Com as duas cidades, o início já mostra as caronas da sua rota, nos dois sentidos."
+          name="cidadeEstudo"
         />
 
         <fieldset class="grid gap-4 border-t-2 border-linha pt-5">

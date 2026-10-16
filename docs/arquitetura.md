@@ -248,7 +248,7 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | GET | `/api/viagens?origem=&destino=&data=` | público | busca por rota e data; sem viagem no dia, traz as de até 2 dias antes e depois | RF05 |
 | GET | `/api/viagens/{id}` | público | detalhes, sem WhatsApp nem Pix | RF06, RN07 |
 | POST | `/api/viagens/{id}/cancelamento` | dono | cancela a viagem e todas as reservas confirmadas dela; o aviso por e-mail entra com as notificações | RF12, RF13 |
-| GET | `/api/minha-rota/viagens` | autenticado | próximas viagens nos dois sentidos da rota | RF10 |
+| GET | `/api/minha-rota/viagens` | autenticado | próximas viagens com vaga nos dois sentidos da rota (30 dias, até 5 por sentido), sem as da própria pessoa | RF10 |
 
 **Reservas**
 

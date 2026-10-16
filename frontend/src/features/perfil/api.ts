@@ -10,6 +10,8 @@ export interface Perfil {
   whatsapp: string | null
   curso: string | null
   cidadeNatal: CidadeResumo | null
+  /** Com a cidade natal, forma a rota que o início mostra */
+  cidadeEstudo: CidadeResumo | null
   chavePix: string | null
   /** Km por litro do carro; preenche a calculadora de divisão de custos */
   consumoKmPorLitro: number | null
@@ -22,6 +24,7 @@ export interface AtualizarPerfilEntrada {
   whatsapp?: string | null
   curso?: string | null
   cidadeNatalId?: number | null
+  cidadeEstudoId?: number | null
   chavePix?: string | null
   consumoKmPorLitro?: number | null
 }

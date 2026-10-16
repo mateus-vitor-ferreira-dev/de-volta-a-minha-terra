@@ -30,7 +30,7 @@ class BuscaDeViagensRepository(
                        $VAGAS_LIVRES as vagas_livres,
                        o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
                        d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
-                       m.nome as motorista_nome
+                       m.id as motorista_id, m.nome as motorista_nome
                 from viagens v
                 join cidades o on o.id = v.origem_cidade_id
                 join cidades d on d.id = v.destino_cidade_id
@@ -73,6 +73,7 @@ class BuscaDeViagensRepository(
             temDivisaoDeCustos = linha.getBoolean("tem_divisao_de_custos"),
             precoCentavos = linha.getInt("preco_centavos"),
             nomeDoMotorista = linha.getString("motorista_nome"),
+            motoristaId = linha.getLong("motorista_id"),
         )
 
     private companion object {

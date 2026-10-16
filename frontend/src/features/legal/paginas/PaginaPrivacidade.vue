@@ -35,6 +35,7 @@ import TextoLegal from '../componentes/TextoLegal.vue'
       </li>
       <li>
         <strong>Curso e cidade natal (opcionais):</strong> para quem vê a viagem saber quem leva.
+        Com a cidade onde você estuda, também mostram no início as caronas da sua rota.
       </li>
       <li>
         <strong>Consumo do carro (motoristas, opcional):</strong> para a calculadora sugerir o valor
@@ -70,7 +71,7 @@ import TextoLegal from '../componentes/TextoLegal.vue'
         >
         Antes da reserva, ou depois que ela é cancelada, ninguém os vê.
       </li>
-      <li>Seu e-mail e o consumo do seu carro só você vê.</li>
+      <li>Seu e-mail, a cidade onde você estuda e o consumo do seu carro só você vê.</li>
     </ul>
 
     <h2>4. Com quem compartilhamos</h2>

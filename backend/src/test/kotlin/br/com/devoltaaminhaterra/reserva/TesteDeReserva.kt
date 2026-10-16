@@ -26,6 +26,8 @@ abstract class TesteDeReserva : TesteDeApi() {
     protected fun anunciarViagem(
         motorista: Cookie? = null,
         data: String = "2026-10-16",
+        origem: Long = LAVRAS,
+        destino: Long = GUAPE,
         vagasTotal: Int = 3,
         temDivisaoDeCustos: Boolean = true,
         precoCentavos: Int? = 2500,
@@ -39,7 +41,7 @@ abstract class TesteDeReserva : TesteDeApi() {
                     contentType = MediaType.APPLICATION_JSON
                     content =
                         """
-                        {"origemCidadeId":$LAVRAS,"destinoCidadeId":$GUAPE,"data":"$data","hora":"17:00",
+                        {"origemCidadeId":$origem,"destinoCidadeId":$destino,"data":"$data","hora":"17:00",
                          "vagasTotal":$vagasTotal,"temDivisaoDeCustos":$temDivisaoDeCustos,"precoCentavos":$precoCentavos}
                         """.trimIndent()
                 }.andExpect { status { isCreated() } },
@@ -79,8 +81,9 @@ abstract class TesteDeReserva : TesteDeApi() {
             .groupValues[1]
             .toLong()
 
-    private companion object {
+    protected companion object {
         const val LAVRAS = 3138203L
         const val GUAPE = 3128105L
+        const val PERDOES = 3149903L
     }
 }

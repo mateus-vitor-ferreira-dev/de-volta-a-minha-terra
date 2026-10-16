@@ -18,6 +18,7 @@ export interface ViagemEncontrada {
   /** Valor por passageiro; 0 quando não há divisão de custos */
   precoCentavos: number
   nomeDoMotorista: string
+  motoristaId: number
 }
 
 /**

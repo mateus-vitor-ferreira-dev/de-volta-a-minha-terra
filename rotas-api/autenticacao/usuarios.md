@@ -122,7 +122,7 @@ Nenhum. Cookies: `SESSION`.
 }
 ```
 
-Campo opcional que a pessoa ainda não preencheu vem como `null` (`fotoUrl`, `whatsapp`, `curso`, `cidadeNatal`, `chavePix` e `consumoKmPorLitro`).
+Campo opcional que a pessoa ainda não preencheu vem como `null` (`fotoUrl`, `whatsapp`, `curso`, `cidadeNatal`, `cidadeEstudo`, `chavePix` e `consumoKmPorLitro`).
 
 | Status | `codigo` | Quando |
 |---|---|---|
@@ -185,6 +185,7 @@ Todos os campos são opcionais: mande só os que mudaram ou o formulário inteir
 | `curso` | texto | não | texto livre, até 120 caracteres |
 | `cidadeNatalId` | número | não | código do IBGE de uma cidade de `GET /api/cidades` |
 | `chavePix` | texto | não | CPF, e-mail, telefone ou chave aleatória, até 140 caracteres. O formato da chave não é conferido |
+| `cidadeEstudoId` | número | não | código IBGE da cidade onde a pessoa estuda; precisa ser diferente da natal. Com as duas, o início mostra a [rota](../minha-rota/README.md) |
 | `consumoKmPorLitro` | número | não | km por litro do carro na estrada, de 1 a 50, com até uma casa decimal (`12.5`). Preenche a calculadora do valor justo ao anunciar |
 
 ### Respostas
