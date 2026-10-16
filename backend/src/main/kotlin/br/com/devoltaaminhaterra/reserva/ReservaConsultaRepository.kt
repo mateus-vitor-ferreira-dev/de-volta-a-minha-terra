@@ -3,9 +3,10 @@ package br.com.devoltaaminhaterra.reserva
 import br.com.devoltaaminhaterra.viagem.VagasLivres
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
+import java.sql.Timestamp
 import java.time.Instant
 
-/** O que a reserva precisa ler da viagem e do passageiro, com a trava da viagem (RF07). */
+/** O que a reserva e os cancelamentos precisam ler e mudar na viagem e no passageiro, com a trava da viagem. */
 @Repository
 class ReservaConsultaRepository(
     private val jdbcClient: JdbcClient,
@@ -13,7 +14,8 @@ class ReservaConsultaRepository(
     /**
      * Trava a linha da viagem até o fim da transação (`for update`) e devolve o que a reserva confere.
      * Quem disputa a mesma viagem espera aqui, em fila, e lê as vagas livres já com a reserva de quem
-     * passou antes: é isso que impede duas pessoas de ficarem com a última vaga (RN05).
+     * passou antes: é isso que impede duas pessoas de ficarem com a última vaga. O cancelamento da
+     * viagem passa pela mesma trava, para nenhuma reserva entrar enquanto ela é cancelada.
      *
      * As vagas livres são lidas depois da trava, numa consulta à parte: num `select ... for update`,
      * a subconsulta enxerga as reservas como estavam antes da espera.
@@ -83,6 +85,67 @@ class ReservaConsultaRepository(
             ).param("id", passageiroId)
             .query(Boolean::class.java)
             .single()
+
+    /** Se o motorista já removeu este passageiro da viagem: quem foi removido não volta sozinho. */
+    fun passageiroFoiRemovido(
+        viagemId: Long,
+        passageiroId: Long,
+    ): Boolean =
+        jdbcClient
+            .sql(
+                """
+                select count(*) > 0 from reservas
+                where viagem_id = :viagemId and passageiro_id = :passageiroId and status = 'REMOVIDA'
+                """.trimIndent(),
+            ).param("viagemId", viagemId)
+            .param("passageiroId", passageiroId)
+            .query(Boolean::class.java)
+            .single()
+
+    /**
+     * Reservas do passageiro em viagens que ainda não partiram, da mais próxima à mais distante.
+     * Entram também as canceladas e removidas: é pela lista que a pessoa fica sabendo que a viagem
+     * foi cancelada ou que o motorista a tirou dela.
+     */
+    fun listarIdsDasReservasFuturas(
+        passageiroId: Long,
+        agora: Instant,
+    ): List<Long> =
+        jdbcClient
+            .sql(
+                """
+                select r.id from reservas r
+                join viagens v on v.id = r.viagem_id
+                where r.passageiro_id = :passageiroId and v.partida_em > :agora
+                order by v.partida_em, r.id
+                """.trimIndent(),
+            ).param("passageiroId", passageiroId)
+            .param("agora", Timestamp.from(agora))
+            .query(Long::class.java)
+            .list()
+            .filterNotNull()
+
+    /** Cancela a viagem e todas as reservas confirmadas dela, que deixam de ocupar vaga. */
+    fun cancelarViagemEReservas(
+        viagemId: Long,
+        agora: Instant,
+    ) {
+        val quando = Timestamp.from(agora)
+        jdbcClient
+            .sql("update viagens set status = 'CANCELADA', atualizado_em = :agora where id = :id")
+            .param("agora", quando)
+            .param("id", viagemId)
+            .update()
+        jdbcClient
+            .sql(
+                """
+                update reservas set status = 'CANCELADA', atualizado_em = :agora
+                where viagem_id = :id and status = 'CONFIRMADA'
+                """.trimIndent(),
+            ).param("agora", quando)
+            .param("id", viagemId)
+            .update()
+    }
 
     /**
      * Os dados de contato da reserva: quem reservou e como pagar e falar com o motorista, já que

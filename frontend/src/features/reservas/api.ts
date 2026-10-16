@@ -65,3 +65,18 @@ export function buscarMinhaReserva(viagemId: number): Promise<Reserva | undefine
 export function listarPassageiros(viagemId: number): Promise<PassageiroDaViagem[]> {
   return api<PassageiroDaViagem[]>(`/viagens/${viagemId}/passageiros`)
 }
+
+/** As reservas de quem está logado em viagens que ainda não partiram, inclusive as canceladas. */
+export function listarMinhasReservas(): Promise<Reserva[]> {
+  return api<Reserva[]>('/usuarios/eu/reservas')
+}
+
+/** O passageiro desiste da reserva; as vagas voltam para a viagem. Devolve a reserva cancelada. */
+export function cancelarReserva(id: number): Promise<Reserva> {
+  return api<Reserva>(`/reservas/${id}/cancelamento`, { method: 'POST' })
+}
+
+/** O motorista tira o passageiro da viagem; ele não pode reservar de novo. */
+export function removerPassageiro(viagemId: number, reservaId: number): Promise<void> {
+  return api<void>(`/viagens/${viagemId}/reservas/${reservaId}`, { method: 'DELETE' })
+}

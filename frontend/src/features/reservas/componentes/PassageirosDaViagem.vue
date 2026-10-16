@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, useTemplateRef } from 'vue'
 
 import AvatarDaPessoa from '@/components/ui/AvatarDaPessoa.vue'
+import ConfirmarAcao from '@/components/ui/ConfirmarAcao.vue'
+import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 import type { Viagem } from '@/features/viagens/api'
 import { descreverVagas } from '@/features/viagens/formatacao'
+import { ErroDaApi } from '@/lib/api'
 
-import { listarPassageiros, type PassageiroDaViagem } from '../api'
+import { listarPassageiros, removerPassageiro, type PassageiroDaViagem } from '../api'
 import { mensagemParaOPassageiro } from '../mensagens'
 import ChamarNoWhatsApp from './ChamarNoWhatsApp.vue'
 
@@ -15,10 +18,48 @@ import ChamarNoWhatsApp from './ChamarNoWhatsApp.vue'
  */
 const props = defineProps<{
   viagem: Viagem
+  /** Viagem cancelada ou que já partiu: a lista fica, mas ninguém mais é removido */
+  somenteLeitura?: boolean
+}>()
+
+const emit = defineEmits<{
+  /** Uma vaga voltou a ficar livre */
+  'passageiro-removido': []
 }>()
 
 const passageiros = ref<PassageiroDaViagem[] | null>(null)
 const falhou = ref(false)
+
+const confirmacao = useTemplateRef<InstanceType<typeof ConfirmarAcao>>('confirmacao')
+const aRemover = ref<PassageiroDaViagem | null>(null)
+const removendo = ref(false)
+const erroAoRemover = ref('')
+
+function pedirParaRemover(item: PassageiroDaViagem) {
+  aRemover.value = item
+  erroAoRemover.value = ''
+  confirmacao.value?.abrir()
+}
+
+async function remover() {
+  const item = aRemover.value
+  if (!item || !passageiros.value) return
+  removendo.value = true
+  try {
+    await removerPassageiro(props.viagem.id, item.reservaId)
+    passageiros.value = passageiros.value.filter((p) => p.reservaId !== item.reservaId)
+    aRemover.value = null
+    emit('passageiro-removido')
+  } catch (falha) {
+    erroAoRemover.value =
+      falha instanceof ErroDaApi
+        ? falha.message
+        : 'Não foi possível remover agora. Confira sua conexão e tente de novo.'
+  } finally {
+    removendo.value = false
+    confirmacao.value?.fechar()
+  }
+}
 
 onMounted(async () => {
   try {
@@ -40,7 +81,11 @@ onMounted(async () => {
       Carregando os passageiros…
     </p>
     <p v-else-if="passageiros.length === 0" class="text-apoio">
-      Ninguém reservou ainda. Mande o link no grupo para encher o carro.
+      {{
+        somenteLeitura
+          ? 'Nenhum passageiro confirmado.'
+          : 'Ninguém reservou ainda. Mande o link no grupo para encher o carro.'
+      }}
     </p>
 
     <ul v-else class="grid gap-3">
@@ -68,7 +113,26 @@ onMounted(async () => {
         <p v-else class="text-[0.9375rem] text-apoio">
           Este passageiro tirou o WhatsApp do perfil.
         </p>
+        <button
+          v-if="!somenteLeitura"
+          type="button"
+          class="link-de-perigo"
+          @click="pedirParaRemover(item)"
+        >
+          Remover da viagem
+        </button>
       </li>
     </ul>
+
+    <AvisoDoFormulario v-if="erroAoRemover" :mensagem="erroAoRemover" />
+
+    <ConfirmarAcao
+      ref="confirmacao"
+      :titulo="`Remover ${aRemover?.passageiro.nome ?? 'o passageiro'} da viagem?`"
+      texto="A vaga volta a ficar livre e essa pessoa não poderá reservar esta viagem de novo. Avise pelo WhatsApp."
+      rotulo-confirmar="Remover da viagem"
+      :executando="removendo"
+      @confirmar="remover"
+    />
   </section>
 </template>

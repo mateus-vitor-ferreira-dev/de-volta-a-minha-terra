@@ -170,3 +170,37 @@
 @utility link-de-texto {
   @apply inline-flex min-h-11 cursor-pointer items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe;
 }
+
+/*
+ * Ações que desfazem algo (cancelar, remover): vermelhas e sempre separadas das ações principais,
+ * para ninguém tocar por engano. O texto usa a cor da superfície, que no tema escuro fica escura
+ * sobre o vermelho claro.
+ */
+@utility botao-perigo {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-placa bg-erro px-5 pt-3 pb-2.5 text-center font-bold text-superficie;
+  transition: opacity 150ms;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.8;
+  }
+}
+
+/* O gatilho da ação destrutiva, antes da confirmação: só a borda, sem competir com a principal */
+@utility botao-perigo-contorno {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-placa border-2 border-erro/60 px-5 pt-3 pb-2.5 text-center font-bold text-erro;
+  transition: background-color 150ms;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--erro) 8%, transparent);
+  }
+}
+
+/* Ação destrutiva dentro de um cartão, abaixo da ação principal dele: mais discreta, mesmo alvo */
+@utility link-de-perigo {
+  @apply inline-flex min-h-11 cursor-pointer items-center self-start font-bold text-erro underline decoration-2 underline-offset-4;
+}

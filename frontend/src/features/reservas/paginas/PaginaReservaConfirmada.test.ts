@@ -50,6 +50,7 @@ async function abrir(usuarioId = 9) {
     history: createMemoryHistory(),
     routes: [
       { path: '/', name: 'inicio', component: { template: '<p />' } },
+      { path: '/reservas', name: 'minhas-reservas', component: { template: '<p />' } },
       { path: '/reservas/:id', name: 'reserva', component: PaginaReservaConfirmada, props: true },
     ],
   })
@@ -67,7 +68,15 @@ function linkDoWhatsApp(pagina: Awaited<ReturnType<typeof abrir>>) {
 }
 
 describe('PaginaReservaConfirmada', () => {
-  beforeEach(() => vi.stubGlobal('fetch', fetchFalso))
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchFalso)
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true
+    }
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false
+    }
+  })
 
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -147,9 +156,56 @@ describe('PaginaReservaConfirmada', () => {
     })
     const pagina = await abrir()
 
-    expect(pagina.text()).toContain('Esta reserva não está mais confirmada')
+    expect(pagina.text()).toContain('Você cancelou esta reserva')
     expect(pagina.text()).not.toContain('Chave Pix')
+    expect(pagina.text()).not.toContain('Valor a pagar')
     expect(linkDoWhatsApp(pagina).exists()).toBe(false)
+    expect(pagina.text()).not.toContain('Cancelar reserva')
+    expect(pagina.find('a[href="/reservas"]').text()).toBe('Ver minhas reservas')
+  })
+
+  it('o passageiro cancela a reserva depois de confirmar', async () => {
+    fetchFalso.mockImplementation(async (url, opcoes) => {
+      const corpo =
+        String(url) === '/api/reservas/77/cancelamento' && opcoes?.method === 'POST'
+          ? { ...RESERVA, status: 'CANCELADA', contatoDoMotorista: null }
+          : RESERVA
+      return new Response(JSON.stringify(corpo), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    })
+    const pagina = await abrir()
+
+    await pagina
+      .findAll('button')
+      .find((b) => b.text() === 'Cancelar reserva')!
+      .trigger('click')
+    const dialogo = pagina.get('dialog')
+    expect(dialogo.attributes('open')).toBeDefined()
+    expect(dialogo.text()).toContain('Cancelar esta reserva?')
+    expect(dialogo.text()).toContain('As vagas voltam para a viagem')
+    // Nada muda até a pessoa confirmar
+    expect(fetchFalso).not.toHaveBeenCalledWith('/api/reservas/77/cancelamento', expect.anything())
+
+    await dialogo
+      .findAll('button')
+      .find((b) => b.text() === 'Cancelar reserva')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(fetchFalso).toHaveBeenCalledWith(
+      '/api/reservas/77/cancelamento',
+      expect.objectContaining({ method: 'POST' }),
+    )
+    expect(pagina.text()).toContain('Você cancelou esta reserva')
+    expect(linkDoWhatsApp(pagina).exists()).toBe(false)
+  })
+
+  it('o motorista não vê o botão de cancelar a reserva do passageiro', async () => {
+    responder(200, RESERVA)
+
+    expect((await abrir(7)).text()).not.toContain('Cancelar reserva')
   })
 
   it('reserva de outra pessoa ou inexistente mostra que não foi encontrada', async () => {

@@ -43,6 +43,13 @@ class ReservaService(
                 "Esta viagem não aceita mais reservas",
             )
         }
+        if (reservaConsultaRepository.passageiroFoiRemovido(viagemId, passageiroId)) {
+            throw ErroDeNegocio(
+                HttpStatus.CONFLICT,
+                "PASSAGEIRO_REMOVIDO",
+                "O motorista tirou você desta viagem. Fale com ele pelo WhatsApp se foi engano",
+            )
+        }
         if (reservaConsultaRepository.buscarIdDaReservaConfirmada(viagemId, passageiroId) != null) {
             throw ErroDeNegocio(HttpStatus.CONFLICT, "RESERVA_EXISTENTE", "Você já tem reserva nesta viagem")
         }
@@ -98,6 +105,13 @@ class ReservaService(
         reservaConsultaRepository
             .buscarIdDaReservaConfirmada(viagemId, passageiroId)
             ?.let { paraResposta(reservaRepository.findById(it).orElseThrow()) }
+
+    /** As reservas do passageiro em viagens que ainda não partiram, inclusive as canceladas. */
+    @Transactional(readOnly = true)
+    fun listarMinhasReservas(passageiroId: Long): List<ReservaResposta> =
+        reservaConsultaRepository
+            .listarIdsDasReservasFuturas(passageiroId, Instant.now(relogio))
+            .map { paraResposta(reservaRepository.findById(it).orElseThrow()) }
 
     /**
      * Os passageiros confirmados da viagem, com o WhatsApp de cada um, só para o motorista

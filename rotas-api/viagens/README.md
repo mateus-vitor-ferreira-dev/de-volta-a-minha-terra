@@ -1,5 +1,7 @@
 # Viagens
 
+> Cancelar a viagem (`POST /api/viagens/{id}/cancelamento`) fica junto dos outros cancelamentos, em [`reservas/`](../reservas/README.md#cancelamentos).
+
 Viagens anunciadas pelos motoristas (RF03) e a busca por rota e data (RF05), gravadas pela migration `V009__criar_tabela_viagens.sql`. Vagas livres não são gravadas: saem das reservas. Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/viagem/`.
 
 **Horário:** a API recebe `data` e `hora` no horário de Brasília, como a pessoa digitou, e devolve `partidaEm` em UTC (ISO 8601). Ex.: `"data": "2026-10-16", "hora": "17:00"` vira `"partidaEm": "2026-10-16T20:00:00Z"`.

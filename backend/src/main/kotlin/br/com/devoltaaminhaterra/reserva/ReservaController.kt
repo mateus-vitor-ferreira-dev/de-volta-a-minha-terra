@@ -48,6 +48,12 @@ class ReservaController(
         @AuthenticationPrincipal usuarioId: Long,
     ): List<PassageiroDaViagem> = reservaService.listarPassageiros(viagemId, usuarioId)
 
+    /** As reservas do usuário logado em viagens que ainda não partiram, inclusive as canceladas. */
+    @GetMapping("/api/usuarios/eu/reservas")
+    fun listarMinhasReservas(
+        @AuthenticationPrincipal usuarioId: Long,
+    ): List<ReservaResposta> = reservaService.listarMinhasReservas(usuarioId)
+
     /** A reserva com os contatos para combinar a viagem, para quem reservou ou para o motorista dela. */
     @GetMapping("/api/reservas/{id}")
     fun buscarPorId(

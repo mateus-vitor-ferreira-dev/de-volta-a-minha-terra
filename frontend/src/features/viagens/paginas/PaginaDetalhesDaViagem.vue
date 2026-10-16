@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import AvatarDaPessoa from '@/components/ui/AvatarDaPessoa.vue'
+import ConfirmarAcao from '@/components/ui/ConfirmarAcao.vue'
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import { buscarMinhaReserva, type Reserva } from '@/features/reservas/api'
@@ -13,7 +14,7 @@ import { formatarCidade } from '@/lib/cidades'
 import { formatarPartida } from '@/lib/utils/data'
 import { formatarCentavos } from '@/lib/utils/moeda'
 
-import { buscarViagem, type Viagem } from '../api'
+import { buscarViagem, cancelarViagem, type Viagem } from '../api'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import { verificarDisponibilidade, type Disponibilidade } from '../disponibilidade'
@@ -43,13 +44,41 @@ const AVISOS: Record<Exclude<Disponibilidade, 'disponivel'>, string> = {
   encerrada: 'Esta viagem já partiu.',
 }
 
+const ehMotorista = computed(() => sessao.usuario?.id === viagem.value?.motorista.id)
+const disponibilidade = computed(() => viagem.value && verificarDisponibilidade(viagem.value))
+
 /** Por que não dá mais para reservar; vazio quando dá. */
 const avisoDeIndisponivel = computed(() => {
-  if (!viagem.value) return ''
-  const disponibilidade = verificarDisponibilidade(viagem.value)
-  return disponibilidade === 'disponivel' ? '' : AVISOS[disponibilidade]
+  if (!disponibilidade.value || disponibilidade.value === 'disponivel') return ''
+  if (disponibilidade.value === 'cancelada' && ehMotorista.value)
+    return 'Você cancelou esta viagem.'
+  return AVISOS[disponibilidade.value]
 })
-const ehMotorista = computed(() => sessao.usuario?.id === viagem.value?.motorista.id)
+/** Cancelada ou já de saída: não há mais o que mudar nela */
+const viagemEncerrada = computed(
+  () => disponibilidade.value === 'cancelada' || disponibilidade.value === 'encerrada',
+)
+
+const confirmacao = useTemplateRef<InstanceType<typeof ConfirmarAcao>>('confirmacao')
+const cancelando = ref(false)
+const erroAoCancelar = ref('')
+
+async function cancelar() {
+  if (!viagem.value) return
+  cancelando.value = true
+  erroAoCancelar.value = ''
+  try {
+    viagem.value = await cancelarViagem(viagem.value.id)
+  } catch (falha) {
+    erroAoCancelar.value =
+      falha instanceof ErroDaApi
+        ? falha.message
+        : 'Não foi possível cancelar agora. Confira sua conexão e tente de novo.'
+  } finally {
+    cancelando.value = false
+    confirmacao.value?.fechar()
+  }
+}
 
 /** Quem chegou por outra tela do app volta para ela; quem chegou pelo link, para o início. */
 const voltarPara = computed(() => {
@@ -235,7 +264,30 @@ onMounted(async () => {
         </template>
 
         <!-- O motorista vê quem vai, mesmo com a viagem lotada ou já de saída -->
-        <PassageirosDaViagem v-if="sessaoVerificada && ehMotorista" :viagem="viagem" />
+        <template v-if="sessaoVerificada && ehMotorista">
+          <PassageirosDaViagem
+            :key="viagem.status"
+            :viagem="viagem"
+            :somente-leitura="viagemEncerrada"
+            @passageiro-removido="carregarViagem"
+          />
+
+          <!-- No fim da tela e só com a borda: cancelar a viagem não se desfaz -->
+          <template v-if="!viagemEncerrada">
+            <AvisoDoFormulario v-if="erroAoCancelar" :mensagem="erroAoCancelar" />
+            <button type="button" class="botao-perigo-contorno mt-4" @click="confirmacao?.abrir()">
+              Cancelar viagem
+            </button>
+            <ConfirmarAcao
+              ref="confirmacao"
+              titulo="Cancelar esta viagem?"
+              texto="Ela sai da busca e todas as reservas dela são canceladas. Avise os passageiros pelo WhatsApp antes."
+              rotulo-confirmar="Cancelar viagem"
+              :executando="cancelando"
+              @confirmar="cancelar"
+            />
+          </template>
+        </template>
       </template>
 
       <p v-else class="text-center text-apoio" role="status">Carregando a viagem…</p>

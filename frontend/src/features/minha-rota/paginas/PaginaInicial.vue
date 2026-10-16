@@ -37,6 +37,9 @@ onMounted(async () => {
       <RouterLink :to="{ name: 'anunciar-viagem' }" class="botao-secundario">
         Anunciar viagem
       </RouterLink>
+      <RouterLink :to="{ name: 'minhas-reservas' }" class="botao-secundario">
+        Minhas reservas
+      </RouterLink>
       <RouterLink :to="{ name: 'minhas-viagens' }" class="botao-secundario">
         Minhas viagens
       </RouterLink>

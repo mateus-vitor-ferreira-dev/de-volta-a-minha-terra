@@ -55,3 +55,8 @@ export function buscarViagem(id: number | string): Promise<Viagem> {
 export function listarMinhasViagens(): Promise<Viagem[]> {
   return api<Viagem[]>('/viagens/minhas')
 }
+
+/** O motorista cancela a viagem: ela sai da busca e as reservas dela são canceladas. */
+export function cancelarViagem(id: number): Promise<Viagem> {
+  return api<Viagem>(`/viagens/${id}/cancelamento`, { method: 'POST' })
+}
