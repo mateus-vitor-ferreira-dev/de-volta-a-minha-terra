@@ -1,0 +1,7 @@
+# Só as páginas públicas interessam a buscadores: a API e as telas de quem está logado ficam de fora
+User-agent: *
+Disallow: /api/
+Disallow: /perfil
+Disallow: /reservas/
+Disallow: /viagens/minhas
+Disallow: /viagens/nova
