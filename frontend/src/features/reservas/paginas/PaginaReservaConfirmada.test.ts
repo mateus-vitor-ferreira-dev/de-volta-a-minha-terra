@@ -188,10 +188,7 @@ describe('PaginaReservaConfirmada', () => {
     // Nada muda até a pessoa confirmar
     expect(fetchFalso).not.toHaveBeenCalledWith('/api/reservas/77/cancelamento', expect.anything())
 
-    await dialogo
-      .findAll('button')
-      .find((b) => b.text() === 'Cancelar reserva')!
-      .trigger('click')
+    await dialogo.get('form').trigger('submit')
     await flushPromises()
 
     expect(fetchFalso).toHaveBeenCalledWith(

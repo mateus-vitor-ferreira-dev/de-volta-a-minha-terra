@@ -226,7 +226,7 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | DELETE | `/api/sessoes/atual` | autenticado | logout | RF01 |
 | GET | `/api/usuarios/eu` | autenticado | perfil do usuário logado | RF02 |
 | PATCH | `/api/usuarios/eu` | autenticado | edita nome, foto, WhatsApp, curso, cidade natal e Pix (campo ausente não muda; `null` apaga) | RF02 |
-| DELETE | `/api/usuarios/eu` | autenticado | exclui a conta (anonimiza dados) | RNF01 |
+| DELETE | `/api/usuarios/eu` | autenticado | exclui a conta com a senha: cancela as próximas viagens e reservas, anonimiza os dados e encerra todas as sessões | RNF01 |
 
 **Verificação universitária**
 

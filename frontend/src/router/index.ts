@@ -83,6 +83,24 @@ const router = createRouter({
       props: true,
       meta: { titulo: 'Sua reserva', exigeLogin: true },
     },
+    {
+      path: '/termos',
+      name: 'termos',
+      component: () => import('@/features/legal/paginas/PaginaTermos.vue'),
+      meta: { titulo: 'Termos de uso' },
+    },
+    {
+      path: '/privacidade',
+      name: 'privacidade',
+      component: () => import('@/features/legal/paginas/PaginaPrivacidade.vue'),
+      meta: { titulo: 'Privacidade' },
+    },
+    {
+      path: '/conta-excluida',
+      name: 'conta-excluida',
+      component: () => import('@/features/perfil/paginas/PaginaContaExcluida.vue'),
+      meta: { titulo: 'Conta excluída' },
+    },
   ],
 })
 

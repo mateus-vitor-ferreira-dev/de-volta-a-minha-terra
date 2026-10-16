@@ -146,8 +146,22 @@ async function enviar() {
             :aria-invalid="errosDosCampos.aceitouTermos ? 'true' : undefined"
             :aria-describedby="errosDosCampos.aceitouTermos ? 'aceite-dos-termos-erro' : undefined"
           />
+          <!-- Abrem em outra aba, para não perder o que já foi digitado -->
           <span class="text-[0.9375rem]">
-            Li e aceito os termos de uso e a política de privacidade.
+            Li e aceito os
+            <RouterLink
+              :to="{ name: 'termos' }"
+              target="_blank"
+              class="font-bold text-placa-texto underline decoration-2 underline-offset-4"
+              >termos de uso<span class="sr-only"> (abre em outra aba)</span></RouterLink
+            >
+            e a
+            <RouterLink
+              :to="{ name: 'privacidade' }"
+              target="_blank"
+              class="font-bold text-placa-texto underline decoration-2 underline-offset-4"
+              >política de privacidade<span class="sr-only"> (abre em outra aba)</span></RouterLink
+            >.
           </span>
         </label>
         <p

@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PostMapping
@@ -45,4 +46,16 @@ class UsuarioController(
         @AuthenticationPrincipal usuarioId: Long,
         @Valid @RequestBody entrada: AtualizarPerfilEntrada,
     ): PerfilResposta = usuarioService.atualizarPerfil(usuarioId, entrada)
+
+    /** Exclui a conta de quem está logado e encerra a sessão. A senha confirma o pedido. */
+    @DeleteMapping("/eu")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun excluirConta(
+        @AuthenticationPrincipal usuarioId: Long,
+        @Valid @RequestBody entrada: ExcluirContaEntrada,
+        requisicao: HttpServletRequest,
+    ) {
+        usuarioService.excluirConta(usuarioId, entrada.senha!!)
+        sessaoHttp.encerrar(requisicao)
+    }
 }
