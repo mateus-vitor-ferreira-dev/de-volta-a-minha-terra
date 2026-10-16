@@ -35,7 +35,11 @@ function respostaJson(status: number, corpo: unknown): Response {
 const fetchFalso = vi.fn<typeof fetch>()
 
 /** A API responde a viagem e, para /usuarios/eu, quem está logado (ou 401). */
-function responder(viagem: Viagem | null, usuarioLogado: { id: number } | null = null) {
+function responder(
+  viagem: Viagem | null,
+  usuarioLogado: { id: number } | null = null,
+  passageiros: unknown[] = [],
+) {
   fetchFalso.mockImplementation(async (entrada) => {
     const url = String(entrada)
     if (url === '/api/usuarios/eu') {
@@ -43,6 +47,7 @@ function responder(viagem: Viagem | null, usuarioLogado: { id: number } | null =
         ? respostaJson(200, { ...usuarioLogado, nome: 'Bruno', email: 'bruno@email.com' })
         : respostaJson(401, { codigo: 'NAO_AUTENTICADO' })
     }
+    if (url === '/api/viagens/42/passageiros') return respostaJson(200, passageiros)
     return viagem
       ? respostaJson(200, viagem)
       : respostaJson(404, { codigo: 'NAO_ENCONTRADO', mensagem: 'Viagem não encontrada' })
@@ -233,6 +238,41 @@ describe('PaginaDetalhesDaViagem', () => {
 
     expect(pagina.text()).toContain('Esta viagem é sua')
     expect(pagina.find('form').exists()).toBe(false)
+    expect(pagina.text()).toContain('Ninguém reservou ainda')
+  })
+
+  it('motorista vê os passageiros confirmados com o WhatsApp de cada um', async () => {
+    responder({ ...VIAGEM, vagasLivres: 0 }, { id: 7 }, [
+      {
+        reservaId: 77,
+        vagas: 2,
+        passageiro: { id: 9, nome: 'Bruno Lima', fotoUrl: null, whatsapp: '35988887777' },
+      },
+      {
+        reservaId: 78,
+        vagas: 1,
+        passageiro: { id: 10, nome: 'Carla Dias', fotoUrl: null, whatsapp: null },
+      },
+    ])
+    const pagina = await abrir()
+
+    // Lotada, mas o motorista continua vendo quem vai
+    expect(pagina.text()).toContain('Passageiros confirmados')
+    expect(pagina.text()).toContain('Bruno Lima')
+    expect(pagina.text()).toContain('2 vagas')
+    expect(pagina.text()).toContain('Carla Dias')
+    expect(pagina.text()).toContain('Este passageiro tirou o WhatsApp do perfil.')
+    const links = pagina.findAll('a[href^="https://wa.me/55"]')
+    expect(links).toHaveLength(1)
+    expect(new URL(links[0]!.attributes('href')!).pathname).toBe('/5535988887777')
+  })
+
+  it('passageiro não vê a lista de passageiros', async () => {
+    responder(VIAGEM, { id: 9 })
+    const pagina = await abrir()
+
+    expect(pagina.text()).not.toContain('Passageiros confirmados')
+    expect(fetchFalso.mock.calls.some(([url]) => String(url).endsWith('/passageiros'))).toBe(false)
   })
 
   it('viagem lotada avisa e não oferece reserva', async () => {

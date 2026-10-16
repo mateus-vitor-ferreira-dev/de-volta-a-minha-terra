@@ -18,3 +18,15 @@ export function formatarTelefone(texto: string): string {
   }
   return digitos
 }
+
+/**
+ * Link para abrir a conversa com o número no WhatsApp (app ou web), já com a mensagem escrita.
+ * O `wa.me` exige o código do país: número só com DDD (10 ou 11 dígitos) ganha o 55 do Brasil.
+ */
+export function linkDoWhatsAppPara(numero: string, mensagem?: string): string {
+  const digitos = somenteDigitos(numero)
+  const comPais = digitos.length <= 11 ? `55${digitos}` : digitos
+  return mensagem
+    ? `https://wa.me/${comPais}?text=${encodeURIComponent(mensagem)}`
+    : `https://wa.me/${comPais}`
+}

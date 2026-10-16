@@ -35,12 +35,13 @@ const formulario = reactive<FormularioDeViagem>({
 })
 const erros = reactive<ErrosDaViagem>({})
 const aviso = ref('')
-const faltaChavePix = ref(false)
+/** O que falta no perfil para publicar: a chave Pix (com divisão de custos) ou o WhatsApp */
+const faltaNoPerfil = ref<'chavePix' | 'whatsapp' | null>(null)
 const publicando = ref(false)
 const hoje = hojeNoFuso()
 
 const caixaDeAviso = useTemplateRef<InstanceType<typeof AvisoDoFormulario>>('caixaDeAviso')
-const caixaDoPix = useTemplateRef<HTMLElement>('caixaDoPix')
+const caixaDoPerfil = useTemplateRef<HTMLElement>('caixaDoPerfil')
 const formularioEl = useTemplateRef<HTMLFormElement>('formularioEl')
 
 const CAMPOS: CampoDaViagem[] = [
@@ -81,7 +82,7 @@ async function mostrarAviso(mensagem: string) {
 
 async function publicar() {
   aviso.value = ''
-  faltaChavePix.value = false
+  faltaNoPerfil.value = null
   mostrarErros(validarAnuncio(formulario, hoje))
   if (Object.values(erros).some(Boolean)) {
     await focarPrimeiroErro()
@@ -107,10 +108,10 @@ async function publicar() {
       await mostrarAviso(
         'Não foi possível publicar a viagem agora. Confira sua conexão e tente de novo.',
       )
-    } else if (erro.codigo === 'CHAVE_PIX_OBRIGATORIA') {
-      faltaChavePix.value = true
+    } else if (erro.codigo === 'CHAVE_PIX_OBRIGATORIA' || erro.codigo === 'WHATSAPP_OBRIGATORIO') {
+      faltaNoPerfil.value = erro.codigo === 'CHAVE_PIX_OBRIGATORIA' ? 'chavePix' : 'whatsapp'
       await nextTick()
-      caixaDoPix.value?.focus()
+      caixaDoPerfil.value?.focus()
     } else if (erro.codigo === 'DADOS_INVALIDOS') {
       mostrarErros(erro.campos)
       await focarPrimeiroErro()
@@ -134,21 +135,29 @@ async function publicar() {
         <AvisoDoFormulario v-if="aviso" ref="caixaDeAviso" :mensagem="aviso" />
 
         <div
-          v-if="faltaChavePix"
-          ref="caixaDoPix"
+          v-if="faltaNoPerfil"
+          ref="caixaDoPerfil"
           role="alert"
           tabindex="-1"
           class="grid gap-2 rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem]"
         >
-          <p class="font-semibold">
+          <p v-if="faltaNoPerfil === 'chavePix'" class="font-semibold">
             Para anunciar com divisão de custos, cadastre sua chave Pix no perfil. É por ela que os
             passageiros pagam a parte deles.
+          </p>
+          <p v-else class="font-semibold">
+            Para anunciar, cadastre seu WhatsApp no perfil. É por ele que os passageiros combinam o
+            ponto de encontro com você.
           </p>
           <RouterLink
             to="/perfil"
             class="inline-flex min-h-11 items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
           >
-            Cadastrar chave Pix no perfil
+            {{
+              faltaNoPerfil === 'chavePix'
+                ? 'Cadastrar chave Pix no perfil'
+                : 'Cadastrar WhatsApp no perfil'
+            }}
           </RouterLink>
         </div>
 

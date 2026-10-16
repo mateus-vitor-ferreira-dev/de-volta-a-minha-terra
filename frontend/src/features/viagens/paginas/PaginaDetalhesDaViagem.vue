@@ -7,6 +7,7 @@ import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormul
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import { buscarMinhaReserva, type Reserva } from '@/features/reservas/api'
 import FormularioDeReserva from '@/features/reservas/componentes/FormularioDeReserva.vue'
+import PassageirosDaViagem from '@/features/reservas/componentes/PassageirosDaViagem.vue'
 import { ErroDaApi } from '@/lib/api'
 import { formatarCidade } from '@/lib/cidades'
 import { formatarPartida } from '@/lib/utils/data'
@@ -19,7 +20,8 @@ import { verificarDisponibilidade, type Disponibilidade } from '../disponibilida
 import { descreverVagas } from '../formatacao'
 
 /**
- * Detalhes da viagem (RF06, wireframe 05) e a reserva (RF07). Pública: é o que abre o link mandado no grupo (RF18),
+ * Detalhes da viagem (RF06, wireframe 05), a reserva (RF07) e, para o motorista, os passageiros
+ * (RF08). Pública: é o que abre o link mandado no grupo (RF18),
  * e quem chega por ele ainda pode não ter conta. Nunca mostra WhatsApp nem Pix (RN07).
  */
 const props = defineProps<{
@@ -234,6 +236,9 @@ onMounted(async () => {
 
           <CompartilharNoWhatsApp :viagem="viagem" />
         </template>
+
+        <!-- RF08: o motorista vê quem vai, mesmo com a viagem lotada ou já de saída -->
+        <PassageirosDaViagem v-if="sessaoVerificada && ehMotorista" :viagem="viagem" />
       </template>
 
       <p v-else class="text-center text-apoio" role="status">Carregando a viagem…</p>
