@@ -309,7 +309,7 @@ Detalhes de uma viagem (RF06): rota, partida, vagas livres, valor e quem leva. �
 
 | Campo | Tipo | Observação |
 |---|---|---|
-| `vagasLivres` | número | calculado, nunca gravado: `vagasTotal` menos as reservas confirmadas. Enquanto a reserva (RF07) não existe, é igual a `vagasTotal`. `0` = lotada |
+| `vagasLivres` | número | calculado, nunca gravado: `vagasTotal` menos as vagas das reservas confirmadas (veja [`reservas/`](../reservas/)). `0` = lotada |
 | `status` | texto | `PUBLICADA`, `CANCELADA` ou `CONCLUIDA` |
 | `motorista.fotoUrl`, `motorista.curso`, `motorista.cidadeNatal` | texto / objeto ou `null` | `null` quando o motorista não preencheu no perfil; a tela omite o campo |
 

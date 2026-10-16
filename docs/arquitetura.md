@@ -182,12 +182,12 @@ create index idx_viagens_motorista_id on viagens (motorista_id);
 -- viagem_recorrente_id com o índice único (viagem_recorrente_id, partida_em), que deixa o job
 -- rodar N vezes sem duplicar ocorrências (RN04).
 
--- Reservas (RF07): próxima migration, `V010__criar_tabela_reservas.sql`
+-- Reservas (RF07): `V010__criar_tabela_reservas.sql`
 create table reservas (
     id             bigint generated always as identity primary key,
     viagem_id      bigint   not null references viagens(id),
     passageiro_id  bigint   not null references usuarios(id),
-    vagas          smallint not null check (vagas >= 1),
+    vagas          smallint not null check (vagas between 1 and 6),
     status         varchar(20) not null default 'CONFIRMADA'
                    check (status in ('CONFIRMADA', 'CANCELADA', 'REMOVIDA')),     -- RN06
     criado_em      timestamptz not null default now(),
@@ -196,20 +196,21 @@ create table reservas (
 -- um passageiro tem no máximo uma reserva ativa por viagem
 create unique index uq_reservas_viagem_id_passageiro_id
     on reservas (viagem_id, passageiro_id) where status = 'CONFIRMADA';
+create index idx_reservas_viagem_id on reservas (viagem_id) where status = 'CONFIRMADA';
 create index idx_reservas_passageiro_id on reservas (passageiro_id);
 ```
 
 **Reserva sem overbooking (RF07, RN05)** — dentro de uma transação:
 
 ```sql
-select vagas_total from viagens where id = :viagemId and status = 'PUBLICADA' for update;
-select coalesce(sum(vagas), 0) from reservas where viagem_id = :viagemId and status = 'CONFIRMADA';
+select ... from viagens v where v.id = :viagemId for update of v;   -- trava a viagem
+select v.vagas_total - coalesce(sum das CONFIRMADA, 0) ...;            -- VagasLivres.SQL, em consulta à parte
 -- se vagas_total - ocupadas >= :vagas -> insert em reservas; senão 409 "Não há vagas suficientes"
 ```
 
-Duas pessoas disputando a última vaga ficam em fila no `for update`: a segunda lê o total já atualizado e recebe 409.
+Duas pessoas disputando a última vaga ficam em fila no `for update`: a segunda lê o total já atualizado e recebe 409. A contagem vem numa consulta separada porque, em `read committed`, uma subconsulta no próprio `select ... for update` enxergaria as reservas de antes da espera. O `ReservaControllerTest` dispara reservas em paralelo contra o Postgres e falha se a trava sair.
 
-**Ordem das migrations:** `V001__criar_tabela_cidades` · `V002__criar_tabela_usuarios` · `V003__criar_tabelas_spring_session` · `V004__carregar_cidades_ibge` · `V005__criar_tabela_faculdades` · `V006__criar_tabela_faculdades_cidades` · `V007__carregar_faculdades_emec` · `V008__adicionar_curso_em_usuarios` · `V009__criar_tabela_viagens` (já existem). As próximas seguem a ordem do MVP: reservas (RF07) primeiro; depois, fora do MVP, saída de e-mails e ShedLock (RF13), viagens recorrentes (RF04) e domínios e verificações universitárias (RF09). O número de cada uma é o próximo livre quando ela for criada.
+**Ordem das migrations:** `V001__criar_tabela_cidades` · `V002__criar_tabela_usuarios` · `V003__criar_tabelas_spring_session` · `V004__carregar_cidades_ibge` · `V005__criar_tabela_faculdades` · `V006__criar_tabela_faculdades_cidades` · `V007__carregar_faculdades_emec` · `V008__adicionar_curso_em_usuarios` · `V009__criar_tabela_viagens` · `V010__criar_tabela_reservas` (já existem). As próximas ficam fora do MVP: saída de e-mails e ShedLock (RF13), viagens recorrentes (RF04) e domínios e verificações universitárias (RF09). O número de cada uma é o próximo livre quando ela for criada.
 
 ## 6. API
 
@@ -253,7 +254,8 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 
 | Método | Rota | Acesso | Descrição | Requisitos |
 |---|---|---|---|---|
-| POST | `/api/viagens/{id}/reservas` | autenticado | reserva N vagas (confirmação imediata) | RF07, RN05, RN06 |
+| POST | `/api/viagens/{id}/reservas` | autenticado | reserva N vagas (confirmação imediata); exige WhatsApp no perfil | RF07, RN05, RN06 |
+| GET | `/api/viagens/{id}/reservas/minha` | autenticado | a reserva confirmada de quem está logado nesta viagem (204 se não tem) | RF07 |
 | GET | `/api/reservas/{id}` | participante | valor total, Pix e WhatsApp | RF08, RN07 |
 | POST | `/api/reservas/{id}/cancelamento` | passageiro dono | cancela a reserva e notifica o motorista | RF12, RF13 |
 | DELETE | `/api/viagens/{id}/reservas/{reservaId}` | motorista da viagem | remove o passageiro | RF12, RN06 |
