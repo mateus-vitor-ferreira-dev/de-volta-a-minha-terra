@@ -295,7 +295,7 @@ O projeto é o trabalho prático de Empreendedorismo em SI (UFLA), com cinco ent
 
 | Serviço | Plano | Custo/mês |
 |---|---|---|
-| Servidor com Docker (imagem única + PostgreSQL + Caddy) | Oracle Cloud Always Free, VM ARM com 2 OCPU e 12 GB (ADR 0005, `deploy/README.md`) | R$ 0 |
+| Servidor com Docker (imagem única + PostgreSQL + Caddy) | AWS Free Plan, EC2 t4g.small ARM em São Paulo, pago com o crédito do plano (ADR 0005, `deploy/README.md`) | R$ 0 |
 | Resend (e-mails) | Free (3 mil/mês, 100/dia) | R$ 0 |
 | Sentry (erros) | Developer (gratuito) | R$ 0 |
 | Domínio | `sslip.io` (grátis) ou `.com.br` no Registro.br (R$ 40/ano) | R$ 0 a ≈ R$ 3,50 |
