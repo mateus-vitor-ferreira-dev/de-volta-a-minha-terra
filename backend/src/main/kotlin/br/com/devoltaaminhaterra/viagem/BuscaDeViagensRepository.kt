@@ -1,0 +1,85 @@
+package br.com.devoltaaminhaterra.viagem
+
+import br.com.devoltaaminhaterra.cidade.CidadeResposta
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.stereotype.Repository
+import java.sql.ResultSet
+import java.sql.Timestamp
+import java.time.Instant
+
+/** Consulta da busca de viagens (RF05). Usa o índice `idx_viagens_origem_destino_partida`. */
+@Repository
+class BuscaDeViagensRepository(
+    private val jdbcClient: JdbcClient,
+) {
+    /**
+     * Viagens publicadas da rota que partem em `[inicio, fim)`, ainda não partiram e têm vaga
+     * livre, por horário de partida.
+     */
+    fun buscarComVagas(
+        origemCidadeId: Long,
+        destinoCidadeId: Long,
+        inicio: Instant,
+        fim: Instant,
+        agora: Instant,
+    ): List<ViagemEncontrada> =
+        jdbcClient
+            .sql(
+                """
+                select v.id, v.partida_em, v.tem_divisao_de_custos, v.preco_centavos,
+                       $VAGAS_LIVRES as vagas_livres,
+                       o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
+                       d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
+                       m.nome as motorista_nome
+                from viagens v
+                join cidades o on o.id = v.origem_cidade_id
+                join cidades d on d.id = v.destino_cidade_id
+                join usuarios m on m.id = v.motorista_id
+                where v.origem_cidade_id = :origemCidadeId
+                  and v.destino_cidade_id = :destinoCidadeId
+                  and v.status = 'PUBLICADA'
+                  and v.partida_em >= :inicio
+                  and v.partida_em < :fim
+                  and v.partida_em > :agora
+                  and $VAGAS_LIVRES > 0
+                  and m.removido_em is null
+                order by v.partida_em, v.id
+                """.trimIndent(),
+            ).param("origemCidadeId", origemCidadeId)
+            .param("destinoCidadeId", destinoCidadeId)
+            .param("inicio", Timestamp.from(inicio))
+            .param("fim", Timestamp.from(fim))
+            .param("agora", Timestamp.from(agora))
+            .query { linha, _ -> paraViagemEncontrada(linha) }
+            .list()
+
+    private fun paraViagemEncontrada(linha: ResultSet) =
+        ViagemEncontrada(
+            id = linha.getLong("id"),
+            origem =
+                CidadeResposta(
+                    linha.getLong("origem_id"),
+                    linha.getString("origem_nome"),
+                    linha.getString("origem_uf"),
+                ),
+            destino =
+                CidadeResposta(
+                    linha.getLong("destino_id"),
+                    linha.getString("destino_nome"),
+                    linha.getString("destino_uf"),
+                ),
+            partidaEm = linha.getTimestamp("partida_em").toInstant(),
+            vagasLivres = linha.getInt("vagas_livres"),
+            temDivisaoDeCustos = linha.getBoolean("tem_divisao_de_custos"),
+            precoCentavos = linha.getInt("preco_centavos"),
+            nomeDoMotorista = linha.getString("motorista_nome"),
+        )
+
+    private companion object {
+        /**
+         * Vagas livres da viagem `v`, calculadas aqui e em nenhum outro lugar da busca. Ainda não
+         * há reservas, então são as vagas totais; a reserva (#13) subtrai daqui as confirmadas.
+         */
+        const val VAGAS_LIVRES = "v.vagas_total"
+    }
+}

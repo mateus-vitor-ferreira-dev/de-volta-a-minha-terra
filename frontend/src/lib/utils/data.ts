@@ -23,12 +23,40 @@ const dataIso = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 })
 
+/** "sexta", "sábado": o dia da semana sem o "-feira" */
+function nomeDoDiaDaSemana(data: Date): string {
+  return diaDaSemana.format(data).split('-')[0] ?? ''
+}
+
+/** "Sexta, 16/10" */
+export function formatarDia(instante: string | Date): string {
+  const data = new Date(instante)
+  const semana = nomeDoDiaDaSemana(data)
+  return `${semana.charAt(0).toUpperCase() + semana.slice(1)}, ${diaEMes.format(data)}`
+}
+
+/** "17:00" */
+export function formatarHora(instante: string | Date): string {
+  return horaEMinuto.format(new Date(instante))
+}
+
 /** "Sexta, 16/10 · 17:00" */
 export function formatarPartida(instante: string | Date): string {
-  const data = new Date(instante)
-  const semana = diaDaSemana.format(data).split('-')[0] ?? ''
-  const semanaComMaiuscula = semana.charAt(0).toUpperCase() + semana.slice(1)
-  return `${semanaComMaiuscula}, ${diaEMes.format(data)} · ${horaEMinuto.format(data)}`
+  return `${formatarDia(instante)} · ${formatarHora(instante)}`
+}
+
+/**
+ * Uma data do calendário ("2026-10-16", sem hora) como instante: meio-dia em Brasília, longe da
+ * virada do dia em qualquer fuso, para formatar com as funções acima.
+ */
+export function dataParaInstante(data: string): Date {
+  return new Date(`${data}T15:00:00Z`)
+}
+
+/** "na sexta", "no sábado": para frases como "Nenhuma viagem na sexta" */
+export function descreverDiaDaSemana(data: string): string {
+  const semana = nomeDoDiaDaSemana(dataParaInstante(data))
+  return `${semana === 'sábado' || semana === 'domingo' ? 'no' : 'na'} ${semana}`
 }
 
 /** A data de hoje em Brasília, no formato do input de data ("2026-10-16"). */

@@ -12,7 +12,7 @@ class SegurancaConfigTest : TesteDeApi() {
 
     @Test
     fun `rota protegida sem sessao devolve 401 sem redirecionar`() {
-        mockMvc.get("/api/viagens").andExpect {
+        mockMvc.get("/api/viagens/minhas").andExpect {
             status { isUnauthorized() }
             header { doesNotExist("Location") }
             jsonPath("$.codigo") { value("NAO_AUTENTICADO") }

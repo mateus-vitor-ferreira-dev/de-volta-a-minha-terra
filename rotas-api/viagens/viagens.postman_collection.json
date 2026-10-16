@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "De volta à minha terra · Viagens",
-    "description": "Anunciar viagem única, minhas viagens e resumo da viagem. Faça login pela coleção Autenticação e rode 'Obter token CSRF' desta coleção antes do POST. Guia: rotas-api/README.md",
+    "description": "Anunciar viagem única, buscar viagens, minhas viagens e resumo da viagem. Faça login pela coleção Autenticação e rode 'Obter token CSRF' desta coleção antes do POST. Guia: rotas-api/README.md",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -309,6 +309,223 @@
             }
           ],
           "body": "{\n  \"id\": 43,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 2,\n  \"temDivisaoDeCustos\": false,\n  \"precoCentavos\": 0\n}"
+        }
+      ]
+    },
+    {
+      "name": "Buscar viagens",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3128105&data=2026-10-16",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens"
+          ],
+          "query": [
+            {
+              "key": "origem",
+              "value": "3138203",
+              "description": "Código IBGE da cidade de origem"
+            },
+            {
+              "key": "destino",
+              "value": "3128105",
+              "description": "Código IBGE da cidade de destino"
+            },
+            {
+              "key": "data",
+              "value": "2026-10-16",
+              "description": "AAAA-MM-DD, no horário de Brasília"
+            }
+          ]
+        },
+        "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+      },
+      "response": [
+        {
+          "name": "200 · viagens no dia",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3128105&data=2026-10-16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ],
+              "query": [
+                {
+                  "key": "origem",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de origem"
+                },
+                {
+                  "key": "destino",
+                  "value": "3128105",
+                  "description": "Código IBGE da cidade de destino"
+                },
+                {
+                  "key": "data",
+                  "value": "2026-10-16",
+                  "description": "AAAA-MM-DD, no horário de Brasília"
+                }
+              ]
+            },
+            "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"data\": \"2026-10-16\",\n  \"noDia\": [\n    {\n      \"id\": 42,\n      \"origem\": {\n        \"id\": 3138203,\n        \"nome\": \"Lavras\",\n        \"uf\": \"MG\"\n      },\n      \"destino\": {\n        \"id\": 3128105,\n        \"nome\": \"Guapé\",\n        \"uf\": \"MG\"\n      },\n      \"partidaEm\": \"2026-10-16T20:00:00Z\",\n      \"vagasLivres\": 3,\n      \"temDivisaoDeCustos\": true,\n      \"precoCentavos\": 2500,\n      \"nomeDoMotorista\": \"Ana Souza\"\n    }\n  ],\n  \"datasProximas\": []\n}"
+        },
+        {
+          "name": "200 · sem viagem no dia, com datas próximas",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3128105&data=2026-10-16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ],
+              "query": [
+                {
+                  "key": "origem",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de origem"
+                },
+                {
+                  "key": "destino",
+                  "value": "3128105",
+                  "description": "Código IBGE da cidade de destino"
+                },
+                {
+                  "key": "data",
+                  "value": "2026-10-16",
+                  "description": "AAAA-MM-DD, no horário de Brasília"
+                }
+              ]
+            },
+            "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"data\": \"2026-10-16\",\n  \"noDia\": [],\n  \"datasProximas\": [\n    {\n      \"id\": 41,\n      \"origem\": {\n        \"id\": 3138203,\n        \"nome\": \"Lavras\",\n        \"uf\": \"MG\"\n      },\n      \"destino\": {\n        \"id\": 3128105,\n        \"nome\": \"Guapé\",\n        \"uf\": \"MG\"\n      },\n      \"partidaEm\": \"2026-10-15T20:00:00Z\",\n      \"vagasLivres\": 2,\n      \"temDivisaoDeCustos\": false,\n      \"precoCentavos\": 0,\n      \"nomeDoMotorista\": \"Bruno Lima\"\n    },\n    {\n      \"id\": 43,\n      \"origem\": {\n        \"id\": 3138203,\n        \"nome\": \"Lavras\",\n        \"uf\": \"MG\"\n      },\n      \"destino\": {\n        \"id\": 3128105,\n        \"nome\": \"Guapé\",\n        \"uf\": \"MG\"\n      },\n      \"partidaEm\": \"2026-10-17T15:00:00Z\",\n      \"vagasLivres\": 3,\n      \"temDivisaoDeCustos\": true,\n      \"precoCentavos\": 2500,\n      \"nomeDoMotorista\": \"Ana Souza\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "200 · nenhuma viagem encontrada",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3128105&data=2026-10-16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ],
+              "query": [
+                {
+                  "key": "origem",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de origem"
+                },
+                {
+                  "key": "destino",
+                  "value": "3128105",
+                  "description": "Código IBGE da cidade de destino"
+                },
+                {
+                  "key": "data",
+                  "value": "2026-10-16",
+                  "description": "AAAA-MM-DD, no horário de Brasília"
+                }
+              ]
+            },
+            "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"data\": \"2026-10-16\",\n  \"noDia\": [],\n  \"datasProximas\": []\n}"
+        },
+        {
+          "name": "400 · origem igual ao destino",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3138203&data=2026-10-16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ],
+              "query": [
+                {
+                  "key": "origem",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de origem"
+                },
+                {
+                  "key": "destino",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de destino"
+                },
+                {
+                  "key": "data",
+                  "value": "2026-10-16",
+                  "description": "AAAA-MM-DD, no horário de Brasília"
+                }
+              ]
+            },
+            "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Confira os campos destacados\",\n  \"campos\": {\n    \"destino\": \"O destino precisa ser diferente da origem\"\n  }\n}"
         }
       ]
     },
