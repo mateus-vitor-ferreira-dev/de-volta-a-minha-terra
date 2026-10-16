@@ -23,6 +23,7 @@ function viagem(id: number, partidaEm: string, alteracoes: Partial<ViagemEncontr
     temDivisaoDeCustos: true,
     precoCentavos: 2500,
     nomeDoMotorista: 'Ana Souza',
+    motoristaId: 7,
     ...alteracoes,
   }
 }

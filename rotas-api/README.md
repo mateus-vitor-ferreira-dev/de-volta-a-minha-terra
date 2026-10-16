@@ -10,6 +10,7 @@ Uma pasta por assunto. Cada uma tem a documentação das rotas e uma coleção s
 | [`cidades/`](cidades/) | Autocompletar dos municípios do IBGE | Não |
 | [`faculdades/`](faculdades/) | Faculdades de uma cidade, do e-MEC | Não |
 | [`viagens/`](viagens/) | Anunciar viagem única, buscar viagens, minhas viagens, detalhes da viagem e divisão de custos | Anunciar, minhas viagens e divisão de custos, sim; a busca e os detalhes, não |
+| [`minha-rota/`](minha-rota/) | As próximas viagens nos dois sentidos da rota da pessoa | Sim |
 | [`reservas/`](reservas/) | Reservar vagas, minha reserva na viagem, detalhes da reserva com WhatsApp e Pix, passageiros da viagem, minhas reservas e cancelamentos | Sim |
 
 [`_modelo.md`](_modelo.md) é o molde para documentar uma rota nova.

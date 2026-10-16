@@ -102,13 +102,38 @@ class UsuarioService(
             }
             usuario.cidadeNatalId = cidadeNatalId
         }
+        if (entrada.foiInformado("cidadeEstudoId")) {
+            val cidadeEstudoId = entrada.cidadeEstudoId
+            if (cidadeEstudoId != null && cidadeRepository.buscarPorId(cidadeEstudoId) == null) {
+                throw campoInvalido("cidadeEstudoId", "Cidade não encontrada. Escolha uma cidade da lista")
+            }
+            usuario.cidadeEstudoId = cidadeEstudoId
+        }
+        // A rota liga duas cidades: a mesma nas duas pontas não mostraria viagem nenhuma
+        if (usuario.cidadeEstudoId != null && usuario.cidadeEstudoId == usuario.cidadeNatalId) {
+            throw campoInvalido("cidadeEstudoId", "A cidade onde você estuda precisa ser diferente da natal")
+        }
         usuario.atualizadoEm = Instant.now(relogio)
 
         return montarPerfil(usuario)
     }
 
     private fun montarPerfil(usuario: Usuario): PerfilResposta =
-        PerfilResposta.de(usuario, usuario.cidadeNatalId?.let { cidadeRepository.buscarPorId(it) })
+        PerfilResposta.de(
+            usuario,
+            cidadeNatal = usuario.cidadeNatalId?.let { cidadeRepository.buscarPorId(it) },
+            cidadeEstudo = usuario.cidadeEstudoId?.let { cidadeRepository.buscarPorId(it) },
+        )
+
+    private fun campoInvalido(
+        campo: String,
+        mensagem: String,
+    ) = ErroDeNegocio(
+        HttpStatus.BAD_REQUEST,
+        "DADOS_INVALIDOS",
+        "Confira os campos destacados",
+        mapOf(campo to mensagem),
+    )
 
     private fun textoOuNulo(valor: String?): String? = valor?.trim()?.ifEmpty { null }
 

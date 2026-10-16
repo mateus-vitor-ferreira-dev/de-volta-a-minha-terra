@@ -4,9 +4,11 @@ import { RouterLink } from 'vue-router'
 
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
 
+import ViagensDaMinhaRota from '../componentes/ViagensDaMinhaRota.vue'
+
 /**
- * Início: as três ações do app. Quem ainda não entrou vê "Entrar" no lugar de "Meu perfil", para
- * não ser mandado ao login por um link que prometia o perfil.
+ * Início: as ações do app e, para quem entrou, as caronas da sua rota. Quem ainda não entrou vê
+ * "Entrar" no lugar de "Meu perfil", para não ser mandado ao login por um link que prometia o perfil.
  */
 const sessao = useSessao()
 
@@ -20,8 +22,10 @@ onMounted(async () => {
 </script>
 
 <template>
+  <!-- Visitante: tudo centralizado na tela. Logado, a rota deixa a página longa: começa no topo -->
   <main
-    class="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-3 px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
+    class="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
+    :class="sessao.usuario ? 'justify-start' : 'justify-center'"
   >
     <h1 class="text-3xl font-bold text-balance text-tinta">De volta à minha terra</h1>
     <p class="text-apoio">Caronas entre a cidade onde você estuda e a sua cidade natal.</p>
@@ -44,6 +48,8 @@ onMounted(async () => {
         Minhas viagens
       </RouterLink>
     </nav>
+
+    <ViagensDaMinhaRota v-if="sessao.usuario" class="mt-8" />
 
     <footer class="mt-6 flex flex-wrap gap-x-5 text-[0.9375rem]">
       <RouterLink :to="{ name: 'termos' }" class="link-de-texto">Termos de uso</RouterLink>

@@ -9,11 +9,7 @@ import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
 
-/**
- * Conta de quem usa a plataforma. Motorista e passageiro são papéis do mesmo usuário.
- *
- * A cidade de estudo entra no mapeamento junto com a página inicial que usa a rota da pessoa.
- */
+/** Conta de quem usa a plataforma. Motorista e passageiro são papéis do mesmo usuário. */
 @Entity
 @Table(name = "usuarios")
 class Usuario(
@@ -37,6 +33,9 @@ class Usuario(
 
     /** Código do IBGE da cidade natal (`cidades.id`). */
     var cidadeNatalId: Long? = null
+
+    /** Código do IBGE da cidade onde a pessoa estuda; com a natal, forma a rota do início. */
+    var cidadeEstudoId: Long? = null
 
     var chavePix: String? = null
 

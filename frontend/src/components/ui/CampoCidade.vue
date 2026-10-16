@@ -22,6 +22,8 @@ const props = defineProps<{
   rotulo: string
   placeholder?: string
   erro?: string
+  /** Texto de apoio embaixo do campo; o erro, quando há, aparece no lugar dele */
+  dica?: string
   id?: string
 }>()
 
@@ -37,6 +39,7 @@ const idGerado = useId()
 const idCampo = computed(() => props.id ?? idGerado)
 const idLista = computed(() => `${idCampo.value}-lista`)
 const idErro = computed(() => `${idCampo.value}-erro`)
+const idDica = computed(() => `${idCampo.value}-dica`)
 
 const texto = ref(props.modelValue ? formatarCidade(props.modelValue) : '')
 const opcoes = ref<CidadeResumo[]>([])
@@ -173,7 +176,7 @@ function aoSair() {
         :aria-controls="idLista"
         :aria-activedescendant="idOpcaoAtiva"
         :aria-invalid="erro ? 'true' : undefined"
-        :aria-describedby="erro ? idErro : undefined"
+        :aria-describedby="erro ? idErro : dica ? idDica : undefined"
         :placeholder="placeholder"
         class="min-h-12 w-full rounded-placa border-2 bg-neblina px-3.5 pt-3 pb-2.5 text-tinta transition-colors placeholder:text-apoio"
         :class="erro ? 'border-erro' : 'border-linha focus-visible:border-placa-texto'"
@@ -219,6 +222,7 @@ function aoSair() {
       </p>
     </div>
     <p v-if="erro" :id="idErro" class="text-[0.9375rem] text-erro">{{ erro }}</p>
+    <p v-else-if="dica" :id="idDica" class="text-[0.9375rem] text-apoio">{{ dica }}</p>
     <p class="sr-only" role="status" aria-live="polite">{{ anuncio }}</p>
   </div>
 </template>

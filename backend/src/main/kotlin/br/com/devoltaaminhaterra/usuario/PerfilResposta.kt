@@ -15,6 +15,8 @@ data class PerfilResposta(
     val whatsapp: String?,
     val curso: String?,
     val cidadeNatal: CidadeResposta?,
+    /** Com a cidade natal, forma a rota que o início mostra */
+    val cidadeEstudo: CidadeResposta?,
     val chavePix: String?,
     /** Km por litro do carro; preenche a calculadora de divisão de custos ao anunciar */
     val consumoKmPorLitro: BigDecimal?,
@@ -23,6 +25,7 @@ data class PerfilResposta(
         fun de(
             usuario: Usuario,
             cidadeNatal: CidadeResposta?,
+            cidadeEstudo: CidadeResposta?,
         ) = PerfilResposta(
             id = usuario.id!!,
             nome = usuario.nome,
@@ -31,6 +34,7 @@ data class PerfilResposta(
             whatsapp = usuario.whatsapp,
             curso = usuario.curso,
             cidadeNatal = cidadeNatal,
+            cidadeEstudo = cidadeEstudo,
             chavePix = usuario.chavePix,
             consumoKmPorLitro = usuario.consumoKmPorLitro,
         )

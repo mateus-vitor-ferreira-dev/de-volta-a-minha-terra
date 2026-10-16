@@ -56,6 +56,13 @@ class AtualizarPerfilEntrada {
             camposInformados += "cidadeNatalId"
         }
 
+    /** Código do IBGE da cidade onde a pessoa estuda, vindo do autocompletar de cidades. */
+    var cidadeEstudoId: Long? = null
+        set(valor) {
+            field = valor
+            camposInformados += "cidadeEstudoId"
+        }
+
     @field:Size(max = 140, message = "A chave Pix pode ter no máximo 140 caracteres")
     var chavePix: String? = null
         set(valor) {
