@@ -247,7 +247,7 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | DELETE | `/api/viagens-recorrentes/{id}` | dono | encerra a recorrência (ocorrências com reserva continuam) | RF04 |
 | GET | `/api/viagens?origem=&destino=&data=` | público | busca por rota e data; sem viagem no dia, traz as de até 2 dias antes e depois | RF05 |
 | GET | `/api/viagens/{id}` | público | detalhes, sem WhatsApp nem Pix | RF06, RN07 |
-| POST | `/api/viagens/{id}/cancelamento` | dono | cancela a viagem ou ocorrência e notifica passageiros | RF12, RF13 |
+| POST | `/api/viagens/{id}/cancelamento` | dono | cancela a viagem e todas as reservas confirmadas dela; o aviso por e-mail entra com as notificações | RF12, RF13 |
 | GET | `/api/minha-rota/viagens` | autenticado | próximas viagens nos dois sentidos da rota | RF10 |
 
 **Reservas**
@@ -258,10 +258,10 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | GET | `/api/viagens/{id}/reservas/minha` | autenticado | a reserva confirmada de quem está logado nesta viagem (204 se não tem) | RF07 |
 | GET | `/api/reservas/{id}` | participante | valor total, Pix e WhatsApp (só com a reserva confirmada) | RF08, RN07 |
 | GET | `/api/viagens/{id}/passageiros` | motorista da viagem | passageiros confirmados com WhatsApp | RF08, RN07 |
-| POST | `/api/reservas/{id}/cancelamento` | passageiro dono | cancela a reserva e notifica o motorista | RF12, RF13 |
-| DELETE | `/api/viagens/{id}/reservas/{reservaId}` | motorista da viagem | remove o passageiro | RF12, RN06 |
+| POST | `/api/reservas/{id}/cancelamento` | passageiro dono | cancela a reserva; o aviso por e-mail entra com as notificações | RF12, RF13 |
+| DELETE | `/api/viagens/{id}/reservas/{reservaId}` | motorista da viagem | remove o passageiro, que não pode reservar a mesma viagem de novo | RF12, RN06 |
 | GET | `/api/viagens/minhas` | autenticado | viagens futuras do motorista; os passageiros ficam em `/api/viagens/{id}/passageiros` | RF03, RF12 |
-| GET | `/api/usuarios/eu/reservas` | autenticado | reservas do passageiro | RF12 |
+| GET | `/api/usuarios/eu/reservas` | autenticado | reservas do passageiro em viagens futuras, inclusive canceladas e removidas | RF12 |
 
 Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há vagas suficientes" }`) com status HTTP coerente: 400 validação (com `campos`, o erro de cada campo), 401 sem sessão, 403 sem permissão, 404 inexistente, 409 conflito de estado (ex.: vaga disputada), 422 regra de negócio que o usuário resolve em outro lugar (ex.: falta a chave Pix no perfil), 423 login bloqueado (RNF02). Corpo, cabeçalhos e respostas de cada rota, prontos para o Insomnia e o Postman, ficam em [`rotas-api/`](../rotas-api/).
 

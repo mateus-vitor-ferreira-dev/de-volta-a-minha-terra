@@ -107,7 +107,16 @@ function pedidosDeReserva() {
 }
 
 describe('PaginaDetalhesDaViagem', () => {
-  beforeEach(() => vi.stubGlobal('fetch', fetchFalso))
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchFalso)
+    // O <dialog> modal não existe no jsdom: o teste abre e fecha pelo atributo
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true
+    }
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false
+    }
+  })
 
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -265,6 +274,77 @@ describe('PaginaDetalhesDaViagem', () => {
     const links = pagina.findAll('a[href^="https://wa.me/55"]')
     expect(links).toHaveLength(1)
     expect(new URL(links[0]!.attributes('href')!).pathname).toBe('/5535988887777')
+  })
+
+  it('motorista cancela a viagem depois de confirmar, e a tela mostra que cancelou', async () => {
+    fetchFalso.mockImplementation(async (entrada, opcoes) => {
+      const url = String(entrada)
+      if (url === '/api/usuarios/eu')
+        return respostaJson(200, { id: 7, nome: 'Ana', email: 'a@e.com' })
+      if (url === '/api/viagens/42/passageiros') return respostaJson(200, [])
+      if (url === '/api/viagens/42/cancelamento' && opcoes?.method === 'POST') {
+        return respostaJson(200, { ...VIAGEM, status: 'CANCELADA' })
+      }
+      return respostaJson(200, VIAGEM)
+    })
+    const pagina = await abrir()
+
+    await pagina
+      .findAll('button')
+      .find((b) => b.text() === 'Cancelar viagem')!
+      .trigger('click')
+    const dialogo = pagina
+      .findAll('dialog')
+      .find((d) => d.text().includes('Cancelar esta viagem?'))!
+    expect(dialogo.attributes('open')).toBeDefined()
+    expect(dialogo.text()).toContain('todas as reservas dela são canceladas')
+    await dialogo
+      .findAll('button')
+      .find((b) => b.text() === 'Cancelar viagem')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(pagina.text()).toContain('Você cancelou esta viagem.')
+    expect(pagina.findAll('button').some((b) => b.text() === 'Cancelar viagem')).toBe(false)
+    expect(pagina.text()).toContain('Nenhum passageiro confirmado.')
+  })
+
+  it('motorista remove um passageiro depois de confirmar', async () => {
+    const bruno = {
+      reservaId: 77,
+      vagas: 2,
+      passageiro: { id: 9, nome: 'Bruno Lima', fotoUrl: null, whatsapp: '35988887777' },
+    }
+    fetchFalso.mockImplementation(async (entrada, opcoes) => {
+      const url = String(entrada)
+      if (url === '/api/usuarios/eu')
+        return respostaJson(200, { id: 7, nome: 'Ana', email: 'a@e.com' })
+      if (url === '/api/viagens/42/passageiros') return respostaJson(200, [bruno])
+      if (url === '/api/viagens/42/reservas/77' && opcoes?.method === 'DELETE') {
+        return new Response(null, { status: 204 })
+      }
+      return respostaJson(200, VIAGEM)
+    })
+    const pagina = await abrir()
+
+    await pagina
+      .findAll('button')
+      .find((b) => b.text() === 'Remover da viagem')!
+      .trigger('click')
+    const dialogo = pagina.findAll('dialog').find((d) => d.text().includes('Remover Bruno Lima'))!
+    await dialogo
+      .findAll('button')
+      .find((b) => b.text() === 'Remover da viagem')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(fetchFalso).toHaveBeenCalledWith(
+      '/api/viagens/42/reservas/77',
+      expect.objectContaining({ method: 'DELETE' }),
+    )
+    const lista = pagina.get('section[aria-labelledby="titulo-passageiros"]')
+    expect(lista.findAll('li')).toHaveLength(0)
+    expect(pagina.text()).not.toContain('Bruno Lima')
   })
 
   it('passageiro não vê a lista de passageiros', async () => {

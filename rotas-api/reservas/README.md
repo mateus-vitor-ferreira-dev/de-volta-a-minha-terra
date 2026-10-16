@@ -1,4 +1,4 @@
-# Reservas
+# Reservas e cancelamentos
 
 Reserva de vagas numa viagem (RF07), confirmada na hora, sem aprovação do motorista (RN06), e os contatos para combinar a viagem (RF08). Gravadas pela migration `V010__criar_tabela_reservas.sql`. Código em `backend/src/main/kotlin/br/com/devoltaaminhaterra/reserva/`.
 
@@ -58,6 +58,7 @@ Cookies: `SESSION` e `XSRF-TOKEN`.
 | 409 | `RESERVA_EXISTENTE` | o passageiro já tem reserva confirmada nesta viagem |
 | 409 | `VIAGEM_PROPRIA` | quem reserva é o motorista da viagem |
 | 409 | `VIAGEM_INDISPONIVEL` | viagem cancelada, que já partiu ou de conta removida |
+| 409 | `PASSAGEIRO_REMOVIDO` | o motorista já tirou este passageiro da viagem |
 | 422 | `WHATSAPP_OBRIGATORIO` | o passageiro não tem WhatsApp no perfil |
 
 Exemplo de 409:
@@ -222,4 +223,86 @@ Lista vazia quando ninguém reservou. Reservas canceladas ou removidas não entr
 
 ```bash
 curl -i -b cookies.txt http://localhost:8080/api/viagens/42/passageiros
+```
+
+---
+
+## GET `/api/usuarios/eu/reservas`
+
+As reservas do usuário logado em viagens que ainda não partiram, da partida mais próxima à mais distante. **Entram também as canceladas e as de quem foi removido**: é pela lista que o passageiro fica sabendo que a viagem foi cancelada ou que o motorista o tirou dela.
+
+| | |
+|---|---|
+| **Acesso** | autenticado |
+
+### Respostas
+
+**200 OK**: lista no formato do [`GET /api/reservas/{id}`](#get-apireservasid). Lista vazia quando não há reservas.
+
+Como o front descreve cada situação:
+
+| `status` | `viagem.status` | Texto na tela |
+|---|---|---|
+| `CONFIRMADA` | `PUBLICADA` | Vaga garantida |
+| `CANCELADA` | `PUBLICADA` | Você cancelou esta reserva |
+| `CANCELADA` | `CANCELADA` | O motorista cancelou esta viagem |
+| `REMOVIDA` | qualquer | O motorista tirou você desta viagem |
+
+### Exemplo com curl
+
+```bash
+curl -i -b cookies.txt http://localhost:8080/api/usuarios/eu/reservas
+```
+
+---
+
+## Cancelamentos
+
+As três rotas abaixo liberam as vagas na hora, porque as vagas livres só contam reservas confirmadas. Todas travam a viagem antes de mudar, como a reserva, para não disputar com quem está reservando naquele instante. Quem não é dono do que tenta cancelar recebe 404, sem a API confirmar que a reserva ou a viagem existe.
+
+Ainda não há aviso por e-mail para a outra pessoa. Por enquanto ela fica sabendo pela lista de reservas (passageiro) ou pela lista de passageiros (motorista). O front pede para avisar pelo WhatsApp.
+
+Cabeçalhos das três: `X-XSRF-TOKEN: {{csrfToken}}`. Cookies: `SESSION` e `XSRF-TOKEN`. Sem corpo.
+
+### POST `/api/reservas/{id}/cancelamento`
+
+O passageiro desiste da reserva. **Acesso:** o passageiro dono.
+
+**200 OK:** a reserva com `status: "CANCELADA"` e os contatos `null`. O passageiro pode reservar a mesma viagem de novo, se ainda houver vaga.
+
+| Status | `codigo` | Quando |
+|---|---|---|
+| 404 | `NAO_ENCONTRADO` | reserva inexistente ou de outra pessoa |
+| 409 | `RESERVA_INATIVA` | a reserva já foi cancelada ou removida |
+| 409 | `VIAGEM_INDISPONIVEL` | "Esta viagem já partiu" |
+
+### DELETE `/api/viagens/{viagemId}/reservas/{reservaId}`
+
+O motorista tira um passageiro da viagem. **Acesso:** o motorista da viagem.
+
+**204 No Content.** A reserva fica `REMOVIDA`, e o passageiro não pode reservar esta viagem de novo: tentar devolve `409 PASSAGEIRO_REMOVIDO`.
+
+| Status | `codigo` | Quando |
+|---|---|---|
+| 404 | `NAO_ENCONTRADO` | viagem de outro motorista, ou reserva que não é desta viagem |
+| 409 | `RESERVA_INATIVA` | a reserva já foi cancelada ou removida |
+| 409 | `VIAGEM_INDISPONIVEL` | "Esta viagem já partiu" |
+
+### POST `/api/viagens/{viagemId}/cancelamento`
+
+O motorista cancela a viagem inteira. **Acesso:** o motorista da viagem.
+
+**200 OK:** a viagem com `status: "CANCELADA"`, no formato do [`GET /api/viagens/{id}`](../viagens/README.md#get-apiviagensid). A viagem sai da busca e de "Minhas viagens", e todas as reservas confirmadas dela ficam `CANCELADA`.
+
+| Status | `codigo` | Quando |
+|---|---|---|
+| 404 | `NAO_ENCONTRADO` | viagem inexistente ou de outro motorista |
+| 409 | `VIAGEM_INDISPONIVEL` | "Esta viagem já foi cancelada" ou "Esta viagem já partiu" |
+
+### Exemplo com curl
+
+```bash
+curl -i -b cookies.txt -X POST http://localhost:8080/api/reservas/77/cancelamento -H "X-XSRF-TOKEN: $TOKEN"
+curl -i -b cookies.txt -X DELETE http://localhost:8080/api/viagens/42/reservas/77 -H "X-XSRF-TOKEN: $TOKEN"
+curl -i -b cookies.txt -X POST http://localhost:8080/api/viagens/42/cancelamento -H "X-XSRF-TOKEN: $TOKEN"
 ```

@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
+import ConfirmarAcao from '@/components/ui/ConfirmarAcao.vue'
 import { descreverVagas } from '@/features/viagens/formatacao'
 import { ErroDaApi } from '@/lib/api'
 import { formatarPartida } from '@/lib/utils/data'
 import { formatarCentavos } from '@/lib/utils/moeda'
 
-import { buscarReserva, type Reserva } from '../api'
+import { buscarReserva, cancelarReserva, type Reserva } from '../api'
 import ChamarNoWhatsApp from '../componentes/ChamarNoWhatsApp.vue'
 import ChavePix from '../componentes/ChavePix.vue'
 import { mensagemParaOMotorista, mensagemParaOPassageiro } from '../mensagens'
+import { descreverSituacao, podeCancelar } from '../situacao'
 
 /**
  * A reserva (wireframe 06). Para o passageiro: valor total, chave Pix com "copiar" e o
@@ -35,6 +37,27 @@ const confirmada = computed(() => reserva.value?.status === 'CONFIRMADA')
 const descricaoDasVagas = computed(() =>
   reserva.value?.vagas === 1 ? '1 vaga reservada' : `${reserva.value?.vagas} vagas reservadas`,
 )
+
+const confirmacao = useTemplateRef<InstanceType<typeof ConfirmarAcao>>('confirmacao')
+const cancelando = ref(false)
+const erroAoCancelar = ref('')
+
+async function cancelar() {
+  if (!reserva.value) return
+  cancelando.value = true
+  erroAoCancelar.value = ''
+  try {
+    reserva.value = await cancelarReserva(reserva.value.id)
+  } catch (falha) {
+    erroAoCancelar.value =
+      falha instanceof ErroDaApi
+        ? falha.message
+        : 'Não foi possível cancelar agora. Confira sua conexão e tente de novo.'
+  } finally {
+    cancelando.value = false
+    confirmacao.value?.fechar()
+  }
+}
 
 onMounted(async () => {
   try {
@@ -80,7 +103,7 @@ onMounted(async () => {
             </svg>
           </span>
           <h2 class="text-[1.5rem] leading-tight font-extrabold text-balance">
-            <template v-if="!confirmada">Esta reserva não está mais confirmada</template>
+            <template v-if="!confirmada">{{ descreverSituacao(reserva) }}</template>
             <template v-else-if="ehMotorista">Reserva de {{ reserva.passageiro.nome }}</template>
             <template v-else>Sua vaga está garantida</template>
           </h2>
@@ -104,7 +127,11 @@ onMounted(async () => {
           <p class="font-semibold text-terra">{{ formatarPartida(reserva.viagem.partidaEm) }}</p>
         </section>
 
-        <section class="grid gap-1 rounded-cartao border border-linha bg-superficie p-5">
+        <!-- Quem cancelou ou saiu da viagem não deve nada: o valor só aparece com a reserva confirmada -->
+        <section
+          v-if="confirmada"
+          class="grid gap-1 rounded-cartao border border-linha bg-superficie p-5"
+        >
           <p class="text-[0.9375rem] text-apoio">
             <template v-if="reserva.valorTotalCentavos === 0">Valor</template>
             <template v-else-if="ehMotorista">Valor a receber</template>
@@ -155,9 +182,28 @@ onMounted(async () => {
           principal
         />
 
-        <RouterLink :to="{ name: 'inicio' }" class="botao-secundario">
-          Voltar para o início
+        <RouterLink
+          :to="{ name: confirmada || ehMotorista ? 'inicio' : 'minhas-reservas' }"
+          class="botao-secundario"
+        >
+          {{ confirmada || ehMotorista ? 'Voltar para o início' : 'Ver minhas reservas' }}
         </RouterLink>
+
+        <!-- Separado das ações do dia a dia, para ninguém cancelar por engano -->
+        <template v-if="!ehMotorista && podeCancelar(reserva)">
+          <AvisoDoFormulario v-if="erroAoCancelar" :mensagem="erroAoCancelar" />
+          <button type="button" class="botao-perigo-contorno mt-4" @click="confirmacao?.abrir()">
+            Cancelar reserva
+          </button>
+          <ConfirmarAcao
+            ref="confirmacao"
+            titulo="Cancelar esta reserva?"
+            :texto="`${reserva.vagas === 1 ? 'A vaga volta' : 'As vagas voltam'} para a viagem e outra pessoa pode reservar. Avise o motorista pelo WhatsApp.`"
+            rotulo-confirmar="Cancelar reserva"
+            :executando="cancelando"
+            @confirmar="cancelar"
+          />
+        </template>
       </template>
 
       <p v-else class="text-center text-apoio" role="status">Carregando a reserva…</p>
