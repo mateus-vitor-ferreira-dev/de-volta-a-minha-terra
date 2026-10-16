@@ -117,11 +117,12 @@ Nenhum. Cookies: `SESSION`.
   "whatsapp": "35999991234",
   "curso": "Engenharia Ambiental",
   "cidadeNatal": { "id": 3149903, "nome": "Perdões", "uf": "MG" },
-  "chavePix": "ana.souza@email.com"
+  "chavePix": "ana.souza@email.com",
+  "consumoKmPorLitro": 12.5
 }
 ```
 
-Campo opcional que a pessoa ainda não preencheu vem como `null` (`fotoUrl`, `whatsapp`, `curso`, `cidadeNatal` e `chavePix`).
+Campo opcional que a pessoa ainda não preencheu vem como `null` (`fotoUrl`, `whatsapp`, `curso`, `cidadeNatal`, `chavePix` e `consumoKmPorLitro`).
 
 | Status | `codigo` | Quando |
 |---|---|---|
@@ -169,7 +170,8 @@ Cookies: `SESSION` e `XSRF-TOKEN`.
   "whatsapp": "35999991234",
   "curso": "Engenharia Ambiental",
   "cidadeNatalId": 3149903,
-  "chavePix": "ana.souza@email.com"
+  "chavePix": "ana.souza@email.com",
+  "consumoKmPorLitro": 12.5
 }
 ```
 
@@ -183,6 +185,7 @@ Todos os campos são opcionais: mande só os que mudaram ou o formulário inteir
 | `curso` | texto | não | texto livre, até 120 caracteres |
 | `cidadeNatalId` | número | não | código do IBGE de uma cidade de `GET /api/cidades` |
 | `chavePix` | texto | não | CPF, e-mail, telefone ou chave aleatória, até 140 caracteres. O formato da chave não é conferido |
+| `consumoKmPorLitro` | número | não | km por litro do carro na estrada, de 1 a 50, com até uma casa decimal (`12.5`). Preenche a calculadora do valor justo ao anunciar |
 
 ### Respostas
 

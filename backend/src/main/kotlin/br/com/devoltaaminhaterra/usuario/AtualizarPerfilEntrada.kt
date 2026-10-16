@@ -1,7 +1,11 @@
 package br.com.devoltaaminhaterra.usuario
 
+import jakarta.validation.constraints.DecimalMax
+import jakarta.validation.constraints.DecimalMin
+import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
+import java.math.BigDecimal
 
 /**
  * Edição do perfil (RF02), no estilo do JSON Merge Patch: campo ausente não muda; `null` ou texto
@@ -57,5 +61,15 @@ class AtualizarPerfilEntrada {
         set(valor) {
             field = valor
             camposInformados += "chavePix"
+        }
+
+    // Na estrada, um carro de passeio faz entre uns 5 e 25 km/l; a faixa larga só barra erro de digitação
+    @field:DecimalMin(value = "1.0", message = "O consumo vai de 1 a 50 km/l")
+    @field:DecimalMax(value = "50.0", message = "O consumo vai de 1 a 50 km/l")
+    @field:Digits(integer = 2, fraction = 1, message = "Use no máximo uma casa decimal, como 12,5")
+    var consumoKmPorLitro: BigDecimal? = null
+        set(valor) {
+            field = valor
+            camposInformados += "consumoKmPorLitro"
         }
 }

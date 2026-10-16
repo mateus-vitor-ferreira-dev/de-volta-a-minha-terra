@@ -90,6 +90,7 @@ class UsuarioService(
         if (entrada.foiInformado("whatsapp")) usuario.whatsapp = textoOuNulo(entrada.whatsapp)
         if (entrada.foiInformado("curso")) usuario.curso = textoOuNulo(entrada.curso)
         if (entrada.foiInformado("chavePix")) usuario.chavePix = textoOuNulo(entrada.chavePix)
+        if (entrada.foiInformado("consumoKmPorLitro")) usuario.consumoKmPorLitro = entrada.consumoKmPorLitro
         if (entrada.foiInformado("cidadeNatalId")) {
             val cidadeNatalId = entrada.cidadeNatalId
             if (cidadeNatalId != null && cidadeRepository.buscarPorId(cidadeNatalId) == null) {

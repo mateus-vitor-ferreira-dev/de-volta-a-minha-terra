@@ -8,6 +8,7 @@ import CampoCidade from '@/components/ui/CampoCidade.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
+import { lerConsumo } from '@/features/viagens/divisao-de-custos'
 import { ErroDaApi } from '@/lib/api'
 import type { CidadeResumo } from '@/lib/cidades'
 import { formatarTelefone, somenteDigitos } from '@/lib/utils/telefone'
@@ -19,13 +20,15 @@ import {
   CURSO_MAXIMO,
   FOTO_URL_MAXIMO,
   NOME_MAXIMO,
+  validarConsumo,
   validarFotoUrl,
   validarNome,
   validarWhatsapp,
 } from '../validacao'
 
 /** Meu perfil (RF02): nome, foto, WhatsApp, curso, cidade natal e, para quem dá carona, a chave Pix. */
-type Campo = 'nome' | 'fotoUrl' | 'whatsapp' | 'curso' | 'cidadeNatal' | 'chavePix'
+type Campo =
+  'nome' | 'fotoUrl' | 'whatsapp' | 'curso' | 'cidadeNatal' | 'chavePix' | 'consumoKmPorLitro'
 
 const sessao = useSessao()
 const router = useRouter()
@@ -38,6 +41,8 @@ const formulario = reactive({
   curso: '',
   cidadeNatal: null as CidadeResumo | null,
   chavePix: '',
+  /** Como a pessoa digitou, com vírgula: "12,5" */
+  consumo: '',
 })
 const errosDosCampos = reactive<Partial<Record<Campo, string>>>({})
 const situacao = ref<'carregando' | 'falha' | 'pronto'>('carregando')
@@ -75,6 +80,8 @@ function preencher(perfil: Perfil) {
   formulario.curso = perfil.curso ?? ''
   formulario.cidadeNatal = perfil.cidadeNatal
   formulario.chavePix = perfil.chavePix ?? ''
+  formulario.consumo =
+    perfil.consumoKmPorLitro === null ? '' : String(perfil.consumoKmPorLitro).replace('.', ',')
 }
 
 async function irParaEntrar() {
@@ -101,6 +108,7 @@ function validar(): boolean {
   errosDosCampos.curso = undefined
   errosDosCampos.cidadeNatal = undefined
   errosDosCampos.chavePix = undefined
+  errosDosCampos.consumoKmPorLitro = validarConsumo(formulario.consumo)
   return Object.values(errosDosCampos).every((erro) => !erro)
 }
 
@@ -133,6 +141,7 @@ async function salvar() {
       curso: formulario.curso.trim(),
       cidadeNatalId: formulario.cidadeNatal?.id ?? null,
       chavePix: formulario.chavePix.trim(),
+      consumoKmPorLitro: lerConsumo(formulario.consumo) ?? null,
     })
     preencher(perfil)
     if (sessao.usuario) sessao.usuario = { ...sessao.usuario, nome: perfil.nome }
@@ -148,6 +157,7 @@ async function salvar() {
       errosDosCampos.whatsapp = erro.campos.whatsapp
       errosDosCampos.curso = erro.campos.curso
       errosDosCampos.chavePix = erro.campos.chavePix
+      errosDosCampos.consumoKmPorLitro = erro.campos.consumoKmPorLitro
       await focarPrimeiroErro()
     } else if (erro.codigo === 'CIDADE_NAO_ENCONTRADA') {
       errosDosCampos.cidadeNatal = 'Escolha a sua cidade na lista'
@@ -266,6 +276,16 @@ async function salvar() {
             autocapitalize="none"
             spellcheck="false"
             :maxlength="CHAVE_PIX_MAXIMO"
+          />
+          <CampoTexto
+            v-model="formulario.consumo"
+            rotulo="Consumo do carro na estrada (km/l)"
+            :erro="errosDosCampos.consumoKmPorLitro"
+            dica="Opcional. Ex.: 12,5. Preenche a calculadora do valor justo ao anunciar."
+            name="consumo"
+            inputmode="decimal"
+            autocomplete="off"
+            maxlength="4"
           />
         </fieldset>
 

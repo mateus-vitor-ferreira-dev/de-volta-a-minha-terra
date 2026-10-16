@@ -37,6 +37,10 @@ import TextoLegal from '../componentes/TextoLegal.vue'
         <strong>Curso e cidade natal (opcionais):</strong> para quem vê a viagem saber quem leva.
       </li>
       <li>
+        <strong>Consumo do carro (motoristas, opcional):</strong> para a calculadora sugerir o valor
+        justo por passageiro.
+      </li>
+      <li>
         <strong>Viagens que você anuncia e reservas que você faz:</strong> para o serviço funcionar.
       </li>
     </ul>
@@ -66,7 +70,7 @@ import TextoLegal from '../componentes/TextoLegal.vue'
         >
         Antes da reserva, ou depois que ela é cancelada, ninguém os vê.
       </li>
-      <li>Seu e-mail só você vê.</li>
+      <li>Seu e-mail e o consumo do seu carro só você vê.</li>
     </ul>
 
     <h2>4. Com quem compartilhamos</h2>
@@ -81,9 +85,10 @@ import TextoLegal from '../componentes/TextoLegal.vue'
       <li>Enquanto sua conta existir, guardamos o perfil, as viagens e as reservas.</li>
       <li>
         <strong>Quando você exclui a conta</strong>, apagamos na hora seu nome, e-mail, WhatsApp,
-        chave Pix, foto e o resto do perfil, encerramos suas sessões em todos os aparelhos e
-        cancelamos as viagens e reservas que ainda não aconteceram. As viagens antigas continuam no
-        histórico de quem viajou com você, <strong>sem nada que identifique você</strong>.
+        chave Pix, foto, consumo do carro e o resto do perfil, encerramos suas sessões em todos os
+        aparelhos e cancelamos as viagens e reservas que ainda não aconteceram. As viagens antigas
+        continuam no histórico de quem viajou com você,
+        <strong>sem nada que identifique você</strong>.
       </li>
       <li>O login expira depois de 7 dias sem uso.</li>
     </ul>

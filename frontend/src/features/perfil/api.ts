@@ -11,6 +11,8 @@ export interface Perfil {
   curso: string | null
   cidadeNatal: CidadeResumo | null
   chavePix: string | null
+  /** Km por litro do carro; preenche a calculadora de divisão de custos */
+  consumoKmPorLitro: number | null
 }
 
 /** Campo ausente não muda; `null` ou texto vazio apaga. */
@@ -21,6 +23,7 @@ export interface AtualizarPerfilEntrada {
   curso?: string | null
   cidadeNatalId?: number | null
   chavePix?: string | null
+  consumoKmPorLitro?: number | null
 }
 
 export function buscarPerfil(): Promise<Perfil> {

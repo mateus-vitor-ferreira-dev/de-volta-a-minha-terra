@@ -11,7 +11,7 @@ versao: 1
 > **Documento simulado**, feito para o trabalho prático de Empreendedorismo em Sistemas de Informação (UFLA, 2026/2). O empreendimento não está constituído e os campos `[a definir]` dependem da formalização simulada ([#47](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/47)). Antes de um lançamento público, estes termos precisariam passar por um advogado, principalmente a cláusula 4 ([requisitos, seção 10](../../docs/requisitos.md#10-riscos): risco de caracterizar transporte remunerado).
 
 > [!NOTE]
-> **No app**, a versão que as pessoas leem e aceitam no cadastro fica em `/termos` (`frontend/src/features/legal/`). Ela é este texto adaptado ao que o MVP faz hoje: sem o aviso por e-mail, o selo de estudante e a calculadora, que ainda não existem, e com a hospedagem na AWS. Ao mudar um dos dois, confira o outro.
+> **No app**, a versão que as pessoas leem e aceitam no cadastro fica em `/termos` (`frontend/src/features/legal/`). Ela é este texto adaptado ao que o MVP faz hoje: sem o aviso por e-mail e o selo de estudante, que ainda não existem, e com a hospedagem na AWS. Ao mudar um dos dois, confira o outro.
 
 **Versão 1 · vigente a partir de [a definir]**
 

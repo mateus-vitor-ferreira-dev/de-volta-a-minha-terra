@@ -686,6 +686,46 @@
           "body": "{\n  \"codigo\": \"NAO_ENCONTRADO\",\n  \"mensagem\": \"Viagem não encontrada\"\n}"
         }
       ]
+    },
+    {
+      "name": "Calcular a divisão de custos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/divisao-de-custos?distanciaKm=300&consumo=12.5&precoCombustivelCentavos=629&pedagiosCentavos=2000&vagas=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "divisao-de-custos"
+          ],
+          "query": [
+            {
+              "key": "distanciaKm",
+              "value": "300"
+            },
+            {
+              "key": "consumo",
+              "value": "12.5"
+            },
+            {
+              "key": "precoCombustivelCentavos",
+              "value": "629"
+            },
+            {
+              "key": "pedagiosCentavos",
+              "value": "2000"
+            },
+            {
+              "key": "vagas",
+              "value": "3"
+            }
+          ]
+        },
+        "description": "Valor justo por passageiro e a conta aberta. Precisa de login. Detalhes: rotas-api/viagens/README.md"
+      }
     }
   ]
 }
