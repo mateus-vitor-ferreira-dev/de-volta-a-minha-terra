@@ -238,7 +238,7 @@ describe('PaginaDetalhesDaViagem', () => {
     expect(pagina.text()).toContain('Você reservou 2 vagas nesta viagem.')
     const link = pagina.findAll('a').find((a) => a.text() === 'Ver minha reserva')
     expect(link?.attributes('href')).toBe('/reservas/77')
-    expect(pagina.find('form').exists()).toBe(false)
+    expect(pagina.text()).not.toContain('Quantas vagas?')
   })
 
   it('motorista vê que a viagem é dele e não pode reservar', async () => {
@@ -246,7 +246,7 @@ describe('PaginaDetalhesDaViagem', () => {
     const pagina = await abrir()
 
     expect(pagina.text()).toContain('Esta viagem é sua')
-    expect(pagina.find('form').exists()).toBe(false)
+    expect(pagina.text()).not.toContain('Quantas vagas?')
     expect(pagina.text()).toContain('Ninguém reservou ainda')
   })
 
@@ -298,10 +298,7 @@ describe('PaginaDetalhesDaViagem', () => {
       .find((d) => d.text().includes('Cancelar esta viagem?'))!
     expect(dialogo.attributes('open')).toBeDefined()
     expect(dialogo.text()).toContain('todas as reservas dela são canceladas')
-    await dialogo
-      .findAll('button')
-      .find((b) => b.text() === 'Cancelar viagem')!
-      .trigger('click')
+    await dialogo.get('form').trigger('submit')
     await flushPromises()
 
     expect(pagina.text()).toContain('Você cancelou esta viagem.')
@@ -332,10 +329,7 @@ describe('PaginaDetalhesDaViagem', () => {
       .find((b) => b.text() === 'Remover da viagem')!
       .trigger('click')
     const dialogo = pagina.findAll('dialog').find((d) => d.text().includes('Remover Bruno Lima'))!
-    await dialogo
-      .findAll('button')
-      .find((b) => b.text() === 'Remover da viagem')!
-      .trigger('click')
+    await dialogo.get('form').trigger('submit')
     await flushPromises()
 
     expect(fetchFalso).toHaveBeenCalledWith(

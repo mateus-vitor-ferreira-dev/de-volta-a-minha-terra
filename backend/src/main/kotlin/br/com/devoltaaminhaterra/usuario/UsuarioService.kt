@@ -15,6 +15,7 @@ class UsuarioService(
     private val usuarioRepository: UsuarioRepository,
     private val cidadeRepository: CidadeRepository,
     private val codificadorDeSenha: PasswordEncoder,
+    private val exclusaoDeContaRepository: ExclusaoDeContaRepository,
     private val relogio: Clock,
 ) {
     /** RF01 e RNF01: cria a conta com o aceite dos termos. O e-mail é guardado em minúsculas. */
@@ -39,6 +40,31 @@ class UsuarioService(
             // dois cadastros com o mesmo e-mail ao mesmo tempo: o índice único barra o segundo
             throw emailJaCadastrado()
         }
+    }
+
+    /**
+     * Exclui a conta a pedido da pessoa: cancela o que ainda ia acontecer, apaga os dados pessoais e
+     * encerra as sessões em todos os aparelhos. Pede a senha, porque não há como desfazer.
+     */
+    @Transactional
+    fun excluirConta(
+        id: Long,
+        senha: String,
+    ) {
+        val usuario = usuarioRepository.buscarAtivoPorId(id) ?: throw naoAutenticado()
+        if (!codificadorDeSenha.matches(senha, usuario.senhaHash)) {
+            throw ErroDeNegocio(
+                HttpStatus.BAD_REQUEST,
+                "DADOS_INVALIDOS",
+                "Confira os campos destacados",
+                mapOf("senha" to "Senha incorreta"),
+            )
+        }
+        val agora = Instant.now(relogio)
+        exclusaoDeContaRepository.cancelarViagensFuturasDoMotorista(id, agora)
+        exclusaoDeContaRepository.cancelarReservasFuturasDoPassageiro(id, agora)
+        exclusaoDeContaRepository.anonimizar(id, agora)
+        exclusaoDeContaRepository.encerrarSessoes(id)
     }
 
     @Transactional(readOnly = true)

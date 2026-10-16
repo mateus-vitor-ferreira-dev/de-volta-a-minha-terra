@@ -44,5 +44,10 @@ onMounted(async () => {
         Minhas viagens
       </RouterLink>
     </nav>
+
+    <footer class="mt-6 flex flex-wrap gap-x-5 text-[0.9375rem]">
+      <RouterLink :to="{ name: 'termos' }" class="link-de-texto">Termos de uso</RouterLink>
+      <RouterLink :to="{ name: 'privacidade' }" class="link-de-texto">Privacidade</RouterLink>
+    </footer>
   </main>
 </template>

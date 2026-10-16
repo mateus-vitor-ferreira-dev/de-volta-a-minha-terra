@@ -13,6 +13,7 @@ import type { CidadeResumo } from '@/lib/cidades'
 import { formatarTelefone, somenteDigitos } from '@/lib/utils/telefone'
 
 import { atualizarPerfil, buscarPerfil, type Perfil } from '../api'
+import SuaConta from '../componentes/SuaConta.vue'
 import {
   CHAVE_PIX_MAXIMO,
   CURSO_MAXIMO,
@@ -294,6 +295,8 @@ async function salvar() {
           Salvar
         </BotaoPrincipal>
       </form>
+
+      <SuaConta v-if="situacao === 'pronto'" />
     </main>
   </div>
 </template>

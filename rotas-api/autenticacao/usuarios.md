@@ -228,3 +228,56 @@ curl -i -b cookies.txt -c cookies.txt \
   -H "X-XSRF-TOKEN: $TOKEN" \
   -d '{"curso":"","cidadeNatalId":3138203}'
 ```
+
+---
+
+## DELETE `/api/usuarios/eu`
+
+Exclui a conta de quem está logado. Não se desfaz, por isso pede a senha.
+
+| | |
+|---|---|
+| **Acesso** | autenticado |
+| **Corpo** | JSON |
+
+### Cabeçalhos
+
+| Cabeçalho | Valor | Obrigatório |
+|---|---|---|
+| `Content-Type` | `application/json` | sim |
+| `X-XSRF-TOKEN` | `{{csrfToken}}` | sim |
+
+Cookies: `SESSION` e `XSRF-TOKEN`.
+
+### Corpo
+
+```json
+{ "senha": "senha-atual" }
+```
+
+### O que acontece
+
+1. As viagens futuras que a pessoa ia dirigir são canceladas, com as reservas confirmadas delas.
+2. As reservas futuras dela como passageira são canceladas e as vagas voltam para as viagens.
+3. Nome, e-mail, WhatsApp, chave Pix, foto, curso e cidades são apagados. O nome vira "Conta excluída", e o e-mail vira um endereço inexistente, o que libera o original para uma conta nova.
+4. Todas as sessões são encerradas, em todos os aparelhos.
+
+A linha do usuário fica no banco: as viagens e reservas antigas continuam no histórico de quem viajou junto, sem dados pessoais.
+
+### Respostas
+
+**204 No Content**, e a sessão atual é encerrada.
+
+| Status | `codigo` | Quando |
+|---|---|---|
+| 400 | `DADOS_INVALIDOS` | senha faltando (`campos.senha`: "Digite sua senha para confirmar") ou errada ("Senha incorreta") |
+| 401 | `NAO_AUTENTICADO` | sem sessão |
+| 403 | `CSRF_INVALIDO` | sem o cabeçalho `X-XSRF-TOKEN` |
+
+### Exemplo com curl
+
+```bash
+curl -i -b cookies.txt -X DELETE http://localhost:8080/api/usuarios/eu \
+  -H "Content-Type: application/json" -H "X-XSRF-TOKEN: $TOKEN" -d '{"senha":"senha-atual"}'
+```
+

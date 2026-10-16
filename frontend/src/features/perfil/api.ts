@@ -30,3 +30,8 @@ export function buscarPerfil(): Promise<Perfil> {
 export function atualizarPerfil(entrada: AtualizarPerfilEntrada): Promise<Perfil> {
   return api<Perfil>('/usuarios/eu', { method: 'PATCH', body: JSON.stringify(entrada) })
 }
+
+/** Exclui a conta de quem está logado e encerra as sessões. A senha confirma o pedido. */
+export function excluirConta(senha: string): Promise<void> {
+  return api<void>('/usuarios/eu', { method: 'DELETE', body: JSON.stringify({ senha }) })
+}

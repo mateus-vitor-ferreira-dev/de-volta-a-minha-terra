@@ -803,6 +803,44 @@
           "body": ""
         }
       ]
+    },
+    {
+      "name": "Excluir a conta",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/eu",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "eu"
+          ]
+        },
+        "description": "Exclui a conta de quem está logado: cancela as próximas viagens e reservas, anonimiza os dados e encerra as sessões. Pede a senha. Detalhes: rotas-api/autenticacao/usuarios.md",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senha\": \"senha-segura\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
     }
   ]
 }
