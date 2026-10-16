@@ -76,10 +76,6 @@ class BuscaDeViagensRepository(
         )
 
     private companion object {
-        /**
-         * Vagas livres da viagem `v`, calculadas aqui e em nenhum outro lugar da busca. Ainda não
-         * há reservas, então são as vagas totais; a reserva (#13) subtrai daqui as confirmadas.
-         */
-        const val VAGAS_LIVRES = "v.vagas_total"
+        const val VAGAS_LIVRES = VagasLivres.SQL
     }
 }

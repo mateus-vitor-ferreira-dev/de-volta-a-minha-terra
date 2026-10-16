@@ -68,7 +68,6 @@ class ViagemConsultaRepository(
             .single()
 
     private fun paraResposta(linha: ResultSet): ViagemResposta {
-        val vagasTotal = linha.getInt("vagas_total")
         val cidadeNatalId = linha.getLong("cidade_natal_id").takeUnless { linha.wasNull() }
         return ViagemResposta(
             id = linha.getLong("id"),
@@ -85,8 +84,8 @@ class ViagemConsultaRepository(
                     linha.getString("destino_uf"),
                 ),
             partidaEm = linha.getTimestamp("partida_em").toInstant(),
-            vagasTotal = vagasTotal,
-            vagasLivres = calcularVagasLivres(vagasTotal),
+            vagasTotal = linha.getInt("vagas_total"),
+            vagasLivres = linha.getInt("vagas_livres"),
             temDivisaoDeCustos = linha.getBoolean("tem_divisao_de_custos"),
             precoCentavos = linha.getInt("preco_centavos"),
             status = StatusViagem.valueOf(linha.getString("status")),
@@ -104,12 +103,6 @@ class ViagemConsultaRepository(
         )
     }
 
-    /**
-     * Único lugar que calcula as vagas livres (glossário: calculadas, nunca gravadas). Ainda não há
-     * reservas, então todas estão livres; a reserva (#13, RF07) passa a subtrair as confirmadas.
-     */
-    private fun calcularVagasLivres(vagasTotal: Int): Int = vagasTotal
-
     private companion object {
         /**
          * Viagem com origem, destino e o que o passageiro pode ver do motorista. Nunca selecione
@@ -117,7 +110,8 @@ class ViagemConsultaRepository(
          */
         val SELECAO_DA_VIAGEM =
             """
-            select v.id, v.partida_em, v.vagas_total, v.tem_divisao_de_custos, v.preco_centavos, v.status,
+            select v.id, v.partida_em, v.vagas_total, ${VagasLivres.SQL} as vagas_livres,
+                   v.tem_divisao_de_custos, v.preco_centavos, v.status,
                    o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
                    d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
                    m.id as motorista_id, m.nome as motorista_nome,

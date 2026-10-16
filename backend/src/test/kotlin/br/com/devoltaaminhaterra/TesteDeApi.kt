@@ -34,7 +34,7 @@ abstract class TesteDeApi {
     @BeforeEach
     fun limparBanco() {
         jdbcTemplate.execute(
-            "truncate table spring_session_attributes, spring_session, viagens, usuarios restart identity",
+            "truncate table spring_session_attributes, spring_session, reservas, viagens, usuarios restart identity",
         )
         relogio.ajustar(Instant.parse("2026-10-01T12:00:00Z"))
     }
