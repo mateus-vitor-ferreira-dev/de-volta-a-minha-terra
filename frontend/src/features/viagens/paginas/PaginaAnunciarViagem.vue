@@ -11,7 +11,7 @@ import { hojeNoFuso } from '@/lib/utils/data'
 import { reaisParaCentavos } from '@/lib/utils/moeda'
 
 import { anunciarViagem } from '../api'
-import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import {
   validarAnuncio,
   VAGAS_MAXIMO,
@@ -149,10 +149,7 @@ async function publicar() {
             Para anunciar, cadastre seu WhatsApp no perfil. É por ele que os passageiros combinam o
             ponto de encontro com você.
           </p>
-          <RouterLink
-            to="/perfil"
-            class="inline-flex min-h-11 items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
-          >
+          <RouterLink to="/perfil" class="link-de-texto">
             {{
               faltaNoPerfil === 'chavePix'
                 ? 'Cadastrar chave Pix no perfil'

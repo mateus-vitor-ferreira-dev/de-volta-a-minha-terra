@@ -6,7 +6,7 @@ import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormul
 import { ErroDaApi } from '@/lib/api'
 
 import { buscarViagem, type Viagem } from '../api'
-import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import ResumoDaViagem from '../componentes/ResumoDaViagem.vue'
 
@@ -70,10 +70,7 @@ onMounted(async () => {
         <!-- RF18: o grupo de WhatsApp é o canal nº 1, então o link vai para lá (wireframe 02) -->
         <CompartilharNoWhatsApp :viagem="viagem" principal mostrar-previa />
 
-        <RouterLink
-          :to="{ name: 'minhas-viagens' }"
-          class="inline-flex min-h-12 items-center justify-center rounded-placa border-2 border-placa-texto px-5 pt-3 pb-2.5 font-bold text-placa-texto transition-colors hover:bg-superficie"
-        >
+        <RouterLink :to="{ name: 'minhas-viagens' }" class="botao-secundario">
           Ver minhas viagens
         </RouterLink>
       </template>

@@ -36,7 +36,8 @@ defineProps<{
       </p>
     </div>
     <p class="text-apoio">
-      {{ viagem.nomeDoMotorista }} · {{ descreverVagas(viagem.vagasLivres) }}
+      {{ viagem.nomeDoMotorista }}, {{ descreverVagas(viagem.vagasLivres) }}
+      {{ viagem.vagasLivres === 1 ? 'livre' : 'livres' }}
     </p>
   </RouterLink>
 </template>

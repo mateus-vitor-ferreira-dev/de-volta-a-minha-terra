@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
+import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import CampoCidade from '@/components/ui/CampoCidade.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
@@ -161,20 +162,7 @@ async function salvar() {
 
 <template>
   <div class="min-h-dvh bg-neblina">
-    <header
-      class="sticky top-0 z-30 border-b border-linha bg-superficie/95 backdrop-blur supports-[backdrop-filter]:bg-superficie/85"
-    >
-      <div class="mx-auto flex min-h-14 max-w-md items-center gap-2 px-2">
-        <RouterLink
-          :to="{ name: 'inicio' }"
-          class="inline-flex size-11 items-center justify-center rounded-placa text-2xl text-apoio hover:text-tinta"
-          aria-label="Voltar para o início"
-        >
-          <span aria-hidden="true">‹</span>
-        </RouterLink>
-        <h1 class="text-lg font-extrabold">Meu perfil</h1>
-      </div>
-    </header>
+    <CabecalhoDaTela titulo="Meu perfil" :voltar-para="{ name: 'inicio' }" />
 
     <main class="mx-auto max-w-md px-4 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))]">
       <p v-if="situacao === 'carregando'" class="py-12 text-center text-apoio" role="status">

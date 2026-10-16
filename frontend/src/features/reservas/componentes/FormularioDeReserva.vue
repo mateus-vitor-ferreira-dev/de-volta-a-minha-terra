@@ -96,12 +96,7 @@ async function reservar() {
         Para reservar, cadastre seu WhatsApp no perfil. É por ele que o motorista combina o ponto de
         encontro com você.
       </p>
-      <RouterLink
-        to="/perfil"
-        class="inline-flex min-h-11 items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
-      >
-        Cadastrar WhatsApp no perfil
-      </RouterLink>
+      <RouterLink to="/perfil" class="link-de-texto"> Cadastrar WhatsApp no perfil </RouterLink>
     </div>
 
     <div v-if="maximo > 1" class="grid gap-1.5">

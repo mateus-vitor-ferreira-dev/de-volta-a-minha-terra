@@ -12,16 +12,16 @@ import {
 
 describe('formatarPartida', () => {
   it('mostra o instante UTC no horário de Brasília', () => {
-    expect(formatarPartida('2026-10-16T20:00:00Z')).toBe('Sexta, 16/10 · 17:00')
+    expect(formatarPartida('2026-10-16T20:00:00Z')).toBe('Sexta, 16/10, às 17:00')
   })
 
   it('volta um dia quando em UTC já é o dia seguinte', () => {
-    expect(formatarPartida('2026-10-17T01:30:00Z')).toBe('Sexta, 16/10 · 22:30')
+    expect(formatarPartida('2026-10-17T01:30:00Z')).toBe('Sexta, 16/10, às 22:30')
   })
 
   it('escreve sábado e domingo sem sufixo', () => {
-    expect(formatarPartida('2026-10-17T15:00:00Z')).toBe('Sábado, 17/10 · 12:00')
-    expect(formatarPartida('2026-10-18T15:00:00Z')).toBe('Domingo, 18/10 · 12:00')
+    expect(formatarPartida('2026-10-17T15:00:00Z')).toBe('Sábado, 17/10, às 12:00')
+    expect(formatarPartida('2026-10-18T15:00:00Z')).toBe('Domingo, 18/10, às 12:00')
   })
 })
 

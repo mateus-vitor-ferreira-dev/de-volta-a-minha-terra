@@ -7,7 +7,7 @@ import { ErroDaApi } from '@/lib/api'
 import { dataParaInstante, descreverDiaDaSemana, formatarDia } from '@/lib/utils/data'
 
 import { buscarViagens, lerBuscaDaQuery, ultimaBusca, type ResultadoDaBusca } from '../busca'
-import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import CartaoViagem from '../componentes/CartaoViagem.vue'
 
 /**
@@ -69,12 +69,7 @@ async function carregar() {
     >
       <template v-if="erro">
         <AvisoDoFormulario :mensagem="erro" />
-        <RouterLink
-          :to="{ name: 'buscar' }"
-          class="inline-flex min-h-12 items-center justify-center rounded-placa bg-placa px-5 pt-3 pb-2.5 font-bold text-white hover:bg-placa-escura"
-        >
-          Fazer nova busca
-        </RouterLink>
+        <RouterLink :to="{ name: 'buscar' }" class="botao-principal"> Fazer nova busca </RouterLink>
       </template>
 
       <p v-else-if="!resultado" class="text-center text-apoio" role="status">Buscando viagens…</p>
@@ -110,12 +105,7 @@ async function carregar() {
           </p>
         </div>
 
-        <RouterLink
-          :to="{ name: 'buscar' }"
-          class="inline-flex min-h-12 items-center justify-center rounded-placa border-2 border-placa-texto px-5 pt-3 pb-2.5 font-bold text-placa-texto hover:bg-superficie"
-        >
-          Mudar a busca
-        </RouterLink>
+        <RouterLink :to="{ name: 'buscar' }" class="botao-secundario"> Mudar a busca </RouterLink>
       </template>
     </main>
   </div>

@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
-import CabecalhoDaTela from '@/features/viagens/componentes/CabecalhoDaTela.vue'
+import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import { descreverVagas } from '@/features/viagens/formatacao'
 import { ErroDaApi } from '@/lib/api'
 import { formatarPartida } from '@/lib/utils/data'
@@ -155,10 +155,7 @@ onMounted(async () => {
           principal
         />
 
-        <RouterLink
-          :to="{ name: 'inicio' }"
-          class="inline-flex min-h-12 items-center justify-center rounded-placa border-2 border-placa-texto px-5 pt-3 pb-2.5 font-bold text-placa-texto transition-colors hover:bg-superficie"
-        >
+        <RouterLink :to="{ name: 'inicio' }" class="botao-secundario">
           Voltar para o início
         </RouterLink>
       </template>

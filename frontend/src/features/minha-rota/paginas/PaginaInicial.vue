@@ -1,35 +1,43 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+
+import { useSessao } from '@/features/autenticacao/composables/useSessao'
+
+/**
+ * Início: as três ações do app. Quem ainda não entrou vê "Entrar" no lugar de "Meu perfil", para
+ * não ser mandado ao login por um link que prometia o perfil.
+ */
+const sessao = useSessao()
+
+onMounted(async () => {
+  try {
+    if (!sessao.usuario) await sessao.carregar()
+  } catch {
+    // Sem conexão: segue como visitante; as telas que exigem login tratam o erro
+  }
+})
 </script>
 
 <template>
-  <main class="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-3 px-4">
-    <h1 class="text-3xl font-bold text-tinta">De volta à minha terra</h1>
+  <main
+    class="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-3 px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
+  >
+    <h1 class="text-3xl font-bold text-balance text-tinta">De volta à minha terra</h1>
     <p class="text-apoio">Caronas entre a cidade onde você estuda e a sua cidade natal.</p>
-    <RouterLink
-      :to="{ name: 'perfil' }"
-      class="inline-flex min-h-11 items-center self-start font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
-    >
+    <RouterLink v-if="sessao.usuario" :to="{ name: 'perfil' }" class="link-de-texto self-start">
       Meu perfil
+    </RouterLink>
+    <RouterLink v-else :to="{ name: 'entrar' }" class="link-de-texto self-start">
+      Entrar
     </RouterLink>
 
     <nav class="mt-4 grid gap-3" aria-label="Viagens">
-      <RouterLink
-        :to="{ name: 'buscar' }"
-        class="inline-flex min-h-12 items-center justify-center rounded-placa bg-placa px-5 pt-3 pb-2.5 font-bold text-white hover:bg-placa-escura"
-      >
-        Buscar carona
-      </RouterLink>
-      <RouterLink
-        :to="{ name: 'anunciar-viagem' }"
-        class="inline-flex min-h-12 items-center justify-center rounded-placa border-2 border-placa-texto px-5 pt-3 pb-2.5 font-bold text-placa-texto hover:bg-superficie"
-      >
+      <RouterLink :to="{ name: 'buscar' }" class="botao-principal">Buscar carona</RouterLink>
+      <RouterLink :to="{ name: 'anunciar-viagem' }" class="botao-secundario">
         Anunciar viagem
       </RouterLink>
-      <RouterLink
-        :to="{ name: 'minhas-viagens' }"
-        class="inline-flex min-h-12 items-center justify-center rounded-placa border-2 border-placa-texto px-5 pt-3 pb-2.5 font-bold text-placa-texto hover:bg-superficie"
-      >
+      <RouterLink :to="{ name: 'minhas-viagens' }" class="botao-secundario">
         Minhas viagens
       </RouterLink>
     </nav>

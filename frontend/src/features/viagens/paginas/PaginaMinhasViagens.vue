@@ -5,7 +5,7 @@ import { RouterLink } from 'vue-router'
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 
 import { listarMinhasViagens, type Viagem } from '../api'
-import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
+import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import ResumoDaViagem from '../componentes/ResumoDaViagem.vue'
 
 /** As próximas viagens que o usuário anunciou. Os passageiros de cada uma ficam nos detalhes. */
@@ -46,10 +46,7 @@ onMounted(async () => {
 
       <div v-else-if="viagens.length === 0" class="grid gap-4 text-center">
         <p class="text-apoio">Você não tem viagens anunciadas para os próximos dias.</p>
-        <RouterLink
-          :to="{ name: 'anunciar-viagem' }"
-          class="inline-flex min-h-12 items-center justify-center rounded-placa bg-placa px-5 pt-3 pb-2.5 font-bold text-white hover:bg-placa-escura"
-        >
+        <RouterLink :to="{ name: 'anunciar-viagem' }" class="botao-principal">
           Anunciar viagem
         </RouterLink>
       </div>

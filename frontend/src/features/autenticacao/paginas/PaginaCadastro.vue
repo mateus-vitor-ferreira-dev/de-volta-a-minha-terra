@@ -171,10 +171,7 @@ async function enviar() {
 
     <p class="text-apoio">
       Já tem conta?
-      <RouterLink
-        :to="{ name: 'entrar', query: route.query }"
-        class="inline-flex min-h-11 items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
-      >
+      <RouterLink :to="{ name: 'entrar', query: route.query }" class="link-de-texto">
         Entrar
       </RouterLink>
     </p>
