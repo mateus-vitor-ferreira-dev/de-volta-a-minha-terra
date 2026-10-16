@@ -1,77 +1,67 @@
-# Produção na Oracle Cloud Always Free
+# Produção na AWS (Free Plan)
 
-Como publicar a imagem única ([ADR 0005](../docs/adr/0005-imagem-unica-sem-vercel.md)) numa VM ARM grátis da Oracle, com Postgres e Caddy na mesma máquina. Custo: **R$ 0**. Tarefa: [#3](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/3).
+Como publicar a imagem única ([ADR 0005](../docs/adr/0005-imagem-unica-sem-vercel.md)) numa EC2 ARM em São Paulo, com Postgres e Caddy na mesma máquina. A máquina é criada por script (`deploy/aws/`), não clicando no console. Custo: **R$ 0** (sai do crédito do Free Plan). Tarefas: [#3](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/3) e [#81](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/81).
 
 | Peça | Escolha |
 |---|---|
-| Máquina | `VM.Standard.A1.Flex` (ARM Ampere), **2 OCPU e 12 GB**, Ubuntu 24.04 |
+| Máquina | EC2 **t4g.small** (ARM Graviton, 2 vCPU, 2 GB + 4 GB de swap), Ubuntu 24.04, disco gp3 de 30 GB |
+| Região | `sa-east-1` (São Paulo) |
+| IP | Elastic IP: não muda quando a máquina reinicia |
 | Domínio | `<ip-com-hífens>.sslip.io`, grátis e sem cadastro |
 | HTTPS | Caddy, com certificado do Let's Encrypt renovado sozinho |
 | Código | `git clone` com uma deploy key só de leitura (o repositório é privado) |
 
-> [!WARNING]
-> **Riscos do plano grátis.** Em 2026 a Oracle reduziu o Always Free de ARM de 4 OCPU/24 GB para **2 OCPU/12 GB** sem aviso. Não passe desse limite: se a conta passar, as VMs ARM podem ser apagadas em 30 dias. A Oracle também pode **recuperar VMs ociosas** de contas grátis (CPU baixa por 7 dias seguidos). Por isso o backup diário do passo 8 não é opcional.
+O plano B, se a AWS falhar, é a [Oracle Always Free](oracle.md): o mesmo compose, só muda onde a máquina é criada.
+
+> [!IMPORTANT]
+> **Como o Free Plan funciona.** A conta nova ganha **US$ 100 de crédito** (mais até US$ 100 fazendo as atividades sugeridas no console) e **nunca é cobrada no cartão** enquanto continuar no Free Plan: quando o crédito ou o prazo acaba, a conta é suspensa, não cobrada. A conta **fecha 6 meses depois de criada** (para uma conta de outubro de 2026, em abril de 2027, depois do pitch de 01/12). **Não clique em "Upgrade to paid plan"**. Gasto estimado: menos de US$ 25 por mês (máquina, disco e IP público), bem dentro do crédito.
 
 ## 1. Criar a conta
 
-1. Cadastre-se em [oracle.com/cloud/free](https://www.oracle.com/cloud/free/). A Oracle pede um **cartão de crédito só para verificar a identidade**. O Always Free não cobra nada enquanto a conta continuar no plano Free (não clique em "Upgrade to Pay As You Go").
-2. **Região de origem (home region):** ela não muda depois. **São Paulo** costuma ficar sem vaga para ARM; se a criação da VM falhar por falta de capacidade, não há como trocar a região. Escolha a região com calma (São Paulo e Vinhedo são as do Brasil; uma região dos EUA, como Ashburn, costuma ter mais vaga, com ~150 ms de latência).
-3. Use o e-mail de um integrante que vá cuidar do servidor até 01/12 e registre no grupo quem é.
+1. Cadastre-se em [aws.amazon.com/free](https://aws.amazon.com/free/) e escolha o **Free plan** quando a AWS perguntar o plano. O cartão é pedido só para verificar a identidade.
+2. Use o e-mail de um integrante que vá cuidar do servidor até 01/12 e registre no grupo quem é.
+3. Ative o **MFA** do usuário root (canto superior direito → Security credentials → Assign MFA device). É a conta que segura a produção.
+4. No console, deixe a região em **South America (São Paulo)**.
 
-## 2. Criar a VM
+## 2. Instalar a AWS CLI e entrar
 
-No console: **Compute → Instances → Create instance**.
-
-| Campo | Valor |
-|---|---|
-| Name | `devolta` |
-| Image | **Canonical Ubuntu 24.04** (a versão aarch64 aparece sozinha com o shape ARM) |
-| Shape | **Ampere → VM.Standard.A1.Flex**, **2 OCPU, 12 GB** |
-| Networking | Crie uma VCN nova com sub-rede **pública** e marque **Assign a public IPv4 address** |
-| SSH keys | Envie a sua chave pública (`~/.ssh/id_ed25519.pub`) |
-| Boot volume | 50 GB (o grátis vai até 200 GB no total) |
-
-Se aparecer **"Out of capacity"**, tente outro *availability domain* (AD-1, AD-2, AD-3) ou tente de novo mais tarde. Anote o **IP público** da VM.
-
-## 3. Abrir as portas 80 e 443
-
-São **dois** firewalls, e os dois precisam liberar.
-
-**Na Oracle:** Networking → Virtual Cloud Networks → a VCN → Security Lists → Default Security List → **Add Ingress Rules**:
-
-| Source CIDR | Protocolo | Porta de destino |
-|---|---|---|
-| `0.0.0.0/0` | TCP | 80 |
-| `0.0.0.0/0` | TCP | 443 |
-
-**No Ubuntu da Oracle**, que já vem com regras de `iptables` bloqueando tudo menos o SSH:
+No seu computador (Linux):
 
 ```bash
-ssh ubuntu@<IP>
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
-sudo netfilter-persistent save
+curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscli.zip
+unzip -q /tmp/awscli.zip -d /tmp && /tmp/aws/install -i ~/.local/aws-cli -b ~/.local/bin
+aws --version                     # aws-cli/2.x
+aws login --region sa-east-1      # abre o navegador e usa a sessão do console, sem chave de acesso no disco
+aws sts get-caller-identity       # mostra o número da conta
 ```
 
-## 4. Instalar o Docker
+Se o `aws login` não existir na sua versão, atualize a CLI. Não crie chave de acesso do root.
+
+## 3. Criar o servidor
 
 ```bash
-sudo apt update && sudo apt upgrade -y
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker ubuntu
-exit                                  # saia e entre de novo para o grupo docker valer
+deploy/aws/criar-servidor.sh
+```
+
+O script cria, nesta ordem, e reaproveita o que já existir:
+
+1. a **chave SSH** `devolta`, a partir da sua `~/.ssh/id_ed25519.pub`;
+2. o **security group** `devolta`: portas 80 e 443 abertas, porta 22 só para o seu IP atual;
+3. a **EC2 t4g.small** com Ubuntu 24.04 ARM, `CpuCredits=standard` (a t4g vem em `unlimited`, que cobra à parte quando a CPU fica alta por muito tempo) e IMDSv2 obrigatório;
+4. o **Elastic IP**, associado à máquina.
+
+No primeiro boot, o [`user-data.sh`](aws/user-data.sh) cria 4 GB de swap e instala o Docker. No fim, o script mostra o IP e o `DOMINIO` para o passo 5.
+
+```bash
+ssh ubuntu@<IP> cloud-init status --wait     # espere "status: done"
 ssh ubuntu@<IP> docker run --rm hello-world
 ```
 
-Ative as atualizações de segurança automáticas:
+Se o seu IP mudar (internet de casa costuma mudar) e o SSH parar de responder, rode o script de novo: ele só libera a porta 22 para o IP novo. Se a AWS disser que o tipo não existe na zona escolhida, rode com outra zona: `ZONA=sa-east-1c deploy/aws/criar-servidor.sh`.
 
-```bash
-sudo apt install -y unattended-upgrades && sudo dpkg-reconfigure -plow unattended-upgrades
-```
+## 4. Clonar o repositório (deploy key)
 
-## 5. Clonar o repositório (deploy key)
-
-Na VM, gere uma chave só para o deploy:
+Na máquina, gere uma chave só para o deploy:
 
 ```bash
 ssh-keygen -t ed25519 -C "deploy devolta" -f ~/.ssh/deploy_devolta -N ""
@@ -88,7 +78,7 @@ EOF
 git clone --branch develop git@github.com:mateus-vitor-ferreira-dev/de-volta-a-minha-terra.git ~/devolta
 ```
 
-## 6. Configurar e subir
+## 5. Configurar e subir
 
 ```bash
 cd ~/devolta
@@ -96,26 +86,28 @@ cp deploy/.env.example deploy/.env
 nano deploy/.env
 ```
 
-- `DOMINIO`: o IP com hífens + `.sslip.io`. Para o IP `129.146.10.20`, fica `129-146-10-20.sslip.io`.
+- `DOMINIO`: o que o script mostrou. Para o IP `54.232.10.20`, fica `54-232-10-20.sslip.io`.
 - `DATABASE_PASSWORD`: gere com `openssl rand -base64 24`.
+- `JAVA_TOOL_OPTIONS=-Xmx640m`: **descomente**. Com 2 GB, a JVM precisa dividir a RAM com o Postgres e o Caddy.
 
 ```bash
 docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build --wait
 ```
 
-O primeiro build compila o front e o back **na própria VM** (é ARM, então a imagem sai ARM) e leva uns 10 minutos. Os seguintes usam cache.
+O primeiro build compila o front e o back **na própria máquina** (é ARM, então a imagem sai ARM). Com 2 GB ele usa o swap e leva uns 15 minutos. Os seguintes usam cache.
 
-## 7. Conferir
+## 6. Conferir
 
 ```bash
 curl -s https://<DOMINIO>/actuator/health        # {"status":"UP"}
 docker compose -f deploy/compose.yml ps           # app, db e caddy "healthy"/"running"
 docker compose -f deploy/compose.yml logs -f app  # se algo der errado
+free -h                                           # memória e swap em uso
 ```
 
-Abra `https://<DOMINIO>` no celular. Se o certificado falhar, quase sempre é porta 80 ou 443 fechada (passo 3): o Let's Encrypt precisa alcançar a porta 80.
+Abra `https://<DOMINIO>` no celular. Se o certificado falhar, quase sempre é a porta 80 fechada no security group: o Let's Encrypt precisa alcançá-la.
 
-## 8. Backup diário do Postgres
+## 7. Backup diário do Postgres
 
 ```bash
 mkdir -p ~/backups
@@ -128,11 +120,11 @@ Acrescente (backup às 4h, guarda 14 dias):
 0 4 * * * cd ~/devolta && docker compose -f deploy/compose.yml exec -T db pg_dump -U postgres devolta | gzip > ~/backups/devolta-$(date +\%F).sql.gz && find ~/backups -name '*.sql.gz' -mtime +14 -delete
 ```
 
-Antes dos testes da E4, copie um backup para fora da VM (`scp ubuntu@<IP>:~/backups/*.gz .`): se a Oracle recuperar a máquina, o backup dentro dela vai junto.
+Antes dos testes da E4 e antes de a conta fechar, copie um backup para fora da máquina (`scp ubuntu@<IP>:~/backups/*.gz .`): se a conta for suspensa, o disco vai junto.
 
 Para restaurar: `gunzip -c arquivo.sql.gz | docker compose -f deploy/compose.yml exec -T db psql -U postgres devolta`.
 
-## 9. Publicar uma versão nova
+## 8. Publicar uma versão nova
 
 ```bash
 cd ~/devolta && git pull
@@ -141,3 +133,21 @@ docker image prune -f
 ```
 
 O Flyway aplica as migrations novas na subida. Publique a partir da `develop` até a release `v1.0.0` (#22); depois, da `main`.
+
+## 9. Acompanhar o crédito
+
+No console: **Billing and Cost Management → Free plan**. Lá aparecem o crédito restante e quantos dias faltam para a conta fechar. Confira uma vez por semana. Se o crédito cair rápido, algo fora do script foi criado (`aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name]'` lista as máquinas).
+
+## 10. Desmontar
+
+Depois da entrega final, ou para recomeçar do zero:
+
+```bash
+export AWS_REGION=sa-east-1
+INSTANCIA=$(aws ec2 describe-instances --filters Name=tag:Name,Values=devolta Name=instance-state-name,Values=running,stopped --query 'Reservations[0].Instances[0].InstanceId' --output text)
+ALOCACAO=$(aws ec2 describe-addresses --filters Name=tag:Name,Values=devolta --query 'Addresses[0].AllocationId' --output text)
+aws ec2 terminate-instances --instance-ids "$INSTANCIA" && aws ec2 wait instance-terminated --instance-ids "$INSTANCIA"
+aws ec2 release-address --allocation-id "$ALOCACAO"    # Elastic IP solto continua gastando crédito
+aws ec2 delete-security-group --group-name devolta
+aws ec2 delete-key-pair --key-name devolta
+```
