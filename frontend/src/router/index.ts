@@ -62,6 +62,13 @@ const router = createRouter({
       props: true,
       meta: { exigeLogin: true },
     },
+    {
+      path: '/reservas/:id(\\d+)',
+      name: 'reserva',
+      component: () => import('@/features/reservas/paginas/PaginaReservaConfirmada.vue'),
+      props: true,
+      meta: { exigeLogin: true },
+    },
   ],
 })
 

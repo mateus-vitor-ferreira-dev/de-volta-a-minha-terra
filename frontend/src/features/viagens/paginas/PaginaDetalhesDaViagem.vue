@@ -5,6 +5,8 @@ import { RouterLink, useRoute } from 'vue-router'
 import AvatarDaPessoa from '@/components/ui/AvatarDaPessoa.vue'
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
+import { buscarMinhaReserva, type Reserva } from '@/features/reservas/api'
+import FormularioDeReserva from '@/features/reservas/componentes/FormularioDeReserva.vue'
 import { ErroDaApi } from '@/lib/api'
 import { formatarCidade } from '@/lib/cidades'
 import { formatarPartida } from '@/lib/utils/data'
@@ -14,9 +16,10 @@ import { buscarViagem, type Viagem } from '../api'
 import CabecalhoDaTela from '../componentes/CabecalhoDaTela.vue'
 import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import { verificarDisponibilidade, type Disponibilidade } from '../disponibilidade'
+import { descreverVagas } from '../formatacao'
 
 /**
- * Detalhes da viagem (RF06, wireframe 05). Pública: é o que abre o link mandado no grupo (RF18),
+ * Detalhes da viagem (RF06, wireframe 05) e a reserva (RF07). Pública: é o que abre o link mandado no grupo (RF18),
  * e quem chega por ele ainda pode não ter conta. Nunca mostra WhatsApp nem Pix (RN07).
  */
 const props = defineProps<{
@@ -27,6 +30,8 @@ const route = useRoute()
 const sessao = useSessao()
 
 const viagem = ref<Viagem | null>(null)
+/** Reserva de quem está logado nesta viagem: em vez de reservar de novo, mostra a que já tem */
+const minhaReserva = ref<Reserva | null>(null)
 const erro = ref<'nao-encontrada' | 'falha' | null>(null)
 const sessaoVerificada = ref(false)
 
@@ -68,7 +73,24 @@ async function carregarViagem() {
   }
 }
 
-onMounted(() => Promise.all([carregarViagem(), verificarSessao()]))
+async function carregarMinhaReserva() {
+  if (!viagem.value || !sessao.usuario || ehMotorista.value) return
+  try {
+    minhaReserva.value = (await buscarMinhaReserva(viagem.value.id)) ?? null
+  } catch {
+    // Sem a reserva, a tela oferece reservar; se ela existir, a API responde RESERVA_EXISTENTE
+  }
+}
+
+async function recarregar() {
+  await carregarViagem()
+  await carregarMinhaReserva()
+}
+
+onMounted(async () => {
+  await Promise.all([carregarViagem(), verificarSessao()])
+  await carregarMinhaReserva()
+})
 </script>
 
 <template>
@@ -152,8 +174,24 @@ onMounted(() => Promise.all([carregarViagem(), verificarSessao()]))
           </div>
         </dl>
 
+        <div
+          v-if="minhaReserva"
+          class="grid gap-2 rounded-placa border-2 border-placa/40 bg-placa/8 px-4 py-3"
+          role="status"
+        >
+          <p class="font-bold text-placa-texto">
+            Você reservou {{ descreverVagas(minhaReserva.vagas) }} nesta viagem.
+          </p>
+          <RouterLink
+            :to="{ name: 'reserva', params: { id: minhaReserva.id } }"
+            class="inline-flex min-h-11 items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
+          >
+            Ver minha reserva
+          </RouterLink>
+        </div>
+
         <p
-          v-if="avisoDeIndisponivel"
+          v-else-if="avisoDeIndisponivel"
           class="rounded-placa border-2 border-terra/40 bg-terra/8 px-4 py-3 font-bold text-terra"
           role="status"
         >
@@ -191,18 +229,7 @@ onMounted(() => Promise.all([carregarViagem(), verificarSessao()]))
               Reservar vaga
             </RouterLink>
 
-            <!--
-              A reserva de verdade (RF07) chega com a #13: este botão passa a reservar e levar à
-              confirmação com o WhatsApp e o Pix do motorista.
-            -->
-            <button
-              v-else
-              type="button"
-              disabled
-              class="inline-flex min-h-12 cursor-not-allowed items-center justify-center rounded-placa border-2 border-linha bg-superficie px-5 pt-3 pb-2.5 text-[1.0625rem] font-bold text-apoio"
-            >
-              Reserva em breve
-            </button>
+            <FormularioDeReserva v-else :viagem="viagem" @viagem-mudou="recarregar" />
           </template>
 
           <CompartilharNoWhatsApp :viagem="viagem" />
