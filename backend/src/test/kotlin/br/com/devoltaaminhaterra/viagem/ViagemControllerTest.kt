@@ -74,6 +74,20 @@ class ViagemControllerTest : TesteDeApi() {
     }
 
     @Test
+    fun `motorista sem WhatsApp no perfil devolve 422 e nao publica, mesmo na carona gratuita`() {
+        val sessao = entrarComo(whatsapp = null)
+
+        anunciar(sessao, anuncio()).andExpect {
+            status { isUnprocessableContent() }
+            jsonPath("$.codigo") { value("WHATSAPP_OBRIGATORIO") }
+        }
+        anunciar(sessao, anuncio(temDivisaoDeCustos = false, precoCentavos = null)).andExpect {
+            jsonPath("$.codigo") { value("WHATSAPP_OBRIGATORIO") }
+        }
+        assertEquals(0, viagemRepository.count())
+    }
+
+    @Test
     fun `viagem gratuita nao exige chave Pix e ignora o valor enviado`() {
         val sessao = entrarComo(chavePix = null)
 
@@ -306,9 +320,15 @@ class ViagemControllerTest : TesteDeApi() {
     private fun entrarComo(
         email: String = "ana@email.com",
         chavePix: String? = "chave-pix-ficticia",
+        whatsapp: String? = "35900000000",
     ): Cookie {
         val sessao = cadastrar(email = email).cookieDeSessao()
-        jdbcTemplate.update("update usuarios set chave_pix = ? where email = ?", chavePix, email)
+        jdbcTemplate.update(
+            "update usuarios set chave_pix = ?, whatsapp = ? where email = ?",
+            chavePix,
+            whatsapp,
+            email,
+        )
         return sessao
     }
 

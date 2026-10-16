@@ -83,7 +83,76 @@ class ReservaConsultaRepository(
             ).param("id", passageiroId)
             .query(Boolean::class.java)
             .single()
+
+    /**
+     * Os dados de contato da reserva (RF08): quem reservou e como pagar e falar com o motorista.
+     * Quem chama decide se pode mostrar (RN07). Campo em branco do perfil sai como `null`.
+     */
+    fun buscarContatos(reservaId: Long): ContatosDaReserva =
+        jdbcClient
+            .sql(
+                """
+                select p.id as passageiro_id, p.nome as passageiro_nome,
+                       nullif(trim(p.foto_url), '') as passageiro_foto_url,
+                       nullif(trim(p.whatsapp), '') as passageiro_whatsapp,
+                       nullif(trim(m.whatsapp), '') as motorista_whatsapp,
+                       case when v.tem_divisao_de_custos then nullif(trim(m.chave_pix), '') end as motorista_chave_pix
+                from reservas r
+                join viagens v on v.id = r.viagem_id
+                join usuarios p on p.id = r.passageiro_id
+                join usuarios m on m.id = v.motorista_id
+                where r.id = :id
+                """.trimIndent(),
+            ).param("id", reservaId)
+            .query { linha, _ ->
+                ContatosDaReserva(
+                    passageiroId = linha.getLong("passageiro_id"),
+                    passageiroNome = linha.getString("passageiro_nome"),
+                    passageiroFotoUrl = linha.getString("passageiro_foto_url"),
+                    passageiroWhatsapp = linha.getString("passageiro_whatsapp"),
+                    motoristaWhatsapp = linha.getString("motorista_whatsapp"),
+                    motoristaChavePix = linha.getString("motorista_chave_pix"),
+                )
+            }.single()
+
+    /** Passageiros confirmados da viagem, na ordem em que reservaram (RF08). */
+    fun listarPassageirosConfirmados(viagemId: Long): List<PassageiroDaViagem> =
+        jdbcClient
+            .sql(
+                """
+                select r.id as reserva_id, r.vagas, p.id, p.nome,
+                       nullif(trim(p.foto_url), '') as foto_url,
+                       nullif(trim(p.whatsapp), '') as whatsapp
+                from reservas r
+                join usuarios p on p.id = r.passageiro_id
+                where r.viagem_id = :viagemId and r.status = 'CONFIRMADA'
+                order by r.criado_em, r.id
+                """.trimIndent(),
+            ).param("viagemId", viagemId)
+            .query { linha, _ ->
+                PassageiroDaViagem(
+                    reservaId = linha.getLong("reserva_id"),
+                    vagas = linha.getInt("vagas"),
+                    passageiro =
+                        PassageiroResposta(
+                            id = linha.getLong("id"),
+                            nome = linha.getString("nome"),
+                            fotoUrl = linha.getString("foto_url"),
+                            whatsapp = linha.getString("whatsapp"),
+                        ),
+                )
+            }.list()
 }
+
+/** Contatos das duas pontas de uma reserva, antes de decidir o que mostrar. */
+data class ContatosDaReserva(
+    val passageiroId: Long,
+    val passageiroNome: String,
+    val passageiroFotoUrl: String?,
+    val passageiroWhatsapp: String?,
+    val motoristaWhatsapp: String?,
+    val motoristaChavePix: String?,
+)
 
 /** A viagem travada, com o que decide se a reserva cabe. */
 data class ViagemParaReservar(
