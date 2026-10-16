@@ -5,14 +5,14 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
 
 /**
  * Conta de quem usa a plataforma. Motorista e passageiro são papéis do mesmo usuário.
  *
- * A cidade de estudo (RF10) e o consumo do carro (RF11) entram no mapeamento junto com as suas
- * funcionalidades.
+ * A cidade de estudo entra no mapeamento junto com a página inicial que usa a rota da pessoa.
  */
 @Entity
 @Table(name = "usuarios")
@@ -39,6 +39,9 @@ class Usuario(
     var cidadeNatalId: Long? = null
 
     var chavePix: String? = null
+
+    /** Quantos km o carro faz por litro, para a calculadora sugerir o valor justo por passageiro. */
+    var consumoKmPorLitro: BigDecimal? = null
 
     var tentativasLoginFalhas: Short = 0
 

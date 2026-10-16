@@ -1,6 +1,7 @@
 package br.com.devoltaaminhaterra.usuario
 
 import br.com.devoltaaminhaterra.cidade.CidadeResposta
+import java.math.BigDecimal
 
 /**
  * Perfil completo do próprio usuário (RF02). Traz WhatsApp e chave Pix porque quem lê é o dono;
@@ -15,6 +16,8 @@ data class PerfilResposta(
     val curso: String?,
     val cidadeNatal: CidadeResposta?,
     val chavePix: String?,
+    /** Km por litro do carro; preenche a calculadora de divisão de custos ao anunciar */
+    val consumoKmPorLitro: BigDecimal?,
 ) {
     companion object {
         fun de(
@@ -29,6 +32,7 @@ data class PerfilResposta(
             curso = usuario.curso,
             cidadeNatal = cidadeNatal,
             chavePix = usuario.chavePix,
+            consumoKmPorLitro = usuario.consumoKmPorLitro,
         )
     }
 }

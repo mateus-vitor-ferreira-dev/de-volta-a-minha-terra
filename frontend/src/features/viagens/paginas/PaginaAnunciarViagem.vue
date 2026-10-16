@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
@@ -8,9 +8,11 @@ import CampoTexto from '@/components/ui/CampoTexto.vue'
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 import { ErroDaApi } from '@/lib/api'
 import { hojeNoFuso } from '@/lib/utils/data'
-import { reaisParaCentavos } from '@/lib/utils/moeda'
+import { buscarPerfil } from '@/features/perfil/api'
+import { formatarCentavos, reaisParaCentavos } from '@/lib/utils/moeda'
 
 import { anunciarViagem } from '../api'
+import CalculadoraDeDivisao from '../componentes/CalculadoraDeDivisao.vue'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import {
   validarAnuncio,
@@ -38,6 +40,45 @@ const aviso = ref('')
 /** O que falta no perfil para publicar: a chave Pix (com divisão de custos) ou o WhatsApp */
 const faltaNoPerfil = ref<'chavePix' | 'whatsapp' | null>(null)
 const publicando = ref(false)
+
+/** Consumo do carro guardado no perfil, para a calculadora já começar preenchida */
+const consumoDoPerfil = ref<number | null>(null)
+/** O valor justo que a calculadora chegou; `null` se ela não foi usada ou está incompleta */
+const valorSugerido = ref<number | null>(null)
+/**
+ * Acima do custo calculado, o primeiro "Publicar" só avisa: cobrar mais que o custo pode virar
+ * transporte remunerado. O segundo publica, porque a decisão continua sendo do motorista.
+ */
+const confirmouValorAcima = ref(false)
+const avisoDoValor = useTemplateRef<HTMLElement>('avisoDoValor')
+
+const valorAcimaDoSugerido = computed(() => {
+  const centavos = reaisParaCentavos(formulario.valor)
+  return (
+    formulario.temDivisaoDeCustos &&
+    valorSugerido.value !== null &&
+    centavos !== undefined &&
+    centavos > valorSugerido.value
+  )
+})
+
+watch(
+  () => [formulario.valor, valorSugerido.value],
+  () => (confirmouValorAcima.value = false),
+)
+
+function usarValorSugerido(centavos: number) {
+  formulario.valor = (centavos / 100).toFixed(2).replace('.', ',')
+  erros.precoCentavos = undefined
+}
+
+onMounted(async () => {
+  try {
+    consumoDoPerfil.value = (await buscarPerfil()).consumoKmPorLitro
+  } catch {
+    // Sem o perfil, a calculadora só começa vazia
+  }
+})
 const hoje = hojeNoFuso()
 
 const caixaDeAviso = useTemplateRef<InstanceType<typeof AvisoDoFormulario>>('caixaDeAviso')
@@ -86,6 +127,13 @@ async function publicar() {
   mostrarErros(validarAnuncio(formulario, hoje))
   if (Object.values(erros).some(Boolean)) {
     await focarPrimeiroErro()
+    return
+  }
+
+  if (valorAcimaDoSugerido.value && !confirmouValorAcima.value) {
+    confirmouValorAcima.value = true
+    await nextTick()
+    avisoDoValor.value?.focus()
     return
   }
 
@@ -265,6 +313,25 @@ async function publicar() {
             required
           />
 
+          <div
+            v-if="valorAcimaDoSugerido"
+            ref="avisoDoValor"
+            tabindex="-1"
+            :role="confirmouValorAcima ? 'alert' : 'status'"
+            class="rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem] font-semibold"
+          >
+            Este valor passa do custo calculado, de
+            {{ formatarCentavos(valorSugerido!) }} por passageiro. A carona serve só para dividir
+            custos: cobrar mais pode caracterizar transporte remunerado.
+          </div>
+
+          <CalculadoraDeDivisao
+            :vagas="formulario.vagasTotal"
+            :consumo-do-perfil="consumoDoPerfil"
+            @sugestao="valorSugerido = $event"
+            @usar="usarValorSugerido"
+          />
+
           <p
             class="flex gap-3 rounded-placa border-l-4 border-terra bg-superficie px-4 py-3 text-[0.9375rem]"
           >
@@ -291,7 +358,9 @@ async function publicar() {
           :carregando="publicando"
           texto-carregando="Publicando"
         >
-          Publicar viagem
+          {{
+            valorAcimaDoSugerido && confirmouValorAcima ? 'Publicar mesmo assim' : 'Publicar viagem'
+          }}
         </BotaoPrincipal>
       </form>
     </main>

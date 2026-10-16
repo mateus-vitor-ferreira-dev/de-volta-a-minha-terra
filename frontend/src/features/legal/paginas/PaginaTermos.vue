@@ -58,6 +58,10 @@ import TextoLegal from '../componentes/TextoLegal.vue'
         transporte remunerado irregular, e a responsabilidade é do motorista.
       </li>
       <li>
+        A calculadora do anúncio sugere o valor justo a partir da distância, do consumo do carro e
+        dos preços do combustível e dos pedágios, e avisa quando o valor anunciado passa dele.
+      </li>
+      <li>
         O pagamento é feito <strong>direto do passageiro para o motorista</strong>, pelo Pix, fora
         do app. O app não intermedeia, não garante e não estorna pagamentos.
       </li>

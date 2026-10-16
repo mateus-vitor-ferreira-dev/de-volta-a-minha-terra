@@ -1,3 +1,4 @@
+import { lerConsumo } from '@/features/viagens/divisao-de-custos'
 import { somenteDigitos } from '@/lib/utils/telefone'
 
 /** Regras do formulário de perfil (RF02). O servidor revalida tudo; aqui é só para avisar antes. */
@@ -25,5 +26,14 @@ export function validarFotoUrl(fotoUrl: string): string | undefined {
   const limpo = fotoUrl.trim()
   if (!limpo) return undefined
   if (!/^https?:\/\/\S+$/.test(limpo)) return 'Cole um link que comece com https://'
+  return undefined
+}
+
+/** Opcional. Km por litro na estrada, com até uma casa decimal (12,5). */
+export function validarConsumo(consumo: string): string | undefined {
+  if (!consumo.trim()) return undefined
+  const valor = lerConsumo(consumo)
+  if (valor === undefined) return 'Digite o consumo como 12,5'
+  if (valor < 1 || valor > 50) return 'O consumo vai de 1 a 50 km/l'
   return undefined
 }

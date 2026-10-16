@@ -326,3 +326,58 @@ Detalhes de uma viagem (RF06): rota, partida, vagas livres, valor e quem leva. �
 ```bash
 curl -i http://localhost:8080/api/viagens/42
 ```
+
+---
+
+## GET `/api/divisao-de-custos`
+
+O valor justo por passageiro e a conta aberta: o custo do trajeto (combustível e pedágios) dividido por todos no carro, **motorista incluído**.
+
+```
+(distância ÷ consumo × preço do litro + pedágios) ÷ (vagas + 1)
+```
+
+Tudo em centavos, arredondado ao centavo mais próximo (meio centavo sobe). O front faz a mesma conta enquanto a pessoa digita (`frontend/src/features/viagens/divisao-de-custos.ts`); as duas têm os mesmos casos de teste.
+
+| | |
+|---|---|
+| **Acesso** | autenticado |
+
+### Parâmetros
+
+| Parâmetro | Tipo | Obrigatório | Regras |
+|---|---|---|---|
+| `distanciaKm` | inteiro | sim | de 1 a 5.000 |
+| `consumo` | número | sim | km/l, de 1 a 50 |
+| `precoCombustivelCentavos` | inteiro | sim | preço do litro, de 100 a 2.000 (R$ 1,00 a R$ 20,00) |
+| `pedagiosCentavos` | inteiro | não | total do trajeto, de 0 a 100.000; sem ele, conta zero |
+| `vagas` | inteiro | sim | de 1 a 6 |
+
+### Respostas
+
+**200 OK** para `distanciaKm=300&consumo=12.5&precoCombustivelCentavos=629&pedagiosCentavos=2000&vagas=3`:
+
+```json
+{
+  "litros": 24.0,
+  "combustivelCentavos": 15096,
+  "pedagiosCentavos": 2000,
+  "totalCentavos": 17096,
+  "pessoas": 4,
+  "valorPorPessoaCentavos": 4274
+}
+```
+
+| Status | `codigo` | Quando |
+|---|---|---|
+| 400 | `DADOS_INVALIDOS` | parâmetro faltando ou fora da faixa. Veja `campos` |
+| 401 | `NAO_AUTENTICADO` | sem sessão |
+
+Na tela de anunciar, um valor por passageiro acima do sugerido mostra um aviso, e o primeiro "Publicar" só avisa de novo. O segundo publica: a API não recusa o valor, porque a decisão é do motorista.
+
+### Exemplo com curl
+
+```bash
+curl -i -b cookies.txt "http://localhost:8080/api/divisao-de-custos?distanciaKm=300&consumo=12.5&precoCombustivelCentavos=629&pedagiosCentavos=2000&vagas=3"
+```
+
