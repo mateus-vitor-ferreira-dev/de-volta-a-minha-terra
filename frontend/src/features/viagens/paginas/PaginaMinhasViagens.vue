@@ -55,12 +55,25 @@ onMounted(async () => {
       </div>
 
       <ul v-else class="grid gap-3">
-        <li
-          v-for="viagem in viagens"
-          :key="viagem.id"
-          class="rounded-cartao border border-linha bg-superficie p-4"
-        >
-          <ResumoDaViagem :viagem="viagem" />
+        <li v-for="viagem in viagens" :key="viagem.id">
+          <RouterLink
+            :to="{ name: 'viagem', params: { id: viagem.id } }"
+            class="flex items-center gap-3 rounded-cartao border border-linha bg-superficie p-4 transition-colors hover:border-placa-texto"
+          >
+            <ResumoDaViagem :viagem="viagem" class="min-w-0 flex-1" />
+            <svg
+              viewBox="0 0 24 24"
+              class="size-5 shrink-0 text-apoio"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </RouterLink>
         </li>
       </ul>
     </main>

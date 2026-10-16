@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import java.time.Duration
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 /** O relógio dos testes começa em 2026-10-01T12:00:00Z, 9h no horário de Brasília. */
 class ViagemControllerTest : TesteDeApi() {
@@ -217,7 +218,57 @@ class ViagemControllerTest : TesteDeApi() {
     }
 
     @Test
-    fun `resumo da viagem e publico e nao expoe WhatsApp nem Pix`() {
+    fun `detalhes da viagem abrem sem login e trazem o motorista`() {
+        val sessao = entrarComo()
+        jdbcTemplate.update(
+            "update usuarios set foto_url = ?, curso = ?, cidade_natal_id = ?",
+            "https://exemplo.com/ana.jpg",
+            "Engenharia Agrícola",
+            GUAPE,
+        )
+        anunciar(sessao, anuncio(data = "2026-10-16", hora = "17:00", vagasTotal = 3, precoCentavos = 2500))
+        val viagem = viagemRepository.findAll().single()
+
+        mockMvc.get("/api/viagens/${viagem.id}").andExpect {
+            status { isOk() }
+            jsonPath("$.id") { value(viagem.id!!.toInt()) }
+            jsonPath("$.origem.nome") { value("Lavras") }
+            jsonPath("$.destino.nome") { value("Guapé") }
+            jsonPath("$.partidaEm") { value("2026-10-16T20:00:00Z") }
+            jsonPath("$.vagasTotal") { value(3) }
+            // Sem reservas ainda (#13), todas as vagas estão livres
+            jsonPath("$.vagasLivres") { value(3) }
+            jsonPath("$.temDivisaoDeCustos") { value(true) }
+            jsonPath("$.precoCentavos") { value(2500) }
+            jsonPath("$.status") { value("PUBLICADA") }
+            jsonPath("$.motorista.id") { value(viagem.motoristaId.toInt()) }
+            jsonPath("$.motorista.nome") { value("Ana Souza") }
+            jsonPath("$.motorista.fotoUrl") { value("https://exemplo.com/ana.jpg") }
+            jsonPath("$.motorista.curso") { value("Engenharia Agrícola") }
+            jsonPath("$.motorista.cidadeNatal.id") { value(GUAPE) }
+            jsonPath("$.motorista.cidadeNatal.nome") { value("Guapé") }
+            jsonPath("$.motorista.cidadeNatal.uf") { value("MG") }
+        }
+    }
+
+    @Test
+    fun `curso cidade natal e foto que o motorista nao preencheu vem nulos`() {
+        val sessao = entrarComo()
+        jdbcTemplate.update("update usuarios set curso = '   ', foto_url = null, cidade_natal_id = null")
+        anunciar(sessao, anuncio())
+        val id = viagemRepository.findAll().single().id
+
+        mockMvc.get("/api/viagens/$id").andExpect {
+            status { isOk() }
+            jsonPath("$.motorista.nome") { value("Ana Souza") }
+            jsonPath("$.motorista.fotoUrl") { value(null) }
+            jsonPath("$.motorista.curso") { value(null) }
+            jsonPath("$.motorista.cidadeNatal") { value(null) }
+        }
+    }
+
+    @Test
+    fun `detalhes da viagem nunca trazem WhatsApp nem Pix do motorista`() {
         val sessao = entrarComo(chavePix = "ana-pix-ficticia")
         jdbcTemplate.update("update usuarios set whatsapp = '35999990000'")
         anunciar(sessao, anuncio())
@@ -228,12 +279,16 @@ class ViagemControllerTest : TesteDeApi() {
                 .get("/api/viagens/$id")
                 .andExpect {
                     status { isOk() }
-                    jsonPath("$.destino.nome") { value("Guapé") }
+                    jsonPath("$.motorista.whatsapp") { doesNotExist() }
+                    jsonPath("$.motorista.chavePix") { doesNotExist() }
+                    jsonPath("$.motorista.email") { doesNotExist() }
                 }.andReturn()
                 .response.contentAsString
-        assertEquals(false, corpo.contains("ana-pix-ficticia"))
-        assertEquals(false, corpo.contains("35999990000"))
-        assertEquals(false, corpo.contains("ana@email.com"))
+        // RN07: nem a chave, nem o valor, em lugar nenhum da resposta
+        assertFalse(corpo.contains("whatsapp", ignoreCase = true))
+        assertFalse(corpo.contains("pix", ignoreCase = true))
+        assertFalse(corpo.contains("35999990000"))
+        assertFalse(corpo.contains("ana@email.com"))
     }
 
     @Test

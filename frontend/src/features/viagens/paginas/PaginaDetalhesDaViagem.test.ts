@@ -1,0 +1,157 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+
+import type { Viagem } from '../api'
+import PaginaDetalhesDaViagem from './PaginaDetalhesDaViagem.vue'
+
+const VIAGEM: Viagem = {
+  id: 42,
+  origem: { id: 3138203, nome: 'Lavras', uf: 'MG' },
+  destino: { id: 3128105, nome: 'Guapé', uf: 'MG' },
+  partidaEm: '2099-10-16T20:00:00Z',
+  vagasTotal: 3,
+  vagasLivres: 2,
+  temDivisaoDeCustos: true,
+  precoCentavos: 2500,
+  status: 'PUBLICADA',
+  motorista: {
+    id: 7,
+    nome: 'Ana Souza',
+    fotoUrl: null,
+    curso: 'Engenharia Agrícola',
+    cidadeNatal: { id: 3128105, nome: 'Guapé', uf: 'MG' },
+  },
+}
+
+function respostaJson(status: number, corpo: unknown): Response {
+  return new Response(JSON.stringify(corpo), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+const fetchFalso = vi.fn<typeof fetch>()
+
+/** A API responde a viagem e, para /usuarios/eu, quem está logado (ou 401). */
+function responder(viagem: Viagem | null, usuarioLogado: { id: number } | null = null) {
+  fetchFalso.mockImplementation(async (entrada) => {
+    const url = String(entrada)
+    if (url === '/api/usuarios/eu') {
+      return usuarioLogado
+        ? respostaJson(200, { ...usuarioLogado, nome: 'Bruno', email: 'bruno@email.com' })
+        : respostaJson(401, { codigo: 'NAO_AUTENTICADO' })
+    }
+    return viagem
+      ? respostaJson(200, viagem)
+      : respostaJson(404, { codigo: 'NAO_ENCONTRADO', mensagem: 'Viagem não encontrada' })
+  })
+}
+
+async function abrir() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', name: 'inicio', component: { template: '<p />' } },
+      { path: '/entrar', name: 'entrar', component: { template: '<p />' } },
+      {
+        path: '/viagens/:id(\\d+)',
+        name: 'viagem',
+        component: PaginaDetalhesDaViagem,
+        props: true,
+      },
+    ],
+  })
+  await router.push('/viagens/42')
+  const pagina = mount(PaginaDetalhesDaViagem, {
+    props: { id: '42' },
+    global: { plugins: [createPinia(), router] },
+  })
+  await flushPromises()
+  return pagina
+}
+
+describe('PaginaDetalhesDaViagem', () => {
+  beforeEach(() => vi.stubGlobal('fetch', fetchFalso))
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    fetchFalso.mockReset()
+  })
+
+  it('mostra rota, motorista, vagas livres e valor, sem WhatsApp nem Pix', async () => {
+    responder(VIAGEM)
+    const texto = (await abrir()).text()
+
+    expect(texto).toContain('Lavras')
+    expect(texto).toContain('Guapé')
+    expect(texto).toContain('Ana Souza')
+    expect(texto).toContain('Engenharia Agrícola')
+    expect(texto).toContain('De: Guapé (MG)')
+    expect(texto).toContain('2 de 3')
+    expect(texto).toContain('R$ 25,00')
+    expect(texto).toContain('WhatsApp e Pix do motorista aparecem depois da reserva.')
+  })
+
+  it('omite curso e cidade natal que o motorista não preencheu', async () => {
+    responder({ ...VIAGEM, motorista: { ...VIAGEM.motorista, curso: null, cidadeNatal: null } })
+    const texto = (await abrir()).text()
+
+    expect(texto).toContain('Ana Souza')
+    expect(texto).not.toContain('De:')
+    expect(texto).not.toContain('null')
+  })
+
+  it('mostra "Carona gratuita" quando não há divisão de custos', async () => {
+    responder({ ...VIAGEM, temDivisaoDeCustos: false, precoCentavos: 0 })
+
+    expect((await abrir()).text()).toContain('Carona gratuita')
+  })
+
+  it('sem login, "Reservar vaga" leva ao login e volta para a viagem', async () => {
+    responder(VIAGEM)
+    const pagina = await abrir()
+
+    const reservar = pagina.findAll('a').find((link) => link.text() === 'Reservar vaga')
+    expect(reservar?.attributes('href')).toBe('/entrar?voltarPara=/viagens/42')
+  })
+
+  it('com login, o botão de reservar espera a reserva (#13)', async () => {
+    responder(VIAGEM, { id: 9 })
+    const pagina = await abrir()
+
+    const botao = pagina.get('button[disabled]')
+    expect(botao.text()).toBe('Reserva em breve')
+    expect(pagina.text()).not.toContain('Reservar vaga')
+  })
+
+  it('viagem lotada avisa e não oferece reserva', async () => {
+    responder({ ...VIAGEM, vagasLivres: 0 })
+    const pagina = await abrir()
+
+    expect(pagina.text()).toContain('Esta viagem está lotada')
+    expect(pagina.text()).toContain('0 de 3')
+    expect(pagina.text()).not.toContain('Reservar vaga')
+    expect(pagina.find('button').exists()).toBe(false)
+  })
+
+  it('compartilha no WhatsApp com a mensagem e o link desta viagem', async () => {
+    responder(VIAGEM)
+    const pagina = await abrir()
+
+    const compartilhar = pagina.get('a[href^="https://wa.me/?text="]')
+    expect(compartilhar.text()).toContain('Compartilhar no WhatsApp')
+    const mensagem = new URL(compartilhar.attributes('href')!).searchParams.get('text')
+    expect(mensagem).toContain('Vou de Lavras para Guapé')
+    expect(mensagem).toContain(`${window.location.origin}/viagens/42`)
+  })
+
+  it('viagem inexistente mostra uma mensagem amigável', async () => {
+    responder(null)
+    const pagina = await abrir()
+
+    expect(pagina.text()).toContain('Viagem não encontrada')
+    expect(pagina.text()).toContain('Ir para o início')
+  })
+})

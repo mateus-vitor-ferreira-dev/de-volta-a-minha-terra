@@ -53,7 +53,7 @@ Com divisão de custos, o motorista precisa ter **chave Pix** cadastrada no perf
 
 ### Respostas
 
-**201 Created**
+**201 Created**: a viagem publicada, no formato do [`GET /api/viagens/{id}`](#get-apiviagensid) (campos explicados lá).
 
 ```json
 {
@@ -62,8 +62,17 @@ Com divisão de custos, o motorista precisa ter **chave Pix** cadastrada no perf
   "destino": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
   "partidaEm": "2026-10-16T20:00:00Z",
   "vagasTotal": 3,
+  "vagasLivres": 3,
   "temDivisaoDeCustos": true,
-  "precoCentavos": 2500
+  "precoCentavos": 2500,
+  "status": "PUBLICADA",
+  "motorista": {
+    "id": 7,
+    "nome": "Ana Souza",
+    "fotoUrl": null,
+    "curso": "Engenharia Agrícola",
+    "cidadeNatal": { "id": 3128105, "nome": "Guapé", "uf": "MG" }
+  }
 }
 ```
 
@@ -230,8 +239,17 @@ Nenhum. Cookie: `SESSION`.
     "destino": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
     "partidaEm": "2026-10-16T20:00:00Z",
     "vagasTotal": 3,
+    "vagasLivres": 3,
     "temDivisaoDeCustos": true,
-    "precoCentavos": 2500
+    "precoCentavos": 2500,
+    "status": "PUBLICADA",
+    "motorista": {
+      "id": 7,
+      "nome": "Ana Souza",
+      "fotoUrl": null,
+      "curso": "Engenharia Agrícola",
+      "cidadeNatal": { "id": 3128105, "nome": "Guapé", "uf": "MG" }
+    }
   }
 ]
 ```
@@ -250,12 +268,12 @@ curl -i -b cookies.txt http://localhost:8080/api/viagens/minhas
 
 ## GET `/api/viagens/{id}`
 
-Resumo de uma viagem: rota, partida, vagas e valor. **Não** traz WhatsApp nem Pix do motorista (RN07). Os detalhes completos (motorista, vagas restantes) chegam com o RF06.
+Detalhes de uma viagem (RF06): rota, partida, vagas livres, valor e quem leva. É o que a tela de detalhes mostra e o que abre o link compartilhado no WhatsApp (RF18), por isso é público. **Nunca** traz e-mail, WhatsApp nem Pix do motorista (RN07): esses só aparecem para quem tem reserva confirmada.
 
 | | |
 |---|---|
 | **Acesso** | público |
-| **Requisitos** | RF03, RN07 |
+| **Requisitos** | RF06, RF18, RN07 |
 | **Corpo** | nenhum |
 
 ### Parâmetros
@@ -266,7 +284,34 @@ Resumo de uma viagem: rota, partida, vagas e valor. **Não** traz WhatsApp nem P
 
 ### Respostas
 
-**200 OK**: o mesmo formato da resposta do `POST`.
+**200 OK**
+
+```json
+{
+  "id": 42,
+  "origem": { "id": 3138203, "nome": "Lavras", "uf": "MG" },
+  "destino": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
+  "partidaEm": "2026-10-16T20:00:00Z",
+  "vagasTotal": 3,
+  "vagasLivres": 3,
+  "temDivisaoDeCustos": true,
+  "precoCentavos": 2500,
+  "status": "PUBLICADA",
+  "motorista": {
+    "id": 7,
+    "nome": "Ana Souza",
+    "fotoUrl": "https://exemplo.com/ana.jpg",
+    "curso": "Engenharia Agrícola",
+    "cidadeNatal": { "id": 3128105, "nome": "Guapé", "uf": "MG" }
+  }
+}
+```
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `vagasLivres` | número | calculado, nunca gravado: `vagasTotal` menos as reservas confirmadas. Enquanto a reserva (RF07) não existe, é igual a `vagasTotal`. `0` = lotada |
+| `status` | texto | `PUBLICADA`, `CANCELADA` ou `CONCLUIDA` |
+| `motorista.fotoUrl`, `motorista.curso`, `motorista.cidadeNatal` | texto / objeto ou `null` | `null` quando o motorista não preencheu no perfil; a tela omite o campo |
 
 | Status | `codigo` | Quando |
 |---|---|---|

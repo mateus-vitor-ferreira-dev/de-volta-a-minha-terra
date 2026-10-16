@@ -4,8 +4,8 @@ import br.com.devoltaaminhaterra.cidade.CidadeResposta
 import java.time.Instant
 
 /**
- * Resumo público da viagem. Não leva WhatsApp nem Pix do motorista (RN07): esses dados só saem para
- * quem tem reserva confirmada.
+ * Viagem como qualquer pessoa vê (RF06): rota, partida, vagas, valor e quem leva. Não leva WhatsApp
+ * nem Pix do motorista (RN07): esses dados só saem para quem tem reserva confirmada.
  */
 data class ViagemResposta(
     val id: Long,
@@ -13,6 +13,22 @@ data class ViagemResposta(
     val destino: CidadeResposta,
     val partidaEm: Instant,
     val vagasTotal: Int,
+    /** Calculadas, nunca gravadas: veja `ViagemConsultaRepository.calcularVagasLivres`. */
+    val vagasLivres: Int,
     val temDivisaoDeCustos: Boolean,
     val precoCentavos: Int,
+    val status: StatusViagem,
+    val motorista: MotoristaResposta,
+)
+
+/**
+ * O que o passageiro vê de quem leva, para escolher por afinidade (RF06). Foto, curso e cidade natal
+ * vêm `null` quando o motorista não preencheu. Sem e-mail, WhatsApp nem Pix (RN07).
+ */
+data class MotoristaResposta(
+    val id: Long,
+    val nome: String,
+    val fotoUrl: String?,
+    val curso: String?,
+    val cidadeNatal: CidadeResposta?,
 )

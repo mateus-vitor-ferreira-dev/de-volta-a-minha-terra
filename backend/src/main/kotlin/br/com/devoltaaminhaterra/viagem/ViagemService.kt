@@ -81,7 +81,7 @@ class ViagemService(
         return buscarPorId(viagem.id!!)
     }
 
-    /** Resumo público da viagem, sem WhatsApp nem Pix (RN07). */
+    /** Detalhes públicos da viagem (RF06), sem WhatsApp nem Pix (RN07). */
     @Transactional(readOnly = true)
     fun buscarPorId(id: Long): ViagemResposta =
         viagemConsultaRepository.buscarPorId(id)

@@ -59,6 +59,13 @@ export function descreverDiaDaSemana(data: string): string {
   return `${semana === 'sábado' || semana === 'domingo' ? 'no' : 'na'} ${semana}`
 }
 
+/** "sexta, 16/10, às 17:00": a partida no meio de uma frase, como na mensagem do WhatsApp. */
+export function formatarPartidaNaFrase(instante: string | Date): string {
+  const data = new Date(instante)
+  const semana = diaDaSemana.format(data).split('-')[0] ?? ''
+  return `${semana}, ${diaEMes.format(data)}, às ${horaEMinuto.format(data)}`
+}
+
 /** A data de hoje em Brasília, no formato do input de data ("2026-10-16"). */
 export function hojeNoFuso(agora: Date = new Date()): string {
   return dataIso.format(agora)
