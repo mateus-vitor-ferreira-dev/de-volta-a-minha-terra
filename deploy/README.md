@@ -4,7 +4,7 @@ Como publicar a imagem única ([ADR 0005](../docs/adr/0005-imagem-unica-sem-verc
 
 | Peça | Escolha |
 |---|---|
-| Máquina | EC2 **t4g.small** (ARM Graviton, 2 vCPU, 2 GB + 4 GB de swap), Ubuntu 24.04, disco gp3 de 30 GB |
+| Máquina | EC2 **t4g.small** (ARM Graviton, 2 vCPU, 2 GB + 4 GB de swap), Ubuntu 24.04, disco gp3 de 20 GB |
 | Região | `sa-east-1` (São Paulo) |
 | IP | Elastic IP: não muda quando a máquina reinicia |
 | Domínio | `<ip-com-hífens>.sslip.io`, grátis e sem cadastro |

@@ -9,7 +9,7 @@ export AWS_REGION=${AWS_REGION:-sa-east-1} AWS_PAGER=""
 
 NOME=devolta
 TIPO=${TIPO:-t4g.small}
-DISCO_GB=30
+DISCO_GB=20
 CHAVE_SSH=${CHAVE_SSH:-$HOME/.ssh/id_ed25519.pub}
 AMI_UBUNTU=/aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id
 AQUI=$(cd "$(dirname "$0")" && pwd)
