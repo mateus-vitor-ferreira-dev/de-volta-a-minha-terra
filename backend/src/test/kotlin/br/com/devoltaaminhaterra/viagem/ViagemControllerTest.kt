@@ -236,7 +236,7 @@ class ViagemControllerTest : TesteDeApi() {
             jsonPath("$.destino.nome") { value("Guapé") }
             jsonPath("$.partidaEm") { value("2026-10-16T20:00:00Z") }
             jsonPath("$.vagasTotal") { value(3) }
-            // Sem reservas ainda (#13), todas as vagas estão livres
+            // Sem reservas, todas as vagas estão livres
             jsonPath("$.vagasLivres") { value(3) }
             jsonPath("$.temDivisaoDeCustos") { value(true) }
             jsonPath("$.precoCentavos") { value(2500) }

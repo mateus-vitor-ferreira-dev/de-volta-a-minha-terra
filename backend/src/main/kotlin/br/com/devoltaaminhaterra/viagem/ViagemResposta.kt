@@ -13,7 +13,7 @@ data class ViagemResposta(
     val destino: CidadeResposta,
     val partidaEm: Instant,
     val vagasTotal: Int,
-    /** Calculadas, nunca gravadas: veja `ViagemConsultaRepository.calcularVagasLivres`. */
+    /** Calculadas, nunca gravadas: veja `VagasLivres`. */
     val vagasLivres: Int,
     val temDivisaoDeCustos: Boolean,
     val precoCentavos: Int,

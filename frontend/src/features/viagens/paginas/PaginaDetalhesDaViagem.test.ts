@@ -55,6 +55,8 @@ async function abrir() {
     routes: [
       { path: '/', name: 'inicio', component: { template: '<p />' } },
       { path: '/entrar', name: 'entrar', component: { template: '<p />' } },
+      { path: '/perfil', name: 'perfil', component: { template: '<p />' } },
+      { path: '/reservas/:id', name: 'reserva', component: { template: '<p />' } },
       {
         path: '/viagens/:id(\\d+)',
         name: 'viagem',
@@ -69,7 +71,34 @@ async function abrir() {
     global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
-  return pagina
+  return Object.assign(pagina, { router })
+}
+
+/** Como `responder`, mas o POST da reserva devolve `respostaDaReserva`. */
+function responderComReserva(
+  respostaDaReserva: () => Response,
+  viagens: Viagem[] = [VIAGEM],
+  minhaReserva: { id: number; vagas: number } | null = null,
+) {
+  let carregamentos = 0
+  fetchFalso.mockImplementation(async (entrada, opcoes) => {
+    const url = String(entrada)
+    if (url === '/api/usuarios/eu') {
+      return respostaJson(200, { id: 9, nome: 'Bruno', email: 'bruno@email.com' })
+    }
+    if (url === '/api/viagens/42/reservas' && opcoes?.method === 'POST') return respostaDaReserva()
+    if (url === '/api/viagens/42/reservas/minha') {
+      return minhaReserva ? respostaJson(200, minhaReserva) : new Response(null, { status: 204 })
+    }
+    if (url === '/api/viagens/42') {
+      return respostaJson(200, viagens[Math.min(carregamentos++, viagens.length - 1)])
+    }
+    return respostaJson(200, {})
+  })
+}
+
+function pedidosDeReserva() {
+  return fetchFalso.mock.calls.filter(([url]) => String(url) === '/api/viagens/42/reservas')
 }
 
 describe('PaginaDetalhesDaViagem', () => {
@@ -117,13 +146,93 @@ describe('PaginaDetalhesDaViagem', () => {
     expect(reservar?.attributes('href')).toBe('/entrar?voltarPara=/viagens/42')
   })
 
-  it('com login, o botão de reservar espera a reserva (#13)', async () => {
-    responder(VIAGEM, { id: 9 })
+  it('com login, reserva 1 vaga e leva à reserva confirmada', async () => {
+    responderComReserva(() => respostaJson(201, { id: 77 }))
     const pagina = await abrir()
 
-    const botao = pagina.get('button[disabled]')
-    expect(botao.text()).toBe('Reserva em breve')
-    expect(pagina.text()).not.toContain('Reservar vaga')
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    const [, opcoes] = pedidosDeReserva()[0]!
+    expect(JSON.parse(String(opcoes?.body))).toEqual({ vagas: 1 })
+    expect(pagina.router.currentRoute.value.fullPath).toBe('/reservas/77')
+  })
+
+  it('escolhe quantas vagas até o limite das livres e mostra o total', async () => {
+    responderComReserva(() => respostaJson(201, { id: 77 }))
+    const pagina = await abrir()
+
+    const mais = pagina.get('button[aria-label="Uma vaga a mais"]')
+    await mais.trigger('click')
+    await mais.trigger('click')
+
+    // 2 vagas livres: não passa de 2
+    expect(pagina.get('output').text()).toBe('2')
+    expect(mais.attributes('disabled')).toBeDefined()
+    expect(pagina.text()).toMatch(/R\$\s50,00/)
+    expect(pagina.get('button[type="submit"]').text()).toBe('Reservar 2 vagas')
+
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+    expect(JSON.parse(String(pedidosDeReserva()[0]![1]?.body))).toEqual({ vagas: 2 })
+  })
+
+  it('com 1 vaga livre não mostra a escolha de quantidade', async () => {
+    responderComReserva(() => respostaJson(201, { id: 77 }), [{ ...VIAGEM, vagasLivres: 1 }])
+    const pagina = await abrir()
+
+    expect(pagina.text()).not.toContain('Quantas vagas?')
+    expect(pagina.get('button[type="submit"]').text()).toBe('Reservar vaga')
+  })
+
+  it('quando outra pessoa leva a vaga antes, avisa e recarrega a viagem', async () => {
+    responderComReserva(
+      () =>
+        respostaJson(409, {
+          codigo: 'SEM_VAGAS',
+          mensagem: 'Não há vagas suficientes: a viagem lotou',
+        }),
+      [VIAGEM, { ...VIAGEM, vagasLivres: 0 }],
+    )
+    const pagina = await abrir()
+
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(pagina.text()).toContain('Esta viagem está lotada')
+    expect(pagina.text()).toContain('0 de 3')
+    expect(pagina.router.currentRoute.value.fullPath).toBe('/viagens/42')
+  })
+
+  it('sem WhatsApp no perfil, leva a cadastrar antes de reservar', async () => {
+    responderComReserva(() =>
+      respostaJson(422, { codigo: 'WHATSAPP_OBRIGATORIO', mensagem: 'Cadastre seu WhatsApp' }),
+    )
+    const pagina = await abrir()
+
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    const link = pagina.findAll('a').find((a) => a.text() === 'Cadastrar WhatsApp no perfil')
+    expect(link?.attributes('href')).toBe('/perfil')
+  })
+
+  it('quem já reservou vê a reserva em vez do botão de reservar', async () => {
+    responderComReserva(() => respostaJson(201, { id: 77 }), [VIAGEM], { id: 77, vagas: 2 })
+    const pagina = await abrir()
+
+    expect(pagina.text()).toContain('Você reservou 2 vagas nesta viagem.')
+    const link = pagina.findAll('a').find((a) => a.text() === 'Ver minha reserva')
+    expect(link?.attributes('href')).toBe('/reservas/77')
+    expect(pagina.find('form').exists()).toBe(false)
+  })
+
+  it('motorista vê que a viagem é dele e não pode reservar', async () => {
+    responder(VIAGEM, { id: 7 })
+    const pagina = await abrir()
+
+    expect(pagina.text()).toContain('Esta viagem é sua')
+    expect(pagina.find('form').exists()).toBe(false)
   })
 
   it('viagem lotada avisa e não oferece reserva', async () => {
