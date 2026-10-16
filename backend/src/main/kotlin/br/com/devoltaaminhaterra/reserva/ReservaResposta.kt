@@ -4,11 +4,12 @@ import br.com.devoltaaminhaterra.viagem.ViagemResposta
 import java.time.Instant
 
 /**
- * Reserva como o passageiro e o motorista da viagem veem (RF07, RF08). `valorTotalCentavos` é
+ * Reserva como o passageiro e o motorista da viagem veem. `valorTotalCentavos` é
  * vagas × valor por passageiro, 0 na carona gratuita.
  *
- * Os contatos só saem enquanto a reserva está confirmada (RN07): é ela que faz das duas pessoas
- * participantes da mesma viagem.
+ * Os contatos só saem enquanto a reserva está confirmada: é ela que faz das duas pessoas
+ * participantes da mesma viagem. Quem cancelou ou foi removido não deve continuar com o telefone
+ * e o Pix do outro.
  */
 data class ReservaResposta(
     val id: Long,
@@ -23,7 +24,7 @@ data class ReservaResposta(
     val viagem: ViagemResposta,
 )
 
-/** Passageiro como o motorista vê (RF08). `whatsapp` é `null` se a reserva não está confirmada. */
+/** Passageiro como o motorista vê. `whatsapp` é `null` se a reserva não está confirmada. */
 data class PassageiroResposta(
     val id: Long,
     val nome: String,
@@ -32,7 +33,8 @@ data class PassageiroResposta(
 )
 
 /**
- * Como pagar e falar com o motorista (RF08, RN01). `chavePix` é `null` na carona gratuita; os dois
+ * Como pagar e falar com o motorista, já que tudo isso acontece fora do app. `chavePix` é `null`
+ * na carona gratuita, que não tem o que pagar; os dois
  * podem vir `null` se o motorista apagou o dado do perfil depois de anunciar.
  */
 data class ContatoDoMotorista(
@@ -40,7 +42,7 @@ data class ContatoDoMotorista(
     val chavePix: String?,
 )
 
-/** Um passageiro confirmado na lista que o motorista vê da própria viagem (RF08). */
+/** Um passageiro confirmado na lista que o motorista vê da própria viagem. */
 data class PassageiroDaViagem(
     val reservaId: Long,
     val vagas: Int,

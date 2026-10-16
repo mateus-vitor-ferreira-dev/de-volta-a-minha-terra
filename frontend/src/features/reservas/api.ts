@@ -3,7 +3,7 @@ import { api } from '@/lib/api'
 
 export type StatusReserva = 'CONFIRMADA' | 'CANCELADA' | 'REMOVIDA'
 
-/** Quem reservou, como o motorista vê (RF08). `whatsapp` é `null` se a reserva não está confirmada. */
+/** Quem reservou, como o motorista vê. `whatsapp` é `null` se a reserva não está confirmada. */
 export interface Passageiro {
   id: number
   nome: string
@@ -12,7 +12,7 @@ export interface Passageiro {
 }
 
 /**
- * Como pagar e falar com o motorista (RF08). `chavePix` é `null` na carona gratuita; os dois podem
+ * Como pagar e falar com o motorista. `chavePix` é `null` na carona gratuita; os dois podem
  * vir `null` se o motorista apagou o dado do perfil depois de anunciar.
  */
 export interface ContatoDoMotorista {
@@ -20,7 +20,10 @@ export interface ContatoDoMotorista {
   chavePix: string | null
 }
 
-/** Reserva de vagas (RF07, RF08). Detalhes em rotas-api/reservas/. */
+/**
+ * Reserva de vagas, com o que as duas pessoas precisam para combinar a viagem. Detalhes em
+ * rotas-api/reservas/.
+ */
 export interface Reserva {
   id: number
   vagas: number
@@ -29,12 +32,12 @@ export interface Reserva {
   valorTotalCentavos: number
   criadoEm: string
   passageiro: Passageiro
-  /** `null` quando a reserva não está mais confirmada (RN07) */
+  /** `null` quando a reserva não está mais confirmada: quem saiu da viagem perde o contato */
   contatoDoMotorista: ContatoDoMotorista | null
   viagem: Viagem
 }
 
-/** Um passageiro confirmado na lista que o motorista vê da própria viagem (RF08). */
+/** Um passageiro confirmado na lista que o motorista vê da própria viagem. */
 export interface PassageiroDaViagem {
   reservaId: number
   vagas: number

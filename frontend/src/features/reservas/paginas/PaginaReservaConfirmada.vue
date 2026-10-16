@@ -16,9 +16,9 @@ import ChavePix from '../componentes/ChavePix.vue'
 import { mensagemParaOMotorista, mensagemParaOPassageiro } from '../mensagens'
 
 /**
- * A reserva (RF07, RF08, wireframe 06). Para o passageiro: valor total, chave Pix com "copiar" e o
+ * A reserva (wireframe 06). Para o passageiro: valor total, chave Pix com "copiar" e o
  * WhatsApp do motorista. Para o motorista, que também abre esta tela: o WhatsApp do passageiro.
- * Os contatos só vêm enquanto a reserva está confirmada (RN07).
+ * Os contatos só vêm enquanto a reserva está confirmada.
  */
 const props = defineProps<{
   id: string

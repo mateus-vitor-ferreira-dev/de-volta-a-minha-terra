@@ -65,7 +65,7 @@ class ViagemService(
             )
         }
 
-        // RF08: depois de reservar, o passageiro chama o motorista no WhatsApp
+        // Depois de reservar, o passageiro chama o motorista no WhatsApp: sem ele, não há com quem combinar
         if (!viagemConsultaRepository.motoristaTemWhatsapp(motoristaId)) {
             throw ErroDeNegocio(
                 HttpStatus.UNPROCESSABLE_CONTENT,

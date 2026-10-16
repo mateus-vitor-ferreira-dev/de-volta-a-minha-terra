@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import { linkDoWhatsAppPara } from '@/lib/utils/telefone'
 
-/** Abre a conversa com a pessoa no WhatsApp, com a primeira mensagem já escrita (RF08). */
+/** Abre a conversa com a pessoa no WhatsApp, com a primeira mensagem já escrita. */
 const props = defineProps<{
   numero: string
   mensagem: string

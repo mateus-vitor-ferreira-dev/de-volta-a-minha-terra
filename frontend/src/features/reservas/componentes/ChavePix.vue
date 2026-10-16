@@ -2,8 +2,8 @@
 import { ref } from 'vue'
 
 /**
- * Chave Pix do motorista com o botão "Copiar" (RF08, wireframe 06). Sem acesso à área de
- * transferência (navegador antigo, página sem HTTPS), seleciona o texto para a pessoa copiar.
+ * Chave Pix do motorista com o botão "Copiar", para pagar no app do banco sem digitar. Sem acesso à
+ * área de transferência (navegador antigo, página sem HTTPS), seleciona o texto para a pessoa copiar.
  */
 const props = defineProps<{
   chave: string

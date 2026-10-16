@@ -10,8 +10,8 @@ import { mensagemParaOPassageiro } from '../mensagens'
 import ChamarNoWhatsApp from './ChamarNoWhatsApp.vue'
 
 /**
- * Passageiros confirmados que o motorista vê na própria viagem (RF08): nome, foto, vagas e o
- * WhatsApp de cada um para combinar o ponto de encontro. Só o motorista recebe esta lista (RN07).
+ * Passageiros confirmados que o motorista vê na própria viagem: nome, foto, vagas e o WhatsApp de
+ * cada um para combinar o ponto de encontro. Só o motorista recebe esta lista.
  */
 const props = defineProps<{
   viagem: Viagem

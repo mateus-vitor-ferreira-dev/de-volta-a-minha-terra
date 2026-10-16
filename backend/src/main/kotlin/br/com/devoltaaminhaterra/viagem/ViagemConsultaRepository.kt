@@ -67,7 +67,7 @@ class ViagemConsultaRepository(
             .query(Boolean::class.java)
             .single()
 
-    /** Se o motorista tem WhatsApp no perfil: é por onde os passageiros falam com ele (RF08). */
+    /** Se o motorista tem WhatsApp no perfil: é por onde os passageiros falam com ele depois de reservar. */
     fun motoristaTemWhatsapp(motoristaId: Long): Boolean =
         jdbcClient
             .sql(

@@ -100,7 +100,7 @@ class ReservaService(
             ?.let { paraResposta(reservaRepository.findById(it).orElseThrow()) }
 
     /**
-     * RF08: os passageiros confirmados da viagem, com o WhatsApp de cada um, só para o motorista
+     * Os passageiros confirmados da viagem, com o WhatsApp de cada um, só para o motorista
      * dela. Para qualquer outra pessoa a lista não existe (404), como a reserva.
      */
     @Transactional(readOnly = true)
@@ -118,7 +118,7 @@ class ReservaService(
     private fun paraResposta(reserva: Reserva): ReservaResposta {
         val viagem = viagemConsultaRepository.buscarPorId(reserva.viagemId)!!
         val contatos = reservaConsultaRepository.buscarContatos(reserva.id!!)
-        // RN07: cancelada ou removida, a pessoa deixa de participar da viagem e perde os contatos
+        // Cancelada ou removida, a pessoa deixa de participar da viagem e perde os contatos
         val confirmada = reserva.status == StatusReserva.CONFIRMADA
         return ReservaResposta(
             id = reserva.id!!,

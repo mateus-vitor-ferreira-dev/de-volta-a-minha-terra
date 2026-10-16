@@ -12,7 +12,7 @@ function descreverTrecho(viagem: ViagemDaMensagem): string {
 }
 
 /**
- * Primeira mensagem do passageiro para o motorista, depois de reservar (RF08):
+ * Primeira mensagem do passageiro para o motorista, depois de reservar:
  * "Oi, Ana! Reservei 2 vagas na sua viagem de Lavras para Guapé na sexta, 23/10, às 17:00, pelo
  * De volta à minha terra. Onde a gente se encontra?"
  */
@@ -29,7 +29,7 @@ export function mensagemParaOMotorista(
 }
 
 /**
- * Mensagem do motorista para um passageiro confirmado (RF08):
+ * Mensagem do motorista para um passageiro confirmado:
  * "Oi, Bruno! Vi sua reserva na minha viagem de Lavras para Guapé na sexta, 23/10, às 17:00."
  */
 export function mensagemParaOPassageiro(

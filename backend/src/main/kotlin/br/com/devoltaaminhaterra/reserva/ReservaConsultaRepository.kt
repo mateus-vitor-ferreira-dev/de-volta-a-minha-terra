@@ -85,8 +85,9 @@ class ReservaConsultaRepository(
             .single()
 
     /**
-     * Os dados de contato da reserva (RF08): quem reservou e como pagar e falar com o motorista.
-     * Quem chama decide se pode mostrar (RN07). Campo em branco do perfil sai como `null`.
+     * Os dados de contato da reserva: quem reservou e como pagar e falar com o motorista, já que
+     * pagamento e conversa acontecem fora do app. Quem chama decide se pode mostrar: contato só vai
+     * para quem participa da viagem. Campo em branco do perfil sai como `null`.
      */
     fun buscarContatos(reservaId: Long): ContatosDaReserva =
         jdbcClient
@@ -115,7 +116,7 @@ class ReservaConsultaRepository(
                 )
             }.single()
 
-    /** Passageiros confirmados da viagem, na ordem em que reservaram (RF08). */
+    /** Passageiros confirmados da viagem, na ordem em que reservaram, para o motorista saber quem vai. */
     fun listarPassageirosConfirmados(viagemId: Long): List<PassageiroDaViagem> =
         jdbcClient
             .sql(
