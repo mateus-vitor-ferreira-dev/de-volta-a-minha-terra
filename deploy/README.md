@@ -14,11 +14,13 @@ Como publicar a imagem única ([ADR 0005](../docs/adr/0005-imagem-unica-sem-verc
 O plano B, se a AWS falhar, é a [Oracle Always Free](oracle.md): o mesmo compose, só muda onde a máquina é criada.
 
 > [!IMPORTANT]
-> **Como o Free Plan funciona.** A conta nova ganha **US$ 100 de crédito** (mais até US$ 100 fazendo as atividades sugeridas no console) e **nunca é cobrada no cartão** enquanto continuar no Free Plan: quando o crédito ou o prazo acaba, a conta é suspensa, não cobrada. A conta **fecha 6 meses depois de criada** (para uma conta de outubro de 2026, em abril de 2027, depois do pitch de 01/12). **Não clique em "Upgrade to paid plan"**. Gasto estimado: menos de US$ 25 por mês (máquina, disco e IP público), bem dentro do crédito.
+> **Como o Free Plan funciona.** A conta ganha **US$ 100 de crédito** ao ser criada, mais **US$ 20 por atividade** feita no console (até US$ 100), e **nunca é cobrada no cartão** enquanto continuar no Free Plan: quando o crédito ou o prazo acaba, a conta é suspensa, não cobrada. A conta **fecha 6 meses depois de criada**. A nossa (conta do Mateus, de 07/07/2026) fecha em **07/01/2027**, depois do pitch de 01/12. **Não clique em "Upgrade to paid plan"**.
+>
+> **Quanto custa** (preços de São Paulo, outubro de 2026): t4g.small US$ 0,0268/h, disco gp3 US$ 0,152 por GB/mês e IP público US$ 0,005/h. Com 20 GB de disco, dá **cerca de US$ 26 por mês**, ou US$ 0,86 por dia. Faça as contas com o crédito restante (passo 9) antes de criar qualquer coisa a mais.
 
 ## 1. Criar a conta
 
-1. Cadastre-se em [aws.amazon.com/free](https://aws.amazon.com/free/) e escolha o **Free plan** quando a AWS perguntar o plano. O cartão é pedido só para verificar a identidade.
+1. Cadastre-se em [aws.amazon.com/free](https://aws.amazon.com/free/) e escolha o **Free plan** quando a AWS perguntar o plano. O cartão é pedido só para verificar a identidade. Se for usar uma conta que já existe, confira no passo 9 se ela está no Free Plan e quanto crédito sobrou, e apague o que sobrou de projetos antigos: o crédito é um só.
 2. Use o e-mail de um integrante que vá cuidar do servidor até 01/12 e registre no grupo quem é.
 3. Ative o **MFA** do usuário root (canto superior direito → Security credentials → Assign MFA device). É a conta que segura a produção.
 4. No console, deixe a região em **South America (São Paulo)**.
@@ -136,7 +138,13 @@ O Flyway aplica as migrations novas na subida. Publique a partir da `develop` at
 
 ## 9. Acompanhar o crédito
 
-No console: **Billing and Cost Management → Free plan**. Lá aparecem o crédito restante e quantos dias faltam para a conta fechar. Confira uma vez por semana. Se o crédito cair rápido, algo fora do script foi criado (`aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name]'` lista as máquinas).
+```bash
+aws freetier get-account-plan-state --region us-east-1        # crédito restante e data em que a conta fecha
+aws freetier list-account-activities --region us-east-1 \
+  --query 'activities[].[status,title,reward.credit.amount]' --output table   # atividades que ainda dão crédito
+```
+
+As atividades (lançar uma EC2, criar um orçamento no Budgets, uma Lambda com URL, um prompt no Bedrock) são tutoriais do console e custam centavos: vale fazer todas. Também no console: **Billing and Cost Management → Free plan**. Confira uma vez por semana. Se o crédito cair rápido, algo fora do script foi criado (`aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name]'` lista as máquinas).
 
 ## 10. Desmontar
 
