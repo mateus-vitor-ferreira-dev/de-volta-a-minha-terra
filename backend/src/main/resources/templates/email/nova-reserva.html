@@ -1,37 +1,38 @@
 <!doctype html>
 <html lang="pt-BR">
-  <body style="margin: 0; padding: 0; background-color: #f5f1e8; font-family: Arial, Helvetica, sans-serif; color: #1f2933">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f1e8; padding: 24px 12px">
+  <body style="margin: 0; padding: 0; background-color: #eef1ec; font-family: Arial, Helvetica, sans-serif; color: #231a15">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #eef1ec; padding: 24px 12px">
       <tr>
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px; background-color: #ffffff; border-radius: 16px; overflow: hidden">
             <tr>
-              <td style="background-color: #1f5c4a; padding: 20px 28px; color: #ffffff">
+              <td style="background-color: #0a5c3c; padding: 20px 28px; color: #ffffff">
                 <strong style="font-size: 20px">De volta à minha terra</strong>
               </td>
             </tr>
             <tr>
               <td style="padding: 28px">
-                <h1 style="margin: 0 0 16px; font-size: 24px; line-height: 1.25; color: #1f2933">Nova reserva na sua viagem</h1>
+                <h1 style="margin: 0 0 16px; font-size: 24px; line-height: 1.25; color: #231a15">Nova reserva na sua viagem</h1>
                 <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.5">Olá, {{motorista_nome}}!</p>
                 <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.5">
                   <strong>{{passageiro_nome}}</strong> reservou <strong>{{vagas}}</strong> na sua viagem.
                 </p>
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 20px; border: 1px solid #e5e0d5; border-radius: 12px">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 20px; border: 1px solid #d5dcd4; border-radius: 12px">
                   <tr>
                     <td style="padding: 16px 18px; font-size: 16px; line-height: 1.5">
                       <strong>{{origem}} → {{destino}}</strong><br />
-                      {{partida}}
+                      {{partida}}<br />
+                      <strong>Ponto de encontro:</strong> {{ponto_de_encontro}}
                     </td>
                   </tr>
                 </table>
                 <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.5">
-                  Fale com o passageiro pelo WhatsApp para combinar o encontro e o pagamento.
+                  O WhatsApp do passageiro está na lista de passageiros da viagem, se precisar combinar algo.
                 </p>
                 <p style="margin: 0 0 8px">
-                  <a href="{{link}}" style="display: inline-block; background-color: #1f5c4a; color: #ffffff; text-decoration: none; font-weight: bold; padding: 14px 22px; border-radius: 10px">Ver a viagem</a>
+                  <a href="{{link}}" style="display: inline-block; background-color: #0a5c3c; color: #ffffff; text-decoration: none; font-weight: bold; padding: 14px 22px; border-radius: 10px">Ver a viagem</a>
                 </p>
-                <p style="margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #52606d">
+                <p style="margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #5c6b62">
                   Se o botão não abrir, copie este link no navegador: {{link}}
                 </p>
               </td>

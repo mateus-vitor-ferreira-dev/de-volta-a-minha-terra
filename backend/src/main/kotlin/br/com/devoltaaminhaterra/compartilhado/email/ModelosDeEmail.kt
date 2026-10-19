@@ -5,6 +5,10 @@ import org.springframework.stereotype.Component
 import org.springframework.web.util.HtmlUtils
 import java.nio.charset.StandardCharsets
 
+/**
+ * Monta o HTML de cada e-mail a partir de `templates/email/`, trocando cada `{{variavel}}` pelo valor
+ * já escapado: nome com HTML, como "<script>", sai como texto.
+ */
 @Component
 class ModelosDeEmail(
     private val resourceLoader: ResourceLoader,

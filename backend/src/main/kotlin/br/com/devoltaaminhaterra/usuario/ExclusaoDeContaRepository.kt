@@ -61,6 +61,17 @@ class ExclusaoDeContaRepository(
     }
 
     /**
+     * Apaga os e-mails ainda na fila para a pessoa. Precisa vir antes de anonimizar, enquanto o
+     * endereço original ainda está na conta.
+     */
+    fun apagarEmailsDaFila(usuarioId: Long) {
+        jdbcClient
+            .sql("delete from emails_pendentes where destinatario = (select email from usuarios where id = :id)")
+            .param("id", usuarioId)
+            .update()
+    }
+
+    /**
      * Apaga tudo o que identifica a pessoa. O e-mail vira um endereço que não existe, para liberar o
      * original para uma conta nova, e a senha deixa de valer.
      */

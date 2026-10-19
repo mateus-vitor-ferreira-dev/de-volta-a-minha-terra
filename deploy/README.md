@@ -91,6 +91,7 @@ nano deploy/.env
 - `DOMINIO`: o que o script mostrou. Para o IP `54.232.10.20`, fica `54-232-10-20.sslip.io`.
 - `DATABASE_PASSWORD`: gere com `openssl rand -base64 24`.
 - `JAVA_TOOL_OPTIONS=-Xmx640m`: **descomente**. Com 2 GB, a JVM precisa dividir a RAM com o Postgres e o Caddy.
+- **E-mails (opcional):** `EMAIL_REMETENTE` e `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` e `SPRING_MAIL_PASSWORD` (na Resend: `smtp.resend.com`, `587`, `resend` e a chave da API). O remetente precisa ser de um domínio verificado no provedor, com SPF e DKIM, o que o `sslip.io` não permite. Sem essas variáveis, o app funciona e não envia nada.
 
 ```bash
 docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build --wait

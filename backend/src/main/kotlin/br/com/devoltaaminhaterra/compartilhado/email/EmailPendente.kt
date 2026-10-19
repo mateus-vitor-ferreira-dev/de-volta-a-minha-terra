@@ -9,6 +9,10 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 
+/**
+ * Um e-mail na fila de saída. Quem gera o evento só grava aqui, na mesma transação; o
+ * AgendadorDeEmails envia depois. Enviado, ele sai da tabela: o corpo tem Pix e WhatsApp.
+ */
 @Entity
 @Table(name = "emails_pendentes")
 class EmailPendente(
@@ -18,7 +22,7 @@ class EmailPendente(
     var tentativas: Short = 0,
     var proximaTentativaEm: Instant,
     var criadoEm: Instant,
-    var enviadoEm: Instant? = null,
+    var atualizadoEm: Instant,
     var ultimoErro: String? = null,
 ) {
     @Id
@@ -30,7 +34,12 @@ class EmailPendente(
 }
 
 enum class StatusEmail {
+    /** Na fila, esperando a próxima tentativa */
     PENDENTE,
-    ENVIADO,
+
+    /** Desistiu depois de todas as tentativas */
     FALHOU,
+
+    /** Ficou velho demais na fila: um aviso de dias atrás confunde mais do que ajuda */
+    DESCARTADO,
 }

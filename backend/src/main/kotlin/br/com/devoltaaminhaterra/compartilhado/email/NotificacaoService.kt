@@ -15,6 +15,10 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/**
+ * Grava na fila os e-mails dos eventos de reserva e de viagem. Cada método roda na transação de quem
+ * o chama: se a reserva ou o cancelamento não for gravado, o e-mail também não é.
+ */
 @Service
 class NotificacaoService(
     private val emailPendenteRepository: EmailPendenteRepository,
@@ -57,7 +61,8 @@ class NotificacaoService(
                     mapOf(
                         "passageiro_nome" to contatos.passageiroNome,
                         "motorista_nome" to contatos.motoristaNome,
-                        "valor_total" to formatarValor(valorTotalCentavos),
+                        "valor_total" to
+                            if (valorTotalCentavos > 0) formatarValor(valorTotalCentavos) else "Carona gratuita",
                         "chave_pix" to chavePix(viagem, contatos),
                         "whatsapp" to formatarWhatsapp(contatos.motoristaWhatsapp),
                         "whatsapp_link" to linkDoWhatsapp(contatos.motoristaWhatsapp),
@@ -141,6 +146,7 @@ class NotificacaoService(
                 corpoHtml = modelosDeEmail.renderizar(modelo, variaveis),
                 proximaTentativaEm = agora,
                 criadoEm = agora,
+                atualizadoEm = agora,
             ),
         )
     }
@@ -151,6 +157,8 @@ class NotificacaoService(
             "destino" to viagem.destino.nome,
             "partida" to FORMATO_DA_PARTIDA.format(viagem.partidaEm.atZone(HorarioDeBrasilia.FUSO)),
             "link" to "${urlPublica.trimEnd('/')}/viagens/${viagem.id}",
+            // Viagem anunciada antes do campo não tem ponto de encontro
+            "ponto_de_encontro" to (viagem.pontoDeEncontro ?: "a combinar pelo WhatsApp"),
         )
 
     private fun chavePix(

@@ -2,6 +2,7 @@ package br.com.devoltaaminhaterra.reserva
 
 import jakarta.servlet.http.Cookie
 import org.junit.jupiter.api.Test
+import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.post
@@ -33,6 +34,38 @@ class NotificacaoPorEmailTest : TesteDeReserva() {
         assertTrue(paraPassageiro.texto("corpo_html").contains("chave-pix-ficticia"))
         assertTrue(paraPassageiro.texto("corpo_html").contains("wa.me/5535900000000"))
         assertTrue(paraPassageiro.texto("corpo_html").contains("/viagens/$viagemId"))
+        assertTrue(paraPassageiro.texto("corpo_html").contains("Portaria da UFLA"))
+    }
+
+    @Test
+    fun `carona gratuita diz isso no e-mail em vez de R$ 0,00`() {
+        val viagemId = anunciarViagem(vagasTotal = 2, temDivisaoDeCustos = false, precoCentavos = null)
+        val bruno = entrarComo("bruno@email.com", nome = "Bruno Lima")
+
+        reservar(bruno, viagemId, vagas = 1).andExpect { status { isCreated() } }
+
+        val paraPassageiro = emailsPendentes().last().texto("corpo_html")
+        assertTrue(paraPassageiro.contains("Carona gratuita"))
+        assertFalse(paraPassageiro.contains("0,00"))
+    }
+
+    @Test
+    fun `excluir a conta apaga os e-mails da pessoa que ainda estavam na fila`() {
+        val viagemId = anunciarViagem(vagasTotal = 2)
+        val bruno = entrarComo("bruno@email.com", nome = "Bruno Lima")
+        reservar(bruno, viagemId, vagas = 1).andExpect { status { isCreated() } }
+
+        mockMvc
+            .delete("/api/usuarios/eu") {
+                comCsrf()
+                cookie(bruno)
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"senha":"senha-segura"}"""
+            }.andExpect { status { isNoContent() } }
+
+        val destinatarios = emailsPendentes().map { it["destinatario"] }
+        assertFalse("bruno@email.com" in destinatarios)
+        assertTrue("ana@email.com" in destinatarios)
     }
 
     @Test

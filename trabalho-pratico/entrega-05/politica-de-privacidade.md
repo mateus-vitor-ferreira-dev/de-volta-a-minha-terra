@@ -69,6 +69,7 @@ O pagamento e a conversa acontecem **fora da plataforma**, no seu banco e no Wha
 ## 6. Por quanto tempo guardamos
 
 - **Enquanto sua conta existir**, guardamos os dados do perfil, das viagens e das reservas.
+- **Os avisos por e-mail** ficam guardados só até serem enviados. Os que não conseguimos enviar são apagados em até 7 dias.
 - **Quando você exclui a conta**, apagamos ou anonimizamos na hora seu nome, e-mail, WhatsApp, chave Pix, foto e demais dados do perfil e encerramos suas sessões. As reservas antigas continuam no histórico de quem viajou com você, **sem nada que te identifique**.
 - **Registros de acesso:** 6 meses, por obrigação legal.
 - O login expira depois de 7 dias sem uso.

@@ -22,6 +22,8 @@ app:
   url-publica: ${URL_PUBLICA:http://localhost:5173}
   email:
     envio-habilitado: ${EMAIL_ENVIO_HABILITADO:true}
+    # Sem remetente (de um domínio verificado no provedor), nada é enviado e a fila fica parada
+    remetente: ${EMAIL_REMETENTE:}
     intervalo-ms: ${EMAIL_INTERVALO_MS:60000}
 
 server:
