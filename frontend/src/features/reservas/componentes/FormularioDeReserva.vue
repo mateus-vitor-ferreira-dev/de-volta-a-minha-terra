@@ -9,6 +9,7 @@ import { ErroDaApi } from '@/lib/api'
 import { formatarCentavos } from '@/lib/utils/moeda'
 
 import { reservarVagas } from '../api'
+import { sessaoDeTesteAtiva, TAXA_DE_TESTE_CENTAVOS_POR_VAGA } from '../taxa-de-teste'
 
 /**
  * Escolher quantas vagas e reservar (RF07, wireframe 05). A reserva é confirmada na hora (RN06) e
@@ -40,6 +41,10 @@ const caixaDoWhatsapp = useTemplateRef<HTMLElement>('caixaDoWhatsapp')
 
 const maximo = computed(() => Math.min(VAGAS_MAXIMO_POR_RESERVA, props.viagem.vagasLivres))
 const valorTotal = computed(() => vagas.value * props.viagem.precoCentavos)
+
+// Só nas sessões de teste da Entrega 4 (taxa-de-teste.ts): lido uma vez, ao abrir a tela
+const mostrarTaxa = sessaoDeTesteAtiva()
+const taxaTotal = computed(() => vagas.value * TAXA_DE_TESTE_CENTAVOS_POR_VAGA)
 
 function mudarVagas(passo: number) {
   vagas.value = Math.min(maximo.value, Math.max(1, vagas.value + passo))
@@ -134,6 +139,22 @@ async function reservar() {
       Total a pagar ao motorista:
       <strong class="text-tinta">{{ formatarCentavos(valorTotal) }}</strong>
     </p>
+
+    <!-- Como seria a cobrança de verdade: separada da viagem, paga ao app, por vaga -->
+    <div
+      v-if="mostrarTaxa"
+      class="grid gap-0.5 rounded-placa border border-linha bg-superficie px-4 py-3"
+      aria-live="polite"
+    >
+      <p class="flex items-baseline justify-between gap-3">
+        <span class="font-bold">Taxa de reserva</span>
+        <strong class="tabular-nums">{{ formatarCentavos(taxaTotal) }}</strong>
+      </p>
+      <p class="text-[0.9375rem] text-apoio">
+        Paga ao app para garantir a vaga, {{ formatarCentavos(TAXA_DE_TESTE_CENTAVOS_POR_VAGA) }}
+        por vaga. Não entra no valor da viagem. Volta se o motorista cancelar.
+      </p>
+    </div>
 
     <BotaoPrincipal type="submit" :carregando="reservando" texto-carregando="Reservando…">
       {{ vagas > 1 ? `Reservar ${vagas} vagas` : 'Reservar vaga' }}

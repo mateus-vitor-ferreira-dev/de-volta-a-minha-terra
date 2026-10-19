@@ -10,7 +10,9 @@ Testes do MVP com pessoas do público-alvo, seguindo o Anexo C do enunciado e o 
 
 A Entrega 3 (seção 3.3) propõe que a empresa ganhe dinheiro com uma **taxa de R$ 2,00 por vaga reservada, paga pelo passageiro**. Perguntar "você pagaria?" é evidência fraca. Por isso, na tarefa do passageiro, a tela de reserva **mostra a taxa** antes do botão de confirmar, e o facilitador observa o que a pessoa faz.
 
-- **Nada é cobrado.** A taxa só aparece nas sessões de teste, nunca para quem usa o app fora delas.
+- **Como ligar:** no celular do participante, antes de dar a tarefa, abra o app com `?sessao=teste-da-taxa` no fim do endereço (ex.: `https://<endereço do app>/?sessao=teste-da-taxa`). A taxa passa a aparecer na tela de reserva **só naquela aba**.
+- **Como desligar:** no fim do teste, abra `?sessao=fim-do-teste` ou feche a aba. Confira que a taxa sumiu antes de devolver o celular.
+- **Nada é cobrado.** A reserva funciona normalmente e o app não recebe nada. Quem usa o app fora do teste nunca vê a taxa.
 - **Não explique a taxa antes.** Se a pessoa perguntar, responda: "faça como faria se fosse de verdade".
 - **Anote o momento:** a pessoa continua, hesita (para, relê, pergunta) ou desiste? O que ela diz em voz alta?
 - **Depois da tarefa, pergunte:** "Se a taxa de R$ 2,00 fosse cobrada de verdade, você reservaria por aqui ou voltaria para o grupo? Por quê?"
