@@ -41,6 +41,8 @@ As 8 funcionalidades ficaram prontas e publicadas em 16/10, antes do previsto. C
 
 O MVP testa uma hipótese só (H4): **com a busca por rota e data, o passageiro acha uma carona na data que precisa mais facilmente do que no grupo de WhatsApp, e o motorista aceita anunciar a viagem no app.** O teste acontece na rota piloto **Lavras ⇄ Guapé**, com pelo menos 5 pessoas do público-alvo, antes de 10/11.
 
+**Como a empresa ganha dinheiro.** Buscar e anunciar continuam grátis. A receita vem de uma **taxa pequena e fixa por vaga reservada, paga pelo passageiro à plataforma** (hipótese: R$ 2,00), cobrada só quando a reserva é confirmada e separada do valor da viagem, que segue indo direto ao motorista. O MVP ainda não cobra: o teste da Entrega 4 mostra a taxa no fluxo de reserva e observa quem continua (seção 3.3).
+
 ## 1. Do que aprendemos ao que vamos construir
 
 ### 1.1. O que a Entrega 2 mostrou
@@ -95,10 +97,10 @@ Cada mudança foi discutida na issue [#69](https://github.com/mateus-vitor-ferre
 | **3. Necessidade central** | Ver de uma vez **quem vai para a minha cidade na data que eu preciso** e garantir a vaga, sem garimpar mensagens nem pedir de um em um |
 | **4. Proposta de valor** | **Passageiro:** "Ache a carona da sua rota na data que você precisa, sem garimpar o grupo de WhatsApp." **Motorista:** "Anuncie uma vez, mande o link no grupo e saiba quem vai, sem responder um por um." |
 | **5. Benefício principal** | Menos tempo para achar e fechar a carona, e menos viagem perdida ou trocada de data por falta de vaga |
-| **6. Diferenciais** | (1) Rede só de quem estuda em Lavras, que concentra a oferta nas rotas do Sul de Minas, onde a BlaBlaCar tem pouca oferta; (2) busca por rota e data que mostra as datas próximas, em vez de "nada encontrado"; (3) trabalha **junto** com o grupo de WhatsApp: a viagem vira um link que se compartilha no grupo; (4) curso e cidade natal visíveis, para escolher por afinidade; (5) pagamento direto por Pix, sem taxa para começar |
+| **6. Diferenciais** | (1) Rede só de quem estuda em Lavras, que concentra a oferta nas rotas do Sul de Minas, onde a BlaBlaCar tem pouca oferta; (2) busca por rota e data que mostra as datas próximas, em vez de "nada encontrado"; (3) trabalha **junto** com o grupo de WhatsApp: a viagem vira um link que se compartilha no grupo; (4) curso e cidade natal visíveis, para escolher por afinidade; (5) o valor da viagem vai direto ao motorista pelo Pix, sem a plataforma ficar com parte dele |
 | **7. Justificativa** | Seção 1.1. Em resumo: horário é a dor nº 1 (42%) e atinge até quem usa aplicativo (6 de 7); o grupo de WhatsApp é o canal principal (35%), mas não tem busca nem reserva; e nenhuma alternativa resolve o horário em rotas pequenas (Entrega 2, seção 17.3) |
 
-**O que não prometemos.** Não somos transporte e não cobramos pela viagem: a carona serve só para **dividir custos** entre quem já faria o trajeto (regra RN02). Por isso o valor não é "viagem mais barata", e sim "achar a carona certa mais fácil".
+**O que não prometemos.** Não somos transporte e não cobramos pela viagem: a carona serve só para **dividir custos** entre quem já faria o trajeto (regra RN02). Por isso o valor não é "viagem mais barata", e sim "achar a carona certa mais fácil". O que a plataforma cobra (seção 3.3) é pelo **serviço de achar e garantir a vaga**, não pela viagem: é uma taxa à parte, que não entra na divisão de custos nem vai para o motorista.
 
 ## 3. Parte B — Business Model Canvas
 
@@ -110,22 +112,42 @@ Cada mudança foi discutida na issue [#69](https://github.com/mateus-vitor-ferre
 | **2. Proposta de valor** | Seção 2. Achar a carona da rota na data certa; para o motorista, anunciar uma vez e divulgar no grupo | Seção 2 |
 | **3. Canais** | **Aquisição:** link da viagem compartilhado nos grupos de carona de WhatsApp e Facebook; convite direto a motoristas que já anunciam nos grupos; repúblicas, centros acadêmicos e DCE; boca a boca entre conhecidos da mesma cidade. **Entrega:** aplicação web responsiva, aberta no celular, sem instalar nada | 35% acham carona em grupo; a rede de conhecidos é o filtro de confiança |
 | **4. Relacionamento com clientes** | Autoatendimento no app. No início, contato pessoal com os motoristas da rota piloto (o grupo convida, ajuda a anunciar e acompanha as primeiras viagens). Contato entre motorista e passageiro pelo WhatsApp, depois da reserva | Motoristas acham passageiros "por ordem de contato" (P04) |
-| **5. Fontes de receita** | **Nenhuma no MVP.** Hipóteses para depois (seção 3.2): (a) taxa pequena e fixa por reserva, paga pelo passageiro à plataforma, separada da divisão de custos; (b) parceria institucional com a UFLA ou o DCE, no modelo B2B de caronas corporativas; (c) destaque pago para comércio local voltado a estudantes (repúblicas, mudanças, etc.) | H6 rejeitada; BlaBlaCar testa taxa do passageiro; Zumpy é B2B; Caronaê parou por falta de receita |
+| **5. Fontes de receita** | **Principal:** taxa de reserva, fixa e pequena, paga pelo passageiro à plataforma por vaga confirmada (hipótese: R$ 2,00), devolvida se o motorista cancelar; separada da divisão de custos (seção 3.3). **Complementares, para depois:** (a) parceria institucional com a universidade ou o DCE, no modelo B2B de caronas corporativas; (b) destaque pago para comércio local voltado a estudantes (repúblicas, mudanças etc.). **No MVP:** nenhuma cobrança; a taxa é só exibida no teste (seção 9.3) | H6 rejeitada; BlaBlaCar testa taxa do passageiro (usuários relatam 15% a 20%); Zumpy é B2B; Caronaê parou por falta de receita |
 | **6. Recursos-chave** | A plataforma (software e hospedagem); a **base de motoristas ativos** em cada rota, que é o recurso mais difícil de conseguir; a equipe (desenvolvimento, pesquisa e divulgação); a rede de contatos dos integrantes nos grupos e cursos | — |
 | **7. Atividades-chave** | Desenvolver e manter a plataforma; **ativar a oferta** rota por rota (convidar motoristas, divulgar nos grupos); acompanhar o uso e ouvir os usuários; manter as regras de divisão de custos claras (termos de uso, lembrete no anúncio) | Risco legal: Entrega 1, seção 5.4 |
 | **8. Parceiros-chave** | Administradores de grupos de carona; DCE, centros acadêmicos e repúblicas (divulgação); UFLA (parceria futura e credibilidade); provedores de tecnologia: hospedagem com Docker, envio de e-mail (Resend), registro de domínio | — |
-| **9. Estrutura de custos** | **Fixos:** servidor EC2 na AWS (cerca de US$ 26 por mês, pagos pelo crédito do Free Plan, sem custo para o grupo até o fim do semestre; issues #81 e #83), domínio gratuito (sslip.io) por enquanto, e e-mail e monitoramento nos planos gratuitos. Um domínio próprio custaria cerca de R$ 40 por ano. **Variáveis:** e-mail pago ao passar de cerca de 40 reservas por dia. **Não monetários, mas reais:** tempo da equipe para desenvolver e ativar rotas. **Futuro:** consulta jurídica antes do lançamento público | Arquitetura, seção 9; `deploy/README.md` |
+| **9. Estrutura de custos** | **Fixos:** servidor EC2 na AWS (cerca de US$ 26 por mês, pagos pelo crédito do Free Plan, sem custo para o grupo até o fim do semestre; issues #81 e #83), domínio gratuito (sslip.io) por enquanto, e e-mail e monitoramento nos planos gratuitos. Um domínio próprio custaria cerca de R$ 40 por ano. **Variáveis:** tarifa do intermediador de Pix sobre cada taxa recebida, quando a cobrança existir; e-mail pago ao passar de cerca de 40 reservas por dia; impostos sobre a receita (simulação na Entrega 5, #50). **Não monetários, mas reais:** tempo da equipe para desenvolver e ativar rotas. **Futuro:** consulta jurídica antes do lançamento público | Arquitetura, seção 9; `deploy/README.md` |
 
 ### 3.2. Hipóteses do modelo que ainda precisam de evidência
 
 | Bloco | Hipótese | Como vamos testar | Quando |
 |---|---|---|---|
-| Receita | O passageiro aceita pagar uma taxa pequena e fixa por reserva, se achar a carona na data certa | Pergunta no fim do teste do MVP, depois de usar o fluxo: o que já paga hoje (taxa da BlaBlaCar, ônibus) e se pagaria por reserva. É um **indício fraco**, porque é declarado e não comportamento | E4 (#21) |
+| Receita | O passageiro reserva mesmo vendo uma taxa de R$ 2,00 por vaga, quando acha a carona na data certa | No teste do MVP, a tela de reserva mostra "Taxa de reserva: R$ 2,00" antes de confirmar. Registramos quem continua e quem desiste ou hesita, e por quê. Nada é cobrado, e o facilitador explica isso no fim. É comportamento observado, mais forte que perguntar "você pagaria?", mas ainda sem dinheiro real | E4 (#21) |
+| Receita | A taxa não empurra o passageiro de volta para o grupo de WhatsApp, que é grátis | Mesma rodada: perguntar, depois da tarefa, o que a pessoa faria se a taxa fosse cobrada de verdade, e comparar com o que ela fez na tela | E4 (#21) |
 | Recursos-chave | Motoristas aceitam anunciar no app em vez de só no grupo | Pelo menos 2 motoristas reais publicam viagens na rota piloto | E4 (#21) |
 | Atividades-chave | Motoristas aceitam anunciar viagens repetidas apesar da fiscalização (H5) | Entrevistas complementares com motoristas | Até 24/10 (#34) |
 | Relacionamento | Motoristas aceitam a reserva automática, sem escolher quem vai | Mesma rodada de entrevistas; P04 hoje atende "por ordem de contato" | Até 24/10 (#34) |
 
 <!-- Atualizar esta seção com o resultado da #34 antes do envio. -->
+
+### 3.3. Modelo de receita
+
+**Quem paga: o passageiro.** O motorista é o lado mais difícil de conseguir, e sem ele não há oferta. Cobrar dele afastaria justamente quem a plataforma mais precisa e faria a carona parecer um negócio do motorista, o que a aproxima do transporte remunerado que o DER-MG fiscaliza (Entrega 1, seção 5.4). O passageiro, por outro lado, já paga por aplicativo (H6 rejeitada).
+
+**Quanto e quando: R$ 2,00 por vaga, só na reserva confirmada.** É um valor fixo, e não um percentual da viagem, por dois motivos: deixa claro que é o preço do serviço da plataforma, e não uma parte da divisão de custos; e não cresce quando o motorista cobra mais. Num trecho de R$ 30 a R$ 60, o caso mais comum na Entrega 2 (54%), a taxa fica entre 3% e 7%, bem abaixo dos 15% a 20% que usuários relatam pagar à BlaBlaCar. Se o motorista cancelar a viagem ou remover o passageiro, a taxa volta. O valor é uma hipótese e muda conforme o teste.
+
+**O que continua grátis:** buscar, ver os detalhes, anunciar e compartilhar no grupo. Quem só olha não paga, e o motorista nunca paga.
+
+**Como seria cobrado, depois do MVP.** Hoje o Pix vai direto do passageiro ao motorista, e isso não muda: o valor da viagem nunca passa pela plataforma (seção 6.4). A taxa seria um segundo Pix, pequeno, pago à empresa por meio de um intermediador de pagamentos com confirmação automática. A reserva só se confirma quando ele é pago. Antes de cobrar de verdade, é preciso uma consulta jurídica sobre a taxa e a fiscalização (bloco 9).
+
+**Conta ilustrativa** (suposições, não dados): quem volta a cada 15 dias faz ida e volta, cerca de **4 reservas por mês**. Com 500 passageiros ativos pagando R$ 2,00 por vaga reservada, a receita bruta seria de cerca de **R$ 4.000 por mês**, contra um servidor de cerca de US$ 26 por mês. O custo é pequeno; o que decide se a empresa se sustenta é **quantas pessoas usam e pagam**. Na simulação, com os custos fixos de hoje (servidor, domínio e contador, cerca de R$ 340 por mês), a operação **empata a partir de cerca de 48 passageiros ativos**; no cenário base (40 passageiros no mês 1, crescendo 15% ao mês), isso acontece no 3º mês. A simulação completa, com cenários, impostos e o ponto de equilíbrio, fica na Entrega 5 (`trabalho-pratico/entrega-05/simulacao-financeira.xlsx`, #50).
+
+**Por que o negócio não para na UFLA.** Uma universidade sozinha é um mercado pequeno. O crescimento vem de **repetir o modelo campus a campus**, em universidades do interior com o mesmo padrão: muitos estudantes de cidades a até 300 km, voltando a cada 15 dias. O software já busca qualquer cidade; o que muda de um campus para outro é a ativação dos motoristas, que é a atividade-chave (bloco 7).
+
+**Riscos do modelo.**
+- O grupo de WhatsApp é de graça. Se a taxa parecer alta, o passageiro volta para ele. Por isso ela é pequena, fixa e cobrada só quando a vaga está garantida.
+- Cobrar exige receber pagamento: é uma funcionalidade nova (intermediador de Pix, confirmação e devolução), e só vale fazer depois de o teste mostrar que as pessoas reservam mesmo vendo a taxa.
+- A fronteira entre taxa de serviço e transporte remunerado precisa de parecer jurídico antes do lançamento público.
 
 ## 4. Parte C — Personal Business Model Canvas da equipe
 
@@ -226,7 +248,7 @@ A RF10 foi feita porque custou pouco: reusa a consulta da busca. Ela continua cl
 
 ### 6.4. Fora do escopo (Won't)
 
-- **Pagamento dentro do app:** o Pix vai direto do passageiro ao motorista (RN01). Intermediar o pagamento aproximaria a plataforma de transporte remunerado.
+- **Intermediar o pagamento da viagem:** o Pix da viagem vai direto do passageiro ao motorista (RN01). Intermediar esse valor aproximaria a plataforma de transporte remunerado. A taxa de reserva da plataforma (seção 3.3) é outra coisa: um valor à parte, pago à empresa, e não entra no MVP.
 - **Rotas acima de 300 km:** a dor desse público é o preço do ônibus, outro problema.
 - **Aplicativo nativo, notificações push, mapas e rastreamento:** a web no celular basta para testar a hipótese.
 - **Aprovação manual de reservas:** a confirmação é automática; o motorista pode remover um passageiro depois. Revisar se as entrevistas com motoristas (#34) mostrarem o contrário.
@@ -287,7 +309,7 @@ O plano inicial previa o fluxo principal completo em 02/11. Ele ficou pronto em 
 |---|---|---|---|---|
 | 0 | até 16/10 | Perfil, anunciar, buscar com datas próximas, detalhes, compartilhar, reservar, valor/Pix/WhatsApp; servidor na AWS; acabamento mobile; cancelamento, calculadora e minha rota | #2–#5, #8–#11, #13, #14, #16, #18–#20, #73, #81 | ✅ **Fluxo principal completo em produção** |
 | 1 | 17/10 – 22/10 | Conta AWS do grupo e migração da produção; entrevistas complementares com motoristas | #83, #34 | Produção garantida até o pitch |
-| 2 | 23/10 – 29/10 | Convidar os motoristas da rota piloto a anunciar viagens reais; testes-piloto internos do roteiro | #21 | **Entrega 3 (27/10)** |
+| 2 | 23/10 – 29/10 | Convidar os motoristas da rota piloto a anunciar viagens reais; mostrar a taxa de teste na tela de reserva, só nas sessões de teste; testes-piloto internos do roteiro | #21 | **Entrega 3 (27/10)** |
 | 3 | 30/10 – 05/11 | Testes com pelo menos 5 pessoas do público-alvo | #21 | Testes registrados |
 | 4 | 06/11 – 10/11 | Correções que os testes apontarem e documento da Entrega 4 | #45 | **Entrega 4 (10/11)** |
 
@@ -304,7 +326,8 @@ O plano inicial previa o fluxo principal completo em 02/11. Ele ficou pronto em 
 | **Tarefa do motorista** | "Anuncie a sua próxima viagem para casa e mande o link no grupo" |
 | **Tarefa do passageiro** | "Encontre uma carona para a data em que você vai para casa e reserve." Uma das rodadas usa uma data sem viagem, para testar as datas próximas. O participante começa sem a cidade de estudo no perfil, para que a tarefa passe pela busca e não pela "Sua rota" da página inicial |
 | **O que registrar** | Os 8 campos da seção 17.6 do enunciado (objetivo, tarefa, observação, dificuldade, comentário, percepção de valor, sugestão, decisão do grupo), mais tempo, erros e pedidos de ajuda. Um arquivo por teste em `trabalho-pratico/entrega-04/testes/` |
-| **Perguntas depois da tarefa** | "Da última vez que você foi para casa, como achou a carona? Comparando com hoje, o que foi diferente?"; "O que faltou para você usar isso na próxima viagem?"; "Você paga alguma taxa hoje para achar carona ou passagem? Quanto?" (receita, seção 3.2) |
+| **Taxa de reserva** | Na tarefa do passageiro, a tela de reserva mostra "Taxa de reserva: R$ 2,00" antes do botão de confirmar. Nada é cobrado. O facilitador anota se a pessoa continua, hesita ou desiste, e o que ela diz nesse momento. No fim, explica que a taxa era um teste e que nada foi cobrado (seção 3.2) |
+| **Perguntas depois da tarefa** | "Da última vez que você foi para casa, como achou a carona? Comparando com hoje, o que foi diferente?"; "O que faltou para você usar isso na próxima viagem?"; "Você paga alguma taxa hoje para achar carona ou passagem? Quanto?"; "Se a taxa de R$ 2,00 fosse cobrada de verdade, você reservaria por aqui ou voltaria para o grupo? Por quê?" (receita, seção 3.2) |
 | **Responsáveis** | Um teste por integrante; consolidação no documento da Entrega 4 (#45) |
 
 **Critérios de sucesso.** Medem comportamento, não opinião do tipo "você usaria?":
@@ -314,9 +337,10 @@ O plano inicial previa o fluxo principal completo em 02/11. Ele ficou pronto em 
 | Passageiros que acham e reservam a carona para a data pedida em menos de 2 minutos, sem ajuda | **4 de 5** ou mais | H4, lado do passageiro; RNF04 |
 | Motoristas reais que publicam uma viagem de verdade na rota piloto | **2 ou mais** | H4, lado do motorista |
 | Participantes que, na conversa, apontam uma vantagem concreta sobre o grupo de WhatsApp, com as próprias palavras registradas | **3 de 5** ou mais | Percepção de valor |
+| Passageiros que confirmam a reserva vendo a taxa de R$ 2,00, sem desistir | **3 de 5** ou mais | Receita (seção 3.3) |
 | Pedidos de ajuda por teste | No máximo 1 | RNF04 |
 
-**Como vamos decidir.** Se os critérios forem atingidos, o MVP segue para as funcionalidades importantes (seção 6.2). Se o passageiro não achar viagem porque **falta oferta**, o problema é de ativação de motoristas e o pedido de carona (RF15) sobe de prioridade. Se ele achar, mas **não perceber vantagem** sobre o grupo, a hipótese H4 enfraquece e o grupo volta a avaliar a proposta de valor.
+**Como vamos decidir.** Se os critérios forem atingidos, o MVP segue para as funcionalidades importantes (seção 6.2). Se o passageiro não achar viagem porque **falta oferta**, o problema é de ativação de motoristas e o pedido de carona (RF15) sobe de prioridade. Se ele achar, mas **não perceber vantagem** sobre o grupo, a hipótese H4 enfraquece e o grupo volta a avaliar a proposta de valor. Se a maioria **desistir diante da taxa**, o grupo testa um valor menor ou a cobrança só na primeira reserva do mês, e reforça as receitas complementares (bloco 5).
 
 ## 10. Checklist da Entrega 3 (seção 27)
 
@@ -324,7 +348,7 @@ O plano inicial previa o fluxo principal completo em 02/11. Ele ficou pronto em 
 |---|---|
 | A proposta de valor está clara? | Sim (seção 2) |
 | O cliente prioritário está definido? | Sim: passageiro do Perfil A, com o motorista do Perfil B como lado da oferta (seção 2) |
-| O Business Model Canvas está completo? | Sim, 9 blocos (seção 3.1), com as hipóteses em aberto (seção 3.2) |
+| O Business Model Canvas está completo? | Sim, 9 blocos (seção 3.1), com as hipóteses em aberto (seção 3.2) e o modelo de receita (seção 3.3) |
 | O Personal Business Model Canvas foi apresentado? | [A PREENCHER] (seção 4) |
 | O produto de software está descrito? | Sim (seção 5) |
 | Existe uma jornada principal? | Sim (seção 5.1) |
