@@ -29,7 +29,7 @@ onMounted(async () => {
 
 <template>
   <div class="min-h-dvh bg-neblina">
-    <CabecalhoDaTela titulo="Minhas reservas" :voltar-para="{ name: 'inicio' }" />
+    <CabecalhoDaTela titulo="Minhas reservas" />
 
     <main
       class="mx-auto grid w-full max-w-md gap-4 px-4 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))]"

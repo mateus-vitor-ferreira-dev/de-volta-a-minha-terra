@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
 import CampoCidade from '@/components/ui/CampoCidade.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import { hojeNoFuso } from '@/lib/utils/data'
 
 import {
@@ -18,6 +19,7 @@ import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 
 /** Busca de carona por rota e data (wireframe 03, RF05). Pública: não exige login. */
 const router = useRouter()
+const sessao = useSessao()
 const hoje = hojeNoFuso()
 
 // "Mudar a busca" volta com a busca anterior; uma data que já passou vira hoje
@@ -61,7 +63,11 @@ async function buscar() {
 
 <template>
   <div class="min-h-dvh bg-neblina">
-    <CabecalhoDaTela titulo="Buscar carona" :voltar-para="{ name: 'inicio' }" />
+    <!-- Quem entrou volta pela barra de navegação; o visitante, pela seta -->
+    <CabecalhoDaTela
+      titulo="Buscar carona"
+      :voltar-para="sessao.usuario ? undefined : { name: 'inicio' }"
+    />
 
     <main class="mx-auto w-full max-w-md px-4 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))]">
       <h2 class="mb-5 text-[1.5rem] leading-tight font-extrabold">Para onde você vai?</h2>

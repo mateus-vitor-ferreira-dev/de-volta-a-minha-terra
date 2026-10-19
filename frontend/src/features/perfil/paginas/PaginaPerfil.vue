@@ -188,7 +188,7 @@ async function salvar() {
 
 <template>
   <div class="min-h-dvh bg-neblina">
-    <CabecalhoDaTela titulo="Meu perfil" :voltar-para="{ name: 'inicio' }" />
+    <CabecalhoDaTela titulo="Meu perfil" />
 
     <main class="mx-auto max-w-md px-4 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))]">
       <p v-if="situacao === 'carregando'" class="py-12 text-center text-apoio" role="status">

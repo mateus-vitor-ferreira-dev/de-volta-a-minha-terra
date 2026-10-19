@@ -75,7 +75,11 @@ async function carregar() {
       <p v-else-if="!resultado" class="text-center text-apoio" role="status">Buscando viagens…</p>
 
       <template v-else>
-        <p class="font-semibold text-terra">{{ diaPedido }}</p>
+        <p
+          class="justify-self-start rounded-full bg-terra/12 px-3 py-0.5 font-bold whitespace-nowrap text-terra"
+        >
+          {{ diaPedido }}
+        </p>
 
         <ul v-if="resultado.noDia.length" class="grid gap-3" aria-label="Viagens no dia">
           <li v-for="viagem in resultado.noDia" :key="viagem.id">
@@ -85,7 +89,7 @@ async function carregar() {
 
         <template v-else-if="resultado.datasProximas.length">
           <div
-            class="rounded-placa border-l-4 border-ipe bg-superficie px-4 py-3 text-[0.9375rem]"
+            class="rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem]"
             role="status"
           >
             <p class="font-bold">Nenhuma viagem {{ descreverDiaDaSemana(resultado.data) }}.</p>
@@ -98,7 +102,11 @@ async function carregar() {
           </ul>
         </template>
 
-        <div v-else class="grid gap-1 text-center" role="status">
+        <div
+          v-else
+          class="grid gap-1 rounded-cartao border-2 border-dashed border-linha bg-superficie p-5 text-center"
+          role="status"
+        >
           <p class="text-[1.1875rem] font-extrabold">Nenhuma viagem encontrada</p>
           <p class="text-apoio">
             Não há viagens com vaga nesta rota nem até 2 dias antes ou depois. Tente outra data.

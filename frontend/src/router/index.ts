@@ -12,6 +12,7 @@ const router = createRouter({
       path: '/',
       name: 'inicio',
       component: () => import('@/features/minha-rota/paginas/PaginaInicial.vue'),
+      meta: { navegacao: true },
     },
     {
       path: '/entrar',
@@ -29,7 +30,7 @@ const router = createRouter({
       path: '/perfil',
       name: 'perfil',
       component: () => import('@/features/perfil/paginas/PaginaPerfil.vue'),
-      meta: { titulo: 'Meu perfil', exigeLogin: true },
+      meta: { titulo: 'Meu perfil', exigeLogin: true, navegacao: true },
     },
     {
       path: '/viagens/nova',
@@ -41,19 +42,19 @@ const router = createRouter({
       path: '/viagens/minhas',
       name: 'minhas-viagens',
       component: () => import('@/features/viagens/paginas/PaginaMinhasViagens.vue'),
-      meta: { titulo: 'Minhas viagens', exigeLogin: true },
+      meta: { titulo: 'Minhas viagens', exigeLogin: true, navegacao: true },
     },
     {
       path: '/buscar',
       name: 'buscar',
       component: () => import('@/features/viagens/paginas/PaginaBuscarViagens.vue'),
-      meta: { titulo: 'Buscar carona' },
+      meta: { titulo: 'Buscar carona', navegacao: true },
     },
     {
       path: '/buscar/resultados',
       name: 'resultados-da-busca',
       component: () => import('@/features/viagens/paginas/PaginaResultadosDaBusca.vue'),
-      meta: { titulo: 'Viagens encontradas' },
+      meta: { titulo: 'Viagens encontradas', navegacao: true },
     },
     {
       // Pública: é o link que o motorista manda no grupo de WhatsApp (RF18)
@@ -74,7 +75,7 @@ const router = createRouter({
       path: '/reservas',
       name: 'minhas-reservas',
       component: () => import('@/features/reservas/paginas/PaginaMinhasReservas.vue'),
-      meta: { titulo: 'Minhas reservas', exigeLogin: true },
+      meta: { titulo: 'Minhas reservas', exigeLogin: true, navegacao: true },
     },
     {
       path: '/reservas/:id(\\d+)',

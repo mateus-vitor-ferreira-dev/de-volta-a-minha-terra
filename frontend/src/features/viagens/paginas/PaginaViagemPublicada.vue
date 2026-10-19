@@ -4,11 +4,13 @@ import { RouterLink } from 'vue-router'
 
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 import { ErroDaApi } from '@/lib/api'
+import { formatarPartida } from '@/lib/utils/data'
 
 import { buscarViagem, type Viagem } from '../api'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
+import PlacaDaRota from '@/components/ui/PlacaDaRota.vue'
 import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
-import ResumoDaViagem from '../componentes/ResumoDaViagem.vue'
+import { descreverVagasEValor } from '../formatacao'
 
 /** Confirmação logo depois de publicar (wireframe 02). */
 const props = defineProps<{
@@ -60,11 +62,14 @@ onMounted(async () => {
           <h2 class="text-[1.5rem] leading-tight font-extrabold">Sua viagem está no ar</h2>
         </div>
 
-        <section
-          class="rounded-cartao border border-linha bg-superficie p-5"
-          aria-label="Resumo da viagem"
-        >
-          <ResumoDaViagem :viagem="viagem" />
+        <section class="grid gap-2" aria-label="Resumo da viagem">
+          <PlacaDaRota
+            tamanho="compacta"
+            :origem="viagem.origem.nome"
+            :destino="viagem.destino.nome"
+            :partida="formatarPartida(viagem.partidaEm)"
+          />
+          <p class="px-1 font-semibold text-apoio">{{ descreverVagasEValor(viagem) }}</p>
         </section>
 
         <!-- RF18: o grupo de WhatsApp é o canal nº 1, então o link vai para lá (wireframe 02) -->
