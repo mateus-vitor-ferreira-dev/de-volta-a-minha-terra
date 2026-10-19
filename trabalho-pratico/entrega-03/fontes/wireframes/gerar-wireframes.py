@@ -16,6 +16,10 @@ LARGURA, ALTURA = 320, 640
 TINTA, APOIO, LINHA, FUNDO, CAMPO, DESTAQUE = "#231a15", "#6b7280", "#c7ccd1", "#ffffff", "#f1f3f5", "#0a5c3c"
 FONTE = 'font-family="Inter, Segoe UI, Arial, sans-serif"'
 
+# Marcadores que se repetem em várias telas
+VALOR = "R$ XX"
+MOTORISTA_E_VAGAS = "Nome do motorista · X vagas"
+
 
 def texto(x, y, conteudo, tamanho=13, cor=TINTA, peso="normal", ancora="start"):
     return (f'<text x="{x}" y="{y}" {FONTE} font-size="{tamanho}" fill="{cor}" '
@@ -55,7 +59,7 @@ def cartao_viagem(y, hora, detalhe, destaque_data=None):
                    texto(88, y + 23, destaque_data, 10, DESTAQUE, "bold", "middle")]
         y += 22
     partes += [texto(32, y + 26, hora, 16, TINTA, "bold"),
-               texto(288, y + 26, "R$ XX", 14, TINTA, "bold", "end"),
+               texto(288, y + 26, VALOR, 14, TINTA, "bold", "end"),
                texto(32, y + 46, detalhe, 11, APOIO)]
     return partes
 
@@ -88,7 +92,7 @@ TELAS = {
         texto(20, 322, "Divisão de custos?", 11, APOIO),
         caixa(20, 330, 132, 34, CAMPO), caixa(22, 332, 64, 30, DESTAQUE, DESTAQUE, 5),
         texto(54, 352, "Sim", 12, FUNDO, "bold", "middle"), texto(119, 352, "Não", 12, APOIO, "normal", "middle"),
-        *campo(386, "Valor por passageiro", "R$ XX"),
+        *campo(386, "Valor por passageiro", VALOR),
         *aviso(446, ["A carona serve só para dividir custos", "(combustível e pedágio), sem lucro."]),
         *botao(560, "Publicar viagem"),
     ])),
@@ -122,9 +126,9 @@ TELAS = {
     "04-resultados": ("4. Resultados", "RF05", tela("Lavras → Destino", [
         texto(20, 84, "Sexta, dd/mm", 12, APOIO),
         *aviso(96, ["Nenhuma viagem na sexta.", "Veja as datas próximas na mesma rota:"]),
-        *cartao_viagem(160, "hh:mm", "Nome do motorista · X vagas", "QUINTA, dd/mm"),
-        *cartao_viagem(256, "hh:mm", "Nome do motorista · X vagas", "SÁBADO, dd/mm"),
-        *cartao_viagem(352, "hh:mm", "Nome do motorista · X vagas", "DOMINGO, dd/mm"),
+        *cartao_viagem(160, "hh:mm", MOTORISTA_E_VAGAS, "QUINTA, dd/mm"),
+        *cartao_viagem(256, "hh:mm", MOTORISTA_E_VAGAS, "SÁBADO, dd/mm"),
+        *cartao_viagem(352, "hh:mm", MOTORISTA_E_VAGAS, "DOMINGO, dd/mm"),
         texto(160, 470, "Com viagem no dia, a lista aparece", 11, APOIO, "normal", "middle"),
         texto(160, 486, "direto, ordenada por horário.", 11, APOIO, "normal", "middle"),
         *botao(560, "Mudar a busca", primario=False),
@@ -140,7 +144,7 @@ TELAS = {
         caixa(20, 232, 134, 64, CAMPO), texto(87, 258, "Vagas livres", 11, APOIO, "normal", "middle"),
         texto(87, 282, "X de Y", 16, TINTA, "bold", "middle"),
         caixa(166, 232, 134, 64, CAMPO), texto(233, 258, "Por pessoa", 11, APOIO, "normal", "middle"),
-        texto(233, 282, "R$ XX", 16, TINTA, "bold", "middle"),
+        texto(233, 282, VALOR, 16, TINTA, "bold", "middle"),
         *campo(318, "Quantas vagas?", "1", 132),
         texto(20, 400, "WhatsApp e Pix do motorista aparecem", 11, APOIO),
         texto(20, 416, "depois da reserva.", 11, APOIO),
@@ -153,7 +157,7 @@ TELAS = {
         texto(160, 188, "Lavras → Destino · sexta, hh:mm", 12, APOIO, "normal", "middle"),
         caixa(20, 210, 280, 70, CAMPO),
         texto(32, 236, "Valor a pagar ao motorista", 11, APOIO),
-        texto(32, 264, "R$ XX", 22, TINTA, "bold"),
+        texto(32, 264, VALOR, 22, TINTA, "bold"),
         texto(20, 310, "Chave Pix", 11, APOIO),
         caixa(20, 316, 196, 38, CAMPO), texto(30, 340, "chave-pix-do-motorista", 12, APOIO),
         caixa(224, 316, 76, 38, FUNDO, DESTAQUE), texto(262, 340, "Copiar", 12, DESTAQUE, "bold", "middle"),
@@ -188,9 +192,11 @@ def visao_geral():
         linha, coluna = divmod(indice, colunas)
         x = margem + coluna * (largura_tela + espaco)
         y = margem + linha * (altura_tela + 74)
-        partes.append(texto(x, y + 12, titulo, 13, TINTA, "bold"))
-        partes.append(texto(x, y + 28, requisito, 11, APOIO))
-        partes.append(f'<g transform="translate({x},{y + 38}) scale({escala})">' + "".join(conteudo) + "</g>")
+        partes.extend([
+            texto(x, y + 12, titulo, 13, TINTA, "bold"),
+            texto(x, y + 28, requisito, 11, APOIO),
+            f'<g transform="translate({x},{y + 38}) scale({escala})">' + "".join(conteudo) + "</g>",
+        ])
         if indice < len(TELAS) - 1 and coluna < colunas - 1:
             seta_x, seta_y = x + largura_tela + 8, y + 38 + altura_tela / 2
             partes.append(f'<path d="M{seta_x} {seta_y} h{espaco - 16}" stroke="{APOIO}" stroke-width="1.5" '
