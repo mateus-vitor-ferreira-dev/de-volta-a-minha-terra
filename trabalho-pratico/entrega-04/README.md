@@ -6,4 +6,19 @@ Testes do MVP com pessoas do público-alvo, seguindo o Anexo C do enunciado e o 
 - **Consolidado:** as tarefas aplicadas e as métricas (taxa de conclusão, tempo, erros, pedidos de ajuda e intenção de reuso) entram no documento da Entrega 4 (`entrega-04.md`, [#45](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/45)).
 - **Ética:** as mesmas regras das entrevistas, em [`../pesquisa/README.md`](../pesquisa/README.md). Nenhum teste pode ser inventado ou gerado por IA.
 
+## Teste da taxa de reserva
+
+A Entrega 3 (seção 3.3) propõe que a empresa ganhe dinheiro com uma **taxa de R$ 2,00 por vaga reservada, paga pelo passageiro**. Perguntar "você pagaria?" é evidência fraca. Por isso, na tarefa do passageiro, a tela de reserva **mostra a taxa** antes do botão de confirmar, e o facilitador observa o que a pessoa faz.
+
+- **Como ligar:** no celular do participante, antes de dar a tarefa, abra o app com `?sessao=teste-da-taxa` no fim do endereço (ex.: `https://<endereço do app>/?sessao=teste-da-taxa`). A taxa passa a aparecer na tela de reserva **só naquela aba**.
+- **Como desligar:** no fim do teste, abra `?sessao=fim-do-teste` ou feche a aba. Confira que a taxa sumiu antes de devolver o celular.
+- **Nada é cobrado.** A reserva funciona normalmente e o app não recebe nada. Quem usa o app fora do teste nunca vê a taxa.
+- **Não explique a taxa antes.** Se a pessoa perguntar, responda: "faça como faria se fosse de verdade".
+- **Anote o momento:** a pessoa continua, hesita (para, relê, pergunta) ou desiste? O que ela diz em voz alta?
+- **Depois da tarefa, pergunte:** "Se a taxa de R$ 2,00 fosse cobrada de verdade, você reservaria por aqui ou voltaria para o grupo? Por quê?"
+- **No fim, conte a verdade:** a taxa era parte do teste e nada foi cobrado. Isso fica registrado no arquivo do teste.
+- **Critério de sucesso:** pelo menos 3 de 5 passageiros confirmam a reserva vendo a taxa, sem desistir.
+
+O registro de cada teste segue [`testes/modelo.md`](testes/modelo.md).
+
 Os testes automatizados do código ficam junto do código, em `backend/src/test/` e ao lado de cada arquivo do `frontend/src/`.
