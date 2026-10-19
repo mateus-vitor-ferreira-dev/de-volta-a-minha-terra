@@ -84,6 +84,7 @@ class ViagemService(
                     vagasTotal = entrada.vagasTotal!!.toShort(),
                     temDivisaoDeCustos = temDivisaoDeCustos,
                     precoCentavos = precoCentavos!!,
+                    pontoDeEncontro = entrada.pontoDeEncontro!!.trim(),
                     criadoEm = agora,
                     atualizadoEm = agora,
                 ),

@@ -25,6 +25,8 @@ class Viagem(
     var vagasTotal: Short,
     var temDivisaoDeCustos: Boolean,
     var precoCentavos: Int,
+    /** Onde o motorista pega os passageiros. Nulo só nas viagens anunciadas antes deste campo. */
+    var pontoDeEncontro: String?,
     var criadoEm: Instant,
     var atualizadoEm: Instant,
 ) {

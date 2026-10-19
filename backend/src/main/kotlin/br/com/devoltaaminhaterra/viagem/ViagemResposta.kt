@@ -17,6 +17,8 @@ data class ViagemResposta(
     val vagasLivres: Int,
     val temDivisaoDeCustos: Boolean,
     val precoCentavos: Int,
+    /** Público, como a rota: ajuda o passageiro a escolher. `null` nas viagens anteriores ao campo. */
+    val pontoDeEncontro: String?,
     val status: StatusViagem,
     val motorista: MotoristaResposta,
 )

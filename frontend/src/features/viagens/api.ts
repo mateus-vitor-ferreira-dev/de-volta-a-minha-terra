@@ -28,6 +28,8 @@ export interface Viagem {
   temDivisaoDeCustos: boolean
   /** Valor por passageiro; 0 quando não há divisão de custos */
   precoCentavos: number
+  /** Lugar público onde o motorista pega os passageiros; null nas viagens anteriores ao campo */
+  pontoDeEncontro: string | null
   status: StatusViagem
   motorista: Motorista
 }
@@ -42,6 +44,7 @@ export interface AnunciarViagemEntrada {
   vagasTotal: number
   temDivisaoDeCustos: boolean
   precoCentavos: number | null
+  pontoDeEncontro: string
 }
 
 export function anunciarViagem(entrada: AnunciarViagemEntrada): Promise<Viagem> {

@@ -7,6 +7,7 @@ import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import ConfirmarAcao from '@/components/ui/ConfirmarAcao.vue'
 import PlacaDaRota from '@/components/ui/PlacaDaRota.vue'
+import PontoDeEncontro from '@/features/viagens/componentes/PontoDeEncontro.vue'
 import { descreverVagas } from '@/features/viagens/formatacao'
 import { ErroDaApi } from '@/lib/api'
 import { formatarPartida } from '@/lib/utils/data'
@@ -124,6 +125,8 @@ onMounted(async () => {
           />
         </section>
 
+        <PontoDeEncontro :ponto="reserva.viagem.pontoDeEncontro" />
+
         <!-- Quem cancelou ou saiu da viagem não deve nada: o valor só aparece com a reserva confirmada -->
         <section
           v-if="confirmada"
@@ -156,7 +159,11 @@ onMounted(async () => {
           <p
             class="rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem] font-semibold"
           >
-            Combine o ponto de encontro e o pagamento direto com o motorista.
+            {{
+              reserva.viagem.pontoDeEncontro
+                ? 'Confirme o horário e combine o pagamento direto com o motorista.'
+                : 'Combine o ponto de encontro e o pagamento direto com o motorista.'
+            }}
           </p>
 
           <ChamarNoWhatsApp

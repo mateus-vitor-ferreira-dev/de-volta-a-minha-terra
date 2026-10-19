@@ -42,7 +42,8 @@ abstract class TesteDeReserva : TesteDeApi() {
                     content =
                         """
                         {"origemCidadeId":$origem,"destinoCidadeId":$destino,"data":"$data","hora":"17:00",
-                         "vagasTotal":$vagasTotal,"temDivisaoDeCustos":$temDivisaoDeCustos,"precoCentavos":$precoCentavos}
+                         "vagasTotal":$vagasTotal,"temDivisaoDeCustos":$temDivisaoDeCustos,"precoCentavos":$precoCentavos,
+                         "pontoDeEncontro":"Portaria da UFLA"}
                         """.trimIndent()
                 }.andExpect { status { isCreated() } },
         )

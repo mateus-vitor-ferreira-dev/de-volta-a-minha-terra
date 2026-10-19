@@ -11,15 +11,30 @@ const VIAGEM = {
   partidaEm: '2026-10-16T20:00:00Z',
   vagasLivres: 3,
   precoCentavos: 2500,
+  pontoDeEncontro: 'Portaria da UFLA' as string | null,
 }
 
 describe('montarMensagemDaViagem', () => {
-  it('traz rota, dia, hora, vagas livres, valor por pessoa e o link', () => {
+  it('traz rota, dia, hora, ponto de encontro, vagas livres, valor por pessoa e o link', () => {
     expect(montarMensagemDaViagem(VIAGEM, LINK)).toBe(
       'Vou de Lavras para Guapé na sexta, 16/10, às 17:00.\n' +
-        '3 vagas livres, R$ 25,00 por pessoa.\n' +
+        'Saída: Portaria da UFLA.\n' +
+        '3 vagas livres, R$\u00a025,00 por pessoa.\n' +
         `Reserve pelo link: ${LINK}`,
     )
+  })
+
+  it('sem ponto de encontro (viagem antiga), a linha da saída some', () => {
+    const mensagem = montarMensagemDaViagem({ ...VIAGEM, pontoDeEncontro: null }, LINK)
+
+    expect(mensagem).not.toContain('Saída')
+    expect(mensagem).not.toContain('null')
+  })
+
+  it('não repete o ponto final que o motorista já digitou', () => {
+    const mensagem = montarMensagemDaViagem({ ...VIAGEM, pontoDeEncontro: 'Posto Ipiranga.' }, LINK)
+
+    expect(mensagem).toContain('Saída: Posto Ipiranga.\n')
   })
 
   it('avisa que a carona é gratuita e usa o singular', () => {

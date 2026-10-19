@@ -38,7 +38,7 @@ tags: [projetos, requisitos, mvp, padroes, ia-gerado]
 |---|---|---|---|---|
 | RF01 | **Cadastro e Login de Usuários.** O sistema deve permitir que novos usuários se cadastrem com qualquer e-mail e que usuários existentes façam login na plataforma. | Motorista, Passageiro | — | MUST |
 | RF02 | **Perfil do Usuário.** O sistema deve permitir que o usuário visualize e edite o próprio perfil: nome, foto, WhatsApp, curso, cidade natal e, para motoristas, chave Pix. | Motorista, Passageiro | RF01 | MUST |
-| RF03 | **Anunciar Viagem Única.** O sistema deve permitir que um motorista anuncie uma viagem única, informando origem, destino, data/hora, quantidade de vagas, se há divisão de custos e o valor por passageiro. | Motorista | RF02 | MUST |
+| RF03 | **Anunciar Viagem Única.** O sistema deve permitir que um motorista anuncie uma viagem única, informando origem, destino, data/hora, ponto de encontro (um lugar público, que aparece para quem vê a viagem), quantidade de vagas, se há divisão de custos e o valor por passageiro. | Motorista | RF02 | MUST |
 | RF04 | **Anunciar Viagem Recorrente.** O sistema deve permitir que um motorista anuncie uma viagem que se repete toda semana ou a cada 15 dias (ex.: sexta sim, sexta não, às 17h, de Lavras para Guapé), gerando automaticamente as ocorrências das próximas semanas. | Motorista | RF03 | SHOULD |
 | RF05 | **Buscar Viagens.** O sistema deve permitir que um usuário busque viagens por origem, destino e data e, quando não houver viagem com vaga na data, mostrar as da mesma rota até 2 dias antes e depois. | Passageiro | RF03 | MUST |
 | RF06 | **Visualizar Detalhes da Viagem.** O sistema deve exibir os detalhes de uma viagem: motorista (nome, foto, curso e cidade natal), origem, destino, data/hora, vagas restantes e valor por passageiro. | Passageiro | RF05 | MUST |
@@ -53,7 +53,7 @@ tags: [projetos, requisitos, mvp, padroes, ia-gerado]
 | RF15 | **Pedido de Carona.** O sistema deve permitir que um passageiro publique que procura carona (origem, destino, data/hora desejada), para que motoristas vejam essa demanda. | Passageiro, Motorista | RF01 | SHOULD |
 | RF16 | **Avaliação de Usuários.** O sistema deve permitir que motoristas e passageiros avaliem uns aos outros após a viagem. | Motorista, Passageiro | — | COULD |
 | RF17 | **Chat Interno.** O sistema deve oferecer um chat entre motorista e passageiro após a reserva. | Motorista, Passageiro | — | COULD |
-| RF18 | **Compartilhar Viagem no WhatsApp.** O sistema deve oferecer, ao publicar e nos detalhes da viagem, um botão que abre o WhatsApp com uma mensagem pronta (rota, data e hora, vagas, valor) e o link da viagem. | Motorista | RF03, RF06 | MUST |
+| RF18 | **Compartilhar Viagem no WhatsApp.** O sistema deve oferecer, ao publicar e nos detalhes da viagem, um botão que abre o WhatsApp com uma mensagem pronta (rota, data e hora, ponto de encontro, vagas, valor) e o link da viagem. | Motorista | RF03, RF06 | MUST |
 
 ```mermaid
 pie showData title Requisitos funcionais por prioridade

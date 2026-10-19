@@ -15,6 +15,7 @@ const VIAGEM: Viagem = {
   vagasLivres: 2,
   temDivisaoDeCustos: true,
   precoCentavos: 2500,
+  pontoDeEncontro: 'Portaria da UFLA',
   status: 'PUBLICADA',
   motorista: {
     id: 7,
@@ -135,6 +136,8 @@ describe('PaginaDetalhesDaViagem', () => {
     expect(texto).toContain('2 de 3')
     expect(texto).toContain('R$ 25,00')
     expect(texto).toContain('WhatsApp e Pix do motorista aparecem depois da reserva.')
+    expect(texto).toContain('Ponto de encontro')
+    expect(texto).toContain('Portaria da UFLA')
   })
 
   it('omite curso e cidade natal que o motorista não preencheu', async () => {
@@ -143,6 +146,14 @@ describe('PaginaDetalhesDaViagem', () => {
 
     expect(texto).toContain('Ana Souza')
     expect(texto).not.toContain('De:')
+    expect(texto).not.toContain('null')
+  })
+
+  it('viagem antiga, sem ponto de encontro, manda combinar pelo WhatsApp', async () => {
+    responder({ ...VIAGEM, pontoDeEncontro: null })
+    const texto = (await abrir()).text()
+
+    expect(texto).toContain('Ainda não informado. Combine com o motorista pelo WhatsApp.')
     expect(texto).not.toContain('null')
   })
 
