@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { registrarSessaoDeTeste } from '@/features/reservas/taxa-de-teste'
+
 import { aposNavegar } from './apos-navegar'
 import { exigirLogin } from './exigir-login'
 
@@ -105,6 +107,8 @@ const router = createRouter({
   ],
 })
 
+// O link do facilitador pode abrir em qualquer tela, inclusive no link da viagem
+router.beforeEach((destino) => registrarSessaoDeTeste(destino.query))
 router.beforeEach(exigirLogin)
 router.afterEach(aposNavegar)
 

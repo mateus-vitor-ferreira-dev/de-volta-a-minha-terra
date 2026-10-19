@@ -183,6 +183,30 @@ describe('PaginaDetalhesDaViagem', () => {
     expect(pagina.router.currentRoute.value.fullPath).toBe('/reservas/77')
   })
 
+  it('fora da sessão de teste, não mostra taxa nenhuma', async () => {
+    responderComReserva(() => respostaJson(201, { id: 77 }))
+    const pagina = await abrir()
+
+    expect(pagina.text()).not.toContain('Taxa de reserva')
+  })
+
+  it('na sessão de teste, mostra a taxa por vaga, mas reserva sem cobrar nada', async () => {
+    sessionStorage.setItem('sessao-de-teste-da-taxa', '1')
+    responderComReserva(() => respostaJson(201, { id: 77 }))
+    const pagina = await abrir()
+
+    expect(pagina.text()).toContain('Taxa de reserva')
+    expect(pagina.text()).toMatch(/Taxa de reserva\s*R\$\s2,00/)
+    await pagina.get('button[aria-label="Uma vaga a mais"]').trigger('click')
+    expect(pagina.text()).toMatch(/Taxa de reserva\s*R\$\s4,00/)
+
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+    const [, opcoes] = pedidosDeReserva()[0]!
+    expect(JSON.parse(String(opcoes?.body))).toEqual({ vagas: 2 })
+    sessionStorage.clear()
+  })
+
   it('escolhe quantas vagas até o limite das livres e mostra o total', async () => {
     responderComReserva(() => respostaJson(201, { id: 77 }))
     const pagina = await abrir()
