@@ -18,7 +18,7 @@ import java.time.Instant
  * Base dos testes de integração da API: Postgres real (Testcontainers), MockMvc com os filtros de
  * segurança e de sessão, relógio ajustável e banco limpo antes de cada teste.
  */
-@SpringBootTest
+@SpringBootTest(properties = ["app.email.envio-habilitado=false"])
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration::class, RelogioAjustavelConfiguration::class)
 abstract class TesteDeApi {
@@ -34,7 +34,7 @@ abstract class TesteDeApi {
     @BeforeEach
     fun limparBanco() {
         jdbcTemplate.execute(
-            "truncate table spring_session_attributes, spring_session, reservas, viagens, usuarios restart identity",
+            "truncate table spring_session_attributes, spring_session, emails_pendentes, reservas, viagens, usuarios restart identity",
         )
         relogio.ajustar(Instant.parse("2026-10-01T12:00:00Z"))
     }

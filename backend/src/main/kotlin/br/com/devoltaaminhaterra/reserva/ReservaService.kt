@@ -1,5 +1,6 @@
 package br.com.devoltaaminhaterra.reserva
 
+import br.com.devoltaaminhaterra.compartilhado.email.NotificacaoService
 import br.com.devoltaaminhaterra.compartilhado.erro.ErroDeNegocio
 import br.com.devoltaaminhaterra.viagem.ViagemConsultaRepository
 import org.springframework.http.HttpStatus
@@ -13,6 +14,7 @@ class ReservaService(
     private val reservaRepository: ReservaRepository,
     private val reservaConsultaRepository: ReservaConsultaRepository,
     private val viagemConsultaRepository: ViagemConsultaRepository,
+    private val notificacaoService: NotificacaoService,
     private val relogio: Clock,
 ) {
     /**
@@ -76,6 +78,7 @@ class ReservaService(
                     atualizadoEm = agora,
                 ),
             )
+        notificacaoService.reservaConfirmada(reserva.id!!)
         return paraResposta(reserva)
     }
 

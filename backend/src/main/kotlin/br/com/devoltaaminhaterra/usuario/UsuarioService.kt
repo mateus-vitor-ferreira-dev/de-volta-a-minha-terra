@@ -63,6 +63,7 @@ class UsuarioService(
         val agora = Instant.now(relogio)
         exclusaoDeContaRepository.cancelarViagensFuturasDoMotorista(id, agora)
         exclusaoDeContaRepository.cancelarReservasFuturasDoPassageiro(id, agora)
+        exclusaoDeContaRepository.apagarEmailsDaFila(id)
         exclusaoDeContaRepository.anonimizar(id, agora)
         exclusaoDeContaRepository.encerrarSessoes(id)
     }

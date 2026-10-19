@@ -66,7 +66,7 @@ Juntos, origem, destino e horários recorrentes revelam **a rotina e a cidade de
 
 | Dado | Finalidade | Base legal | Prazo |
 |---|---|---|---|
-| Destinatário e conteúdo do e-mail (o de reserva confirmada leva valor, chave Pix e WhatsApp do motorista) | Avisar nova reserva, confirmação e cancelamento | Contrato | *Proposta:* apagar o conteúdo depois do envio e guardar só o status por 30 dias |
+| Destinatário e conteúdo do e-mail (o de reserva confirmada leva valor, chave Pix e WhatsApp do motorista) | Avisar nova reserva, confirmação e cancelamento | Contrato | O e-mail **sai da tabela assim que é enviado**. O que falhou ou foi descartado (mais de 24 h na fila) é apagado em 7 dias. Excluir a conta apaga na hora os e-mails ainda na fila para a pessoa. O erro guardado é só o tipo, nunca a mensagem do servidor, que costuma repetir o endereço |
 
 ### 1.6 Registros técnicos
 
