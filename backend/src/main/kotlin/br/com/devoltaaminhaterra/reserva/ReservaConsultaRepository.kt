@@ -156,9 +156,11 @@ class ReservaConsultaRepository(
         jdbcClient
             .sql(
                 """
-                select p.id as passageiro_id, p.nome as passageiro_nome,
+                select r.viagem_id, r.vagas, p.id as passageiro_id, p.nome as passageiro_nome,
+                       p.email as passageiro_email,
                        nullif(trim(p.foto_url), '') as passageiro_foto_url,
                        nullif(trim(p.whatsapp), '') as passageiro_whatsapp,
+                       m.nome as motorista_nome, m.email as motorista_email,
                        nullif(trim(m.whatsapp), '') as motorista_whatsapp,
                        case when v.tem_divisao_de_custos then nullif(trim(m.chave_pix), '') end as motorista_chave_pix
                 from reservas r
@@ -170,10 +172,15 @@ class ReservaConsultaRepository(
             ).param("id", reservaId)
             .query { linha, _ ->
                 ContatosDaReserva(
+                    viagemId = linha.getLong("viagem_id"),
+                    vagas = linha.getInt("vagas"),
                     passageiroId = linha.getLong("passageiro_id"),
                     passageiroNome = linha.getString("passageiro_nome"),
+                    passageiroEmail = linha.getString("passageiro_email"),
                     passageiroFotoUrl = linha.getString("passageiro_foto_url"),
                     passageiroWhatsapp = linha.getString("passageiro_whatsapp"),
+                    motoristaNome = linha.getString("motorista_nome"),
+                    motoristaEmail = linha.getString("motorista_email"),
                     motoristaWhatsapp = linha.getString("motorista_whatsapp"),
                     motoristaChavePix = linha.getString("motorista_chave_pix"),
                 )
@@ -206,16 +213,50 @@ class ReservaConsultaRepository(
                         ),
                 )
             }.list()
+
+    /** Os passageiros confirmados com o e-mail, para avisar cada um quando a viagem é cancelada. */
+    fun listarReservasConfirmadasParaNotificacao(viagemId: Long): List<ReservaParaNotificacao> =
+        jdbcClient
+            .sql(
+                """
+                select r.id, r.vagas, p.nome as passageiro_nome, p.email as passageiro_email
+                from reservas r
+                join usuarios p on p.id = r.passageiro_id
+                where r.viagem_id = :viagemId and r.status = 'CONFIRMADA'
+                order by r.id
+                """.trimIndent(),
+            ).param("viagemId", viagemId)
+            .query { linha, _ ->
+                ReservaParaNotificacao(
+                    reservaId = linha.getLong("id"),
+                    vagas = linha.getInt("vagas"),
+                    passageiroNome = linha.getString("passageiro_nome"),
+                    passageiroEmail = linha.getString("passageiro_email"),
+                )
+            }.list()
 }
 
 /** Contatos das duas pontas de uma reserva, antes de decidir o que mostrar. */
 data class ContatosDaReserva(
+    val viagemId: Long,
+    val vagas: Int,
     val passageiroId: Long,
     val passageiroNome: String,
+    val passageiroEmail: String,
     val passageiroFotoUrl: String?,
     val passageiroWhatsapp: String?,
+    val motoristaNome: String,
+    val motoristaEmail: String,
     val motoristaWhatsapp: String?,
     val motoristaChavePix: String?,
+)
+
+/** Dados de quem deve receber o aviso de viagem cancelada. */
+data class ReservaParaNotificacao(
+    val reservaId: Long,
+    val vagas: Int,
+    val passageiroNome: String,
+    val passageiroEmail: String,
 )
 
 /** A viagem travada, com o que decide se a reserva cabe. */

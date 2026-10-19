@@ -1,5 +1,6 @@
 package br.com.devoltaaminhaterra.reserva
 
+import br.com.devoltaaminhaterra.compartilhado.email.NotificacaoService
 import br.com.devoltaaminhaterra.compartilhado.erro.ErroDeNegocio
 import br.com.devoltaaminhaterra.viagem.ViagemConsultaRepository
 import br.com.devoltaaminhaterra.viagem.ViagemResposta
@@ -24,6 +25,7 @@ class CancelamentoService(
     private val reservaConsultaRepository: ReservaConsultaRepository,
     private val reservaService: ReservaService,
     private val viagemConsultaRepository: ViagemConsultaRepository,
+    private val notificacaoService: NotificacaoService,
     private val relogio: Clock,
 ) {
     /** O passageiro desiste da reserva; as vagas voltam para a viagem. */
@@ -40,6 +42,7 @@ class CancelamentoService(
         exigirQueNaoPartiu(viagem)
 
         mudarStatus(reserva, StatusReserva.CANCELADA)
+        notificacaoService.reservaCanceladaPeloPassageiro(reservaId)
         return reservaService.buscarPorId(reservaId, passageiroId)
     }
 
@@ -58,6 +61,7 @@ class CancelamentoService(
         exigirQueNaoPartiu(viagem)
 
         mudarStatus(reserva, StatusReserva.REMOVIDA)
+        notificacaoService.passageiroRemovido(reservaId)
     }
 
     /** O motorista cancela a viagem: ela sai da busca e todas as reservas confirmadas são canceladas. */
@@ -72,6 +76,7 @@ class CancelamentoService(
         }
         exigirQueNaoPartiu(viagem)
 
+        notificacaoService.viagemCancelada(viagemId)
         reservaConsultaRepository.cancelarViagemEReservas(viagemId, Instant.now(relogio))
         return viagemConsultaRepository.buscarPorId(viagemId)!!
     }

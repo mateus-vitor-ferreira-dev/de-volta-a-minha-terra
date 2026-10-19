@@ -18,6 +18,12 @@ spring:
   jackson:
     time-zone: UTC
 
+app:
+  url-publica: ${URL_PUBLICA:http://localhost:5173}
+  email:
+    envio-habilitado: ${EMAIL_ENVIO_HABILITADO:true}
+    intervalo-ms: ${EMAIL_INTERVALO_MS:60000}
+
 server:
   port: ${PORT:8080}
   forward-headers-strategy: framework # atrás do Caddy (ou do proxy do host), que termina o HTTPS
