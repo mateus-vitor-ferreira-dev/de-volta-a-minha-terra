@@ -16,6 +16,7 @@ import { formatarCentavos } from '@/lib/utils/moeda'
 
 import { buscarViagem, cancelarViagem, type Viagem } from '../api'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
+import PlacaDaRota from '@/components/ui/PlacaDaRota.vue'
 import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import { verificarDisponibilidade, type Disponibilidade } from '../disponibilidade'
 import { descreverVagas } from '../formatacao'
@@ -147,17 +148,14 @@ onMounted(async () => {
       />
 
       <template v-else-if="viagem">
-        <section class="grid gap-1" aria-labelledby="rota-da-viagem">
-          <h2
-            id="rota-da-viagem"
-            class="text-[1.5rem] leading-tight font-extrabold text-balance break-words"
-          >
-            {{ viagem.origem.nome }}
-            <span aria-hidden="true">→</span>
-            <span class="sr-only">para</span>
-            {{ viagem.destino.nome }}
-          </h2>
-          <p class="font-semibold text-terra">{{ formatarPartida(viagem.partidaEm) }}</p>
+        <section aria-labelledby="rota-da-viagem">
+          <PlacaDaRota
+            tag="h2"
+            id-do-nome="rota-da-viagem"
+            :origem="viagem.origem.nome"
+            :destino="viagem.destino.nome"
+            :partida="formatarPartida(viagem.partidaEm)"
+          />
         </section>
 
         <section
@@ -170,7 +168,7 @@ onMounted(async () => {
             class="size-16"
           />
           <div class="grid min-w-0 gap-0.5">
-            <p class="text-[0.8125rem] font-bold tracking-wide text-apoio uppercase">Motorista</p>
+            <p class="text-[0.9375rem] text-apoio">Motorista</p>
             <p class="text-[1.125rem] leading-snug font-extrabold break-words">
               {{ viagem.motorista.nome }}
             </p>

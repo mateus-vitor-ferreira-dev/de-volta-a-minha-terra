@@ -6,6 +6,7 @@ import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormul
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import ConfirmarAcao from '@/components/ui/ConfirmarAcao.vue'
+import PlacaDaRota from '@/components/ui/PlacaDaRota.vue'
 import { descreverVagas } from '@/features/viagens/formatacao'
 import { ErroDaApi } from '@/lib/api'
 import { formatarPartida } from '@/lib/utils/data'
@@ -114,17 +115,13 @@ onMounted(async () => {
         </div>
 
         <!-- Sem as vagas do carro (o ResumoDaViagem é do motorista): aqui só importam as reservadas -->
-        <section
-          class="grid gap-1 rounded-cartao border border-linha bg-superficie p-5"
-          aria-label="Viagem"
-        >
-          <p class="text-[1.1875rem] leading-snug font-extrabold text-balance">
-            {{ reserva.viagem.origem.nome }}
-            <span aria-hidden="true">→</span>
-            <span class="sr-only">para</span>
-            {{ reserva.viagem.destino.nome }}
-          </p>
-          <p class="font-semibold text-terra">{{ formatarPartida(reserva.viagem.partidaEm) }}</p>
+        <section aria-label="Viagem">
+          <PlacaDaRota
+            tamanho="compacta"
+            :origem="reserva.viagem.origem.nome"
+            :destino="reserva.viagem.destino.nome"
+            :partida="formatarPartida(reserva.viagem.partidaEm)"
+          />
         </section>
 
         <!-- Quem cancelou ou saiu da viagem não deve nada: o valor só aparece com a reserva confirmada -->

@@ -178,7 +178,7 @@ async function publicar() {
   <div class="min-h-dvh bg-neblina">
     <CabecalhoDaTela titulo="Anunciar viagem" :voltar-para="{ name: 'inicio' }" />
 
-    <main class="mx-auto w-full max-w-md px-4 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))]">
+    <main class="mx-auto w-full max-w-md px-4 pt-6">
       <form ref="formularioEl" class="grid gap-5" novalidate @submit.prevent="publicar">
         <AvisoDoFormulario v-if="aviso" ref="caixaDeAviso" :mensagem="aviso" />
 
@@ -333,11 +333,11 @@ async function publicar() {
           />
 
           <p
-            class="flex gap-3 rounded-placa border-l-4 border-terra bg-superficie px-4 py-3 text-[0.9375rem]"
+            class="flex gap-3 rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem] font-semibold"
           >
             <svg
               viewBox="0 0 24 24"
-              class="mt-0.5 size-5 shrink-0 text-terra"
+              class="mt-0.5 size-5 shrink-0"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -352,16 +352,21 @@ async function publicar() {
           </p>
         </template>
 
-        <BotaoPrincipal
-          type="submit"
-          class="mt-1 w-full"
-          :carregando="publicando"
-          texto-carregando="Publicando"
-        >
-          {{
-            valorAcimaDoSugerido && confirmouValorAcima ? 'Publicar mesmo assim' : 'Publicar viagem'
-          }}
-        </BotaoPrincipal>
+        <!-- Presa embaixo, como no wireframe 01: o formulário é longo e publicar fica sempre à mão -->
+        <div class="barra-de-acao">
+          <BotaoPrincipal
+            type="submit"
+            class="w-full"
+            :carregando="publicando"
+            texto-carregando="Publicando"
+          >
+            {{
+              valorAcimaDoSugerido && confirmouValorAcima
+                ? 'Publicar mesmo assim'
+                : 'Publicar viagem'
+            }}
+          </BotaoPrincipal>
+        </div>
       </form>
     </main>
   </div>

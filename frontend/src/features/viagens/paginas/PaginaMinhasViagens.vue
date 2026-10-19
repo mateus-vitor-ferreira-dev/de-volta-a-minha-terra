@@ -24,7 +24,7 @@ onMounted(async () => {
 
 <template>
   <div class="min-h-dvh bg-neblina">
-    <CabecalhoDaTela titulo="Minhas viagens" :voltar-para="{ name: 'inicio' }">
+    <CabecalhoDaTela titulo="Minhas viagens">
       <template #acao>
         <RouterLink
           :to="{ name: 'anunciar-viagem' }"
