@@ -18,6 +18,7 @@ import { buscarViagem, cancelarViagem, type Viagem } from '../api'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import PlacaDaRota from '@/components/ui/PlacaDaRota.vue'
 import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
+import PontoDeEncontro from '../componentes/PontoDeEncontro.vue'
 import { verificarDisponibilidade, type Disponibilidade } from '../disponibilidade'
 import { descreverVagas } from '../formatacao'
 
@@ -157,6 +158,8 @@ onMounted(async () => {
             :partida="formatarPartida(viagem.partidaEm)"
           />
         </section>
+
+        <PontoDeEncontro :ponto="viagem.pontoDeEncontro" />
 
         <section
           class="flex items-center gap-4 rounded-cartao border border-linha bg-superficie p-4"

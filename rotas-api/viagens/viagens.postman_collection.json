@@ -71,10 +71,10 @@
             "viagens"
           ]
         },
-        "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
+        "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Exige pontoDeEncontro (lugar público). Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500\n}",
+          "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -108,10 +108,10 @@
                 "viagens"
               ]
             },
-            "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
+            "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Exige pontoDeEncontro (lugar público). Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500\n}",
+              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -128,7 +128,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 42,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 3,\n  \"vagasLivres\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": \"https://exemplo.com/ana.jpg\",\n    \"curso\": \"Engenharia Agrícola\",\n    \"cidadeNatal\": {\n      \"id\": 3128105,\n      \"nome\": \"Guapé\",\n      \"uf\": \"MG\"\n    }\n  }\n}"
+          "body": "{\n  \"id\": 42,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 3,\n  \"vagasLivres\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\",\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": \"https://exemplo.com/ana.jpg\",\n    \"curso\": \"Engenharia Agrícola\",\n    \"cidadeNatal\": {\n      \"id\": 3128105,\n      \"nome\": \"Guapé\",\n      \"uf\": \"MG\"\n    }\n  }\n}"
         },
         {
           "name": "400 · origem igual ao destino",
@@ -155,10 +155,10 @@
                 "viagens"
               ]
             },
-            "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
+            "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Exige pontoDeEncontro (lugar público). Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500\n}",
+              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -202,10 +202,10 @@
                 "viagens"
               ]
             },
-            "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
+            "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Exige pontoDeEncontro (lugar público). Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500\n}",
+              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -625,7 +625,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 42,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 3,\n  \"vagasLivres\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": \"https://exemplo.com/ana.jpg\",\n    \"curso\": \"Engenharia Agrícola\",\n    \"cidadeNatal\": {\n      \"id\": 3128105,\n      \"nome\": \"Guapé\",\n      \"uf\": \"MG\"\n    }\n  }\n}"
+          "body": "{\n  \"id\": 42,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 3,\n  \"vagasLivres\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\",\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": \"https://exemplo.com/ana.jpg\",\n    \"curso\": \"Engenharia Agrícola\",\n    \"cidadeNatal\": {\n      \"id\": 3128105,\n      \"nome\": \"Guapé\",\n      \"uf\": \"MG\"\n    }\n  }\n}"
         },
         {
           "name": "200 · motorista sem curso, cidade natal nem foto",
@@ -654,7 +654,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 42,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 3,\n  \"vagasLivres\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": null,\n    \"curso\": null,\n    \"cidadeNatal\": null\n  }\n}"
+          "body": "{\n  \"id\": 42,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 3,\n  \"vagasLivres\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\",\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": null,\n    \"curso\": null,\n    \"cidadeNatal\": null\n  }\n}"
         },
         {
           "name": "404 · viagem inexistente",

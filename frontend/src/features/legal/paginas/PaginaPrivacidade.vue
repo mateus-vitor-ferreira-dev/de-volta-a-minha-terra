@@ -63,7 +63,11 @@ import TextoLegal from '../componentes/TextoLegal.vue'
 
     <h2>3. Quem vê o quê</h2>
     <ul>
-      <li>Qualquer pessoa vê seu nome, sua foto, seu curso, sua cidade natal e as suas viagens.</li>
+      <li>
+        Qualquer pessoa vê seu nome, sua foto, seu curso, sua cidade natal e as suas viagens, com o
+        ponto de encontro. Por isso, use um lugar público como ponto de encontro, nunca o endereço
+        da sua casa.
+      </li>
       <li>
         <strong
           >Seu WhatsApp e sua chave Pix só aparecem para quem tem reserva confirmada na mesma viagem

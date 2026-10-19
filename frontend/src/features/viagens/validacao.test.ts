@@ -15,6 +15,7 @@ function formulario(alteracoes: Partial<FormularioDeViagem> = {}): FormularioDeV
     vagasTotal: 3,
     temDivisaoDeCustos: true,
     valor: '25,00',
+    pontoDeEncontro: 'Portaria da UFLA',
     ...alteracoes,
   }
 }
@@ -22,6 +23,15 @@ function formulario(alteracoes: Partial<FormularioDeViagem> = {}): FormularioDeV
 describe('validarAnuncio', () => {
   it('aceita um anúncio completo', () => {
     expect(validarAnuncio(formulario(), HOJE)).toEqual({})
+  })
+
+  it('exige o ponto de encontro, sem contar espaços, até 200 caracteres', () => {
+    expect(validarAnuncio(formulario({ pontoDeEncontro: '   ' }), HOJE).pontoDeEncontro).toBe(
+      'Informe o ponto de encontro',
+    )
+    expect(
+      validarAnuncio(formulario({ pontoDeEncontro: 'a'.repeat(201) }), HOJE).pontoDeEncontro,
+    ).toBe('O ponto de encontro pode ter no máximo 200 caracteres')
   })
 
   it('exige origem, destino, data e hora', () => {

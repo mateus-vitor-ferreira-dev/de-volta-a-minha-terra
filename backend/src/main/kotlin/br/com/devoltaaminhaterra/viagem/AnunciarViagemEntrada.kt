@@ -2,7 +2,9 @@ package br.com.devoltaaminhaterra.viagem
 
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
+import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -27,4 +29,8 @@ data class AnunciarViagemEntrada(
     val temDivisaoDeCustos: Boolean? = null,
     /** Valor por passageiro. Obrigatório com divisão de custos; sem ela, é ignorado e vira 0. */
     val precoCentavos: Int? = null,
+    /** Lugar público onde o motorista pega os passageiros. Aparece nos detalhes públicos da viagem. */
+    @NotBlank(message = "Informe o ponto de encontro")
+    @Size(max = 200, message = "O ponto de encontro pode ter no máximo 200 caracteres")
+    val pontoDeEncontro: String? = null,
 )

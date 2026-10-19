@@ -15,6 +15,7 @@ import { anunciarViagem } from '../api'
 import CalculadoraDeDivisao from '../componentes/CalculadoraDeDivisao.vue'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import {
+  PONTO_DE_ENCONTRO_MAXIMO,
   validarAnuncio,
   VAGAS_MAXIMO,
   VAGAS_MINIMO,
@@ -34,6 +35,7 @@ const formulario = reactive<FormularioDeViagem>({
   vagasTotal: 3,
   temDivisaoDeCustos: true,
   valor: '',
+  pontoDeEncontro: '',
 })
 const erros = reactive<ErrosDaViagem>({})
 const aviso = ref('')
@@ -90,6 +92,7 @@ const CAMPOS: CampoDaViagem[] = [
   'destinoCidadeId',
   'data',
   'hora',
+  'pontoDeEncontro',
   'vagasTotal',
   'precoCentavos',
 ]
@@ -149,6 +152,7 @@ async function publicar() {
       precoCentavos: formulario.temDivisaoDeCustos
         ? (reaisParaCentavos(formulario.valor) ?? null)
         : null,
+      pontoDeEncontro: formulario.pontoDeEncontro.trim(),
     })
     await router.push({ name: 'viagem-publicada', params: { id: viagem.id } })
   } catch (erro) {
@@ -241,6 +245,19 @@ async function publicar() {
             required
           />
         </div>
+
+        <!-- O link da viagem é público: o ponto precisa ser um lugar público, nunca a casa de alguém -->
+        <CampoTexto
+          v-model="formulario.pontoDeEncontro"
+          rotulo="Ponto de encontro"
+          :erro="erros.pontoDeEncontro"
+          dica="Um lugar público, como a portaria da UFLA ou um posto. Ele aparece para todos que abrem o link, então não use o endereço da sua casa."
+          name="pontoDeEncontro"
+          placeholder="Ex.: Portaria principal da UFLA"
+          :maxlength="PONTO_DE_ENCONTRO_MAXIMO"
+          autocomplete="off"
+          required
+        />
 
         <div class="grid gap-1.5">
           <span id="rotulo-vagas" class="text-[0.9375rem] font-bold">Vagas</span>

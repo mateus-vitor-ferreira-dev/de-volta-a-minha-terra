@@ -100,6 +100,7 @@ class ViagemConsultaRepository(
             vagasLivres = linha.getInt("vagas_livres"),
             temDivisaoDeCustos = linha.getBoolean("tem_divisao_de_custos"),
             precoCentavos = linha.getInt("preco_centavos"),
+            pontoDeEncontro = linha.getString("ponto_de_encontro"),
             status = StatusViagem.valueOf(linha.getString("status")),
             motorista =
                 MotoristaResposta(
@@ -124,6 +125,7 @@ class ViagemConsultaRepository(
             """
             select v.id, v.partida_em, v.vagas_total, ${VagasLivres.SQL} as vagas_livres,
                    v.tem_divisao_de_custos, v.preco_centavos, v.status,
+                   nullif(trim(v.ponto_de_encontro), '') as ponto_de_encontro,
                    o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
                    d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
                    m.id as motorista_id, m.nome as motorista_nome,

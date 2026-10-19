@@ -25,6 +25,7 @@ const RESERVA: Reserva = {
     vagasLivres: 1,
     temDivisaoDeCustos: true,
     precoCentavos: 2500,
+    pontoDeEncontro: 'Portaria da UFLA',
     status: 'PUBLICADA',
     motorista: { id: 7, nome: 'Ana Souza', fotoUrl: null, curso: null, cidadeNatal: null },
   },

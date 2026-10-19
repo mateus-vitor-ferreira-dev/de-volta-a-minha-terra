@@ -58,6 +58,7 @@ async function abrir(consumoKmPorLitro: number | null = 12.5) {
   await flushPromises()
   await pagina.get('input[name="data"]').setValue('2099-12-01')
   await pagina.get('input[name="hora"]').setValue('17:00')
+  await pagina.get('input[name="pontoDeEncontro"]').setValue('Portaria da UFLA')
   return Object.assign(pagina, { router })
 }
 
@@ -148,6 +149,8 @@ describe('PaginaAnunciarViagem: calculadora do valor justo', () => {
     await pagina.get('form').trigger('submit')
     await flushPromises()
     expect(publicacoes()).toHaveLength(1)
+    const corpo = JSON.parse(String(publicacoes()[0]![1]!.body))
+    expect(corpo.pontoDeEncontro).toBe('Portaria da UFLA')
   })
 
   it('sem consumo no perfil, a conta espera a pessoa digitar', async () => {

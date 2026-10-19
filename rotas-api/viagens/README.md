@@ -37,7 +37,8 @@ Cookies: `SESSION` e `XSRF-TOKEN`.
   "hora": "17:00",
   "vagasTotal": 3,
   "temDivisaoDeCustos": true,
-  "precoCentavos": 2500
+  "precoCentavos": 2500,
+  "pontoDeEncontro": "Portaria principal da UFLA"
 }
 ```
 
@@ -50,6 +51,7 @@ Cookies: `SESSION` e `XSRF-TOKEN`.
 | `vagasTotal` | número | sim | de 1 a 6 |
 | `temDivisaoDeCustos` | booleano | sim | `false` = carona gratuita |
 | `precoCentavos` | número | com divisão de custos | valor **por passageiro**, em centavos, de 1 a 100000 (R$ 1.000,00). Sem divisão de custos é ignorado e gravado como 0 |
+| `pontoDeEncontro` | texto | sim | onde o motorista pega os passageiros, até 200 caracteres; espaços em volta são removidos. **É público** (aparece nos detalhes da viagem), então o front pede um lugar público, nunca o endereço de casa |
 
 O motorista precisa ter **WhatsApp** no perfil, porque é por ele que os passageiros combinam a viagem depois de reservar (RF08). Com divisão de custos, precisa também da **chave Pix**, porque é por ela que os passageiros pagam (RN01). Sem um ou outro, a API responde 422 e o front leva ao perfil.
 
@@ -67,6 +69,7 @@ O motorista precisa ter **WhatsApp** no perfil, porque é por ele que os passage
   "vagasLivres": 3,
   "temDivisaoDeCustos": true,
   "precoCentavos": 2500,
+  "pontoDeEncontro": "Portaria principal da UFLA",
   "status": "PUBLICADA",
   "motorista": {
     "id": 7,
@@ -104,7 +107,7 @@ curl -i -b cookies.txt -c cookies.txt \
   -X POST http://localhost:8080/api/viagens \
   -H "Content-Type: application/json" \
   -H "X-XSRF-TOKEN: $TOKEN" \
-  -d '{"origemCidadeId":3138203,"destinoCidadeId":3128105,"data":"2026-10-16","hora":"17:00","vagasTotal":3,"temDivisaoDeCustos":true,"precoCentavos":2500}'
+  -d '{"origemCidadeId":3138203,"destinoCidadeId":3128105,"data":"2026-10-16","hora":"17:00","vagasTotal":3,"temDivisaoDeCustos":true,"precoCentavos":2500,"pontoDeEncontro":"Portaria principal da UFLA"}'
 ```
 
 ---
@@ -245,6 +248,7 @@ Nenhum. Cookie: `SESSION`.
     "vagasLivres": 3,
     "temDivisaoDeCustos": true,
     "precoCentavos": 2500,
+    "pontoDeEncontro": "Portaria principal da UFLA",
     "status": "PUBLICADA",
     "motorista": {
       "id": 7,
@@ -299,6 +303,7 @@ Detalhes de uma viagem (RF06): rota, partida, vagas livres, valor e quem leva. �
   "vagasLivres": 3,
   "temDivisaoDeCustos": true,
   "precoCentavos": 2500,
+  "pontoDeEncontro": "Portaria principal da UFLA",
   "status": "PUBLICADA",
   "motorista": {
     "id": 7,
@@ -313,6 +318,7 @@ Detalhes de uma viagem (RF06): rota, partida, vagas livres, valor e quem leva. �
 | Campo | Tipo | Observação |
 |---|---|---|
 | `vagasLivres` | número | calculado, nunca gravado: `vagasTotal` menos as vagas das reservas confirmadas (veja [`reservas/`](../reservas/)). `0` = lotada |
+| `pontoDeEncontro` | texto ou `null` | onde o motorista pega os passageiros; `null` só nas viagens anunciadas antes do campo existir |
 | `status` | texto | `PUBLICADA`, `CANCELADA` ou `CONCLUIDA` |
 | `motorista.fotoUrl`, `motorista.curso`, `motorista.cidadeNatal` | texto / objeto ou `null` | `null` quando o motorista não preencheu no perfil; a tela omite o campo |
 

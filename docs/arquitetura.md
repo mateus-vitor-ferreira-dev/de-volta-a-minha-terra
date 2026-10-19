@@ -167,6 +167,7 @@ create table viagens (
                            check (status in ('PUBLICADA', 'CANCELADA', 'CONCLUIDA')),
     criado_em              timestamptz not null default now(),
     atualizado_em          timestamptz not null default now(),
+    ponto_de_encontro      varchar(200),                          -- V011; obrigatório na API, nulo só nas viagens antigas
     check (origem_cidade_id <> destino_cidade_id),
     -- RN02: com divisão de custos há valor; sem ela, a carona é gratuita (0)
     check ((tem_divisao_de_custos and preco_centavos > 0) or (not tem_divisao_de_custos and preco_centavos = 0))

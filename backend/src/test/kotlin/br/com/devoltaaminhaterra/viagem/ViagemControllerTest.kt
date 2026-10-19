@@ -38,6 +38,7 @@ class ViagemControllerTest : TesteDeApi() {
                     jsonPath("$.vagasTotal") { value(3) }
                     jsonPath("$.temDivisaoDeCustos") { value(true) }
                     jsonPath("$.precoCentavos") { value(2500) }
+                    jsonPath("$.pontoDeEncontro") { value("Portaria da UFLA") }
                 }.andReturn()
                 .response.contentAsString
                 .let { Regex("\"id\":(\\d+)").find(it)!!.groupValues[1] }
@@ -180,8 +181,44 @@ class ViagemControllerTest : TesteDeApi() {
             jsonPath("$.campos.hora") { value("Informe a hora") }
             jsonPath("$.campos.vagasTotal") { value("Informe as vagas") }
             jsonPath("$.campos.temDivisaoDeCustos") { exists() }
+            jsonPath("$.campos.pontoDeEncontro") { value("Informe o ponto de encontro") }
         }
         assertEquals(0, viagemRepository.count())
+    }
+
+    @Test
+    fun `ponto de encontro em branco ou longo demais devolve 400, e o aceito sai sem espacos em volta`() {
+        val sessao = entrarComo(chavePix = "ana-pix-ficticia")
+
+        anunciar(sessao, anuncio(pontoDeEncontro = "   ")).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.campos.pontoDeEncontro") { value("Informe o ponto de encontro") }
+        }
+        anunciar(sessao, anuncio(pontoDeEncontro = "a".repeat(201))).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.campos.pontoDeEncontro") {
+                value("O ponto de encontro pode ter no máximo 200 caracteres")
+            }
+        }
+        assertEquals(0, viagemRepository.count())
+
+        anunciar(sessao, anuncio(pontoDeEncontro = "  Posto da saída para Ijaci  ")).andExpect {
+            status { isCreated() }
+            jsonPath("$.pontoDeEncontro") { value("Posto da saída para Ijaci") }
+        }
+    }
+
+    @Test
+    fun `viagem anunciada antes do ponto de encontro abre com o campo nulo`() {
+        val sessao = entrarComo()
+        anunciar(sessao, anuncio(data = "2026-10-16", hora = "17:00"))
+        val viagem = viagemRepository.findAll().single()
+        jdbcTemplate.update("update viagens set ponto_de_encontro = null")
+
+        mockMvc.get("/api/viagens/${viagem.id}").andExpect {
+            status { isOk() }
+            jsonPath("$.pontoDeEncontro") { value(null) }
+        }
     }
 
     @Test
@@ -254,6 +291,7 @@ class ViagemControllerTest : TesteDeApi() {
             jsonPath("$.vagasLivres") { value(3) }
             jsonPath("$.temDivisaoDeCustos") { value(true) }
             jsonPath("$.precoCentavos") { value(2500) }
+            jsonPath("$.pontoDeEncontro") { value("Portaria da UFLA") }
             jsonPath("$.status") { value("PUBLICADA") }
             jsonPath("$.motorista.id") { value(viagem.motoristaId.toInt()) }
             jsonPath("$.motorista.nome") { value("Ana Souza") }
@@ -351,6 +389,7 @@ class ViagemControllerTest : TesteDeApi() {
         vagasTotal: Int = 3,
         temDivisaoDeCustos: Boolean = true,
         precoCentavos: Int? = 2500,
+        pontoDeEncontro: String? = "Portaria da UFLA",
     ): String =
         """
         {
@@ -360,7 +399,8 @@ class ViagemControllerTest : TesteDeApi() {
           "hora": "$hora",
           "vagasTotal": $vagasTotal,
           "temDivisaoDeCustos": $temDivisaoDeCustos,
-          "precoCentavos": $precoCentavos
+          "precoCentavos": $precoCentavos,
+          "pontoDeEncontro": ${pontoDeEncontro?.let { "\"$it\"" }}
         }
         """.trimIndent()
 

@@ -6,6 +6,7 @@ import { reaisParaCentavos } from '@/lib/utils/moeda'
 export const VAGAS_MINIMO = 1
 export const VAGAS_MAXIMO = 6
 export const PRECO_MAXIMO_CENTAVOS = 100_000
+export const PONTO_DE_ENCONTRO_MAXIMO = 200
 
 export interface FormularioDeViagem {
   origem: CidadeResumo | null
@@ -16,11 +17,18 @@ export interface FormularioDeViagem {
   temDivisaoDeCustos: boolean
   /** Valor por passageiro como a pessoa digitou, em reais */
   valor: string
+  pontoDeEncontro: string
 }
 
 /** Os mesmos nomes dos campos da API, para os erros do servidor caírem no campo certo. */
 export type CampoDaViagem =
-  'origemCidadeId' | 'destinoCidadeId' | 'data' | 'hora' | 'vagasTotal' | 'precoCentavos'
+  | 'origemCidadeId'
+  | 'destinoCidadeId'
+  | 'data'
+  | 'hora'
+  | 'pontoDeEncontro'
+  | 'vagasTotal'
+  | 'precoCentavos'
 
 export type ErrosDaViagem = Partial<Record<CampoDaViagem, string>>
 
@@ -36,6 +44,11 @@ export function validarAnuncio(formulario: FormularioDeViagem, hoje: string): Er
   if (!formulario.data) erros.data = 'Informe a data'
   else if (formulario.data < hoje) erros.data = 'Escolha uma data a partir de hoje'
   if (!formulario.hora) erros.hora = 'Informe a hora'
+
+  if (!formulario.pontoDeEncontro.trim()) erros.pontoDeEncontro = 'Informe o ponto de encontro'
+  else if (formulario.pontoDeEncontro.trim().length > PONTO_DE_ENCONTRO_MAXIMO) {
+    erros.pontoDeEncontro = `O ponto de encontro pode ter no máximo ${PONTO_DE_ENCONTRO_MAXIMO} caracteres`
+  }
 
   if (formulario.vagasTotal < VAGAS_MINIMO || formulario.vagasTotal > VAGAS_MAXIMO) {
     erros.vagasTotal = `As vagas vão de ${VAGAS_MINIMO} a ${VAGAS_MAXIMO}`

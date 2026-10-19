@@ -57,10 +57,10 @@ O app **não usa cookies de publicidade nem de análise de terceiros**.
 
 | Dado | Finalidade | Base legal | Quem vê | Prazo |
 |---|---|---|---|---|
-| Motorista, origem, destino, data e hora, vagas e valor por passageiro | Anunciar e buscar caronas | Contrato | Público (busca, RF05) | *Proposta:* manter enquanto a conta existir, para o histórico ("Minhas viagens", RF12) |
+| Motorista, origem, destino, data e hora, ponto de encontro, vagas e valor por passageiro | Anunciar e buscar caronas; o ponto de encontro diz ao passageiro onde embarcar | Contrato | Público (busca, RF05; o ponto de encontro, nos detalhes, RF06) | *Proposta:* manter enquanto a conta existir, para o histórico ("Minhas viagens", RF12) |
 | Passageiro, vagas reservadas e situação da reserva | Reservar e cancelar | Contrato | O passageiro e o motorista daquela viagem | Idem |
 
-Juntos, origem, destino e horários recorrentes revelam **a rotina e a cidade de origem** de uma pessoa. Por isso a análise trata esse conjunto como risco ([análise, seção 5](analise-lgpd.md#5-riscos)).
+Juntos, origem, destino e horários recorrentes revelam **a rotina e a cidade de origem** de uma pessoa. Por isso a análise trata esse conjunto como risco ([análise, seção 5](analise-lgpd.md#5-riscos)). O **ponto de encontro** é texto livre e público: se o motorista digitar o endereço de casa, ele fica exposto a quem abre o link. A tela pede um lugar público (portaria, posto) e avisa que o link é público.
 
 ### 1.5 E-mails (`emails_pendentes`) · 🗓️ RF13
 

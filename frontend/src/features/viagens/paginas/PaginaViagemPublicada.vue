@@ -10,6 +10,7 @@ import { buscarViagem, type Viagem } from '../api'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import PlacaDaRota from '@/components/ui/PlacaDaRota.vue'
 import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
+import PontoDeEncontro from '../componentes/PontoDeEncontro.vue'
 import { descreverVagasEValor } from '../formatacao'
 
 /** Confirmação logo depois de publicar (wireframe 02). */
@@ -71,6 +72,8 @@ onMounted(async () => {
           />
           <p class="px-1 font-semibold text-apoio">{{ descreverVagasEValor(viagem) }}</p>
         </section>
+
+        <PontoDeEncontro :ponto="viagem.pontoDeEncontro" />
 
         <!-- RF18: o grupo de WhatsApp é o canal nº 1, então o link vai para lá (wireframe 02) -->
         <CompartilharNoWhatsApp :viagem="viagem" principal mostrar-previa />
