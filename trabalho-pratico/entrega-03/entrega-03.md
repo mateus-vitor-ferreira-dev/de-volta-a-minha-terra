@@ -35,7 +35,9 @@ RASCUNHO. Antes de gerar o PDF:
 
 A Entrega 2 mostrou que o problema não é a falta de transporte, e sim **achar carona na data e no horário certos**: 42% marcaram essa dificuldade, e 6 dos 7 que usaram aplicativo também. A confiança, que era o centro da nossa ideia, apareceu em só 19%, porque as pessoas a resolvem viajando com conhecidos.
 
-Por isso a proposta de valor mudou de "carona segura entre universitários" para **"ache a carona da sua rota na data que você precisa"**. O MVP ficou menor: **8 funcionalidades essenciais** em vez de 13. Saíram a verificação universitária, a calculadora de custos e a viagem recorrente. Entraram a busca com datas próximas e o compartilhamento da viagem no grupo de WhatsApp.
+Por isso a proposta de valor mudou de "carona segura entre universitários" para **"ache a carona da sua rota na data que você precisa"**. O MVP ficou menor: **8 funcionalidades essenciais** em vez de 13. Saíram do MVP a verificação universitária, a calculadora de custos e a viagem recorrente. Entraram a busca com datas próximas e o compartilhamento da viagem no grupo de WhatsApp.
+
+As 8 funcionalidades ficaram prontas e publicadas em 16/10, antes do previsto. Com a folga, entraram também três funcionalidades fora do MVP (minha rota, calculadora e cancelamento), mas a hipótese testada continua a mesma (seção 7).
 
 O MVP testa uma hipótese só (H4): **com a busca por rota e data, o passageiro acha uma carona na data que precisa mais facilmente do que no grupo de WhatsApp, e o motorista aceita anunciar a viagem no app.** O teste acontece na rota piloto **Lavras ⇄ Guapé**, com pelo menos 5 pessoas do público-alvo, antes de 10/11.
 
@@ -82,6 +84,8 @@ Cada mudança foi discutida na issue [#69](https://github.com/mateus-vitor-ferre
 | RF15 Pedido de carona | Desejável | Desejável. Sobe se a busca vazia aparecer nos testes | Mantém o MVP pequeno |
 | RF10 Minha rota | Essencial | Futura | É conveniência |
 
+**O que aconteceu depois.** O núcleo do MVP ficou pronto em 16/10, duas semanas antes do previsto, e sobrou tempo para três funcionalidades fora dele: RF10 (minha rota), RF11 (calculadora) e RF12 (cancelamento). A classificação da tabela não mudou. Elas estão no app, mas não fazem parte da hipótese nem dos critérios de sucesso (seções 6 e 7).
+
 ## 2. Parte A — Proposta de valor
 
 | Item | Definição |
@@ -110,7 +114,7 @@ Cada mudança foi discutida na issue [#69](https://github.com/mateus-vitor-ferre
 | **6. Recursos-chave** | A plataforma (software e hospedagem); a **base de motoristas ativos** em cada rota, que é o recurso mais difícil de conseguir; a equipe (desenvolvimento, pesquisa e divulgação); a rede de contatos dos integrantes nos grupos e cursos | — |
 | **7. Atividades-chave** | Desenvolver e manter a plataforma; **ativar a oferta** rota por rota (convidar motoristas, divulgar nos grupos); acompanhar o uso e ouvir os usuários; manter as regras de divisão de custos claras (termos de uso, lembrete no anúncio) | Risco legal: Entrega 1, seção 5.4 |
 | **8. Parceiros-chave** | Administradores de grupos de carona; DCE, centros acadêmicos e repúblicas (divulgação); UFLA (parceria futura e credibilidade); provedores de tecnologia: hospedagem com Docker, envio de e-mail (Resend), registro de domínio | — |
-| **9. Estrutura de custos** | **Fixos:** servidor (a definir na escolha do host, issue #3), domínio (cerca de R$ 40 por ano), e-mail e monitoramento nos planos gratuitos. **Variáveis:** e-mail pago ao passar de cerca de 40 reservas por dia. **Não monetários, mas reais:** tempo da equipe para desenvolver e ativar rotas. **Futuro:** consulta jurídica antes do lançamento público | Arquitetura, seção 9 |
+| **9. Estrutura de custos** | **Fixos:** servidor EC2 na AWS (cerca de US$ 26 por mês, pagos pelo crédito do Free Plan, sem custo para o grupo até o fim do semestre; issues #81 e #83), domínio gratuito (sslip.io) por enquanto, e e-mail e monitoramento nos planos gratuitos. Um domínio próprio custaria cerca de R$ 40 por ano. **Variáveis:** e-mail pago ao passar de cerca de 40 reservas por dia. **Não monetários, mas reais:** tempo da equipe para desenvolver e ativar rotas. **Futuro:** consulta jurídica antes do lançamento público | Arquitetura, seção 9; `deploy/README.md` |
 
 ### 3.2. Hipóteses do modelo que ainda precisam de evidência
 
@@ -145,12 +149,12 @@ Cada mudança foi discutida na issue [#69](https://github.com/mateus-vitor-ferre
 | Item | Definição |
 |---|---|
 | **1. Nome provisório** | De volta à minha terra |
-| **2. Descrição** | Aplicação web, aberta no celular, onde estudantes da UFLA que vão para casa a cada 15 dias acham carona na rota e na data que precisam. O motorista anuncia a viagem em menos de um minuto e compartilha o link no grupo de WhatsApp de sempre. O passageiro busca pela rota e pela data, vê as datas próximas quando não há viagem no dia, escolhe pelo horário, pelo valor e por quem leva (curso e cidade natal) e reserva a vaga na hora. Depois da reserva, vê o valor, a chave Pix e o WhatsApp do motorista, e o resto se combina como sempre. |
+| **2. Descrição** | Aplicação web, aberta no celular, onde estudantes da UFLA que vão para casa a cada 15 dias acham carona na rota e na data que precisam. O motorista anuncia a viagem em menos de um minuto e compartilha o link no grupo de WhatsApp de sempre. Se quiser, calcula o valor justo por passageiro. O passageiro vê as caronas da sua rota na página inicial ou busca pela rota e pela data, vê as datas próximas quando não há viagem no dia, escolhe pelo horário, pelo valor e por quem leva (curso e cidade natal) e reserva a vaga na hora. Depois da reserva, vê o valor, a chave Pix e o WhatsApp do motorista, e o resto se combina como sempre. |
 | **3. Usuário principal** | O passageiro do Perfil A, estudante sem carro que viaja a cada 15 dias para uma cidade a até 300 km. O motorista do Perfil B é o usuário que gera a oferta |
 | **4. Objetivo principal** | Fazer o passageiro achar e garantir uma vaga na data que precisa em menos tempo do que no grupo de WhatsApp |
 | **5. Jornada principal** | Seção 5.1 |
 | **6. Resultado produzido** | Uma **reserva confirmada** na data desejada, com valor, chave Pix e WhatsApp do motorista na tela |
-| **7. Funcionalidades candidatas** | As 18 da seção 6, do cadastro ao chat interno |
+| **7. Funcionalidades candidatas** | As 18 da seção 6, do cadastro ao chat interno. Em 19/10, 11 estão prontas: as 8 do MVP e mais RF10, RF11 e RF12 |
 
 ### 5.1. Jornada principal do usuário
 
@@ -160,7 +164,7 @@ Os dois lados se encontram pelo link da viagem.
 |---|---|---|---|---|
 | 1 | Motorista | Decide que vai para casa na sexta | Entra, informa origem, destino, data, hora, vagas e valor por pessoa, e publica | Escreve a mensagem no grupo |
 | 2 | Motorista | Logo depois de publicar | Toca em "Compartilhar no WhatsApp" e manda o link no grupo de carona | A mensagem some embaixo de outras |
-| 3 | Passageiro | Vê o link no grupo **ou** procura direto no app | Busca "Lavras → Guapé, sexta" | Rola o grupo procurando a cidade e a data |
+| 3 | Passageiro | Vê o link no grupo **ou** procura direto no app | Busca "Lavras → Guapé, sexta". Se cadastrou a cidade de estudo e a natal, já vê as próximas viagens da rota na página inicial | Rola o grupo procurando a cidade e a data |
 | 4 | Passageiro | Não há viagem na sexta | Vê as viagens de quinta e sábado na mesma rota | Pergunta no grupo e espera resposta |
 | 5 | Passageiro | Escolhe a viagem | Vê horário, vagas, valor e quem leva (nome, curso, cidade natal) | Chama o motorista no privado para saber |
 | 6 | Passageiro | Decide ir | Reserva a vaga, confirmada na hora | Espera o motorista responder se ainda tem vaga |
@@ -179,42 +183,46 @@ flowchart LR
 
 ## 6. Parte E — Priorização de funcionalidades
 
-Método MoSCoW, ligado às categorias do enunciado (seção 16.6). Cada funcionalidade cita a evidência que justifica a posição.
+Método MoSCoW, ligado às categorias do enunciado (seção 16.6). Cada funcionalidade cita a evidência que justifica a posição. A coluna **Situação** mostra o que já está no app em 19/10. Uma funcionalidade pronta não muda de categoria: a categoria diz se ela é necessária para testar a hipótese, não se já foi feita.
 
 ### 6.1. Essenciais para o MVP (Must)
 
-| Código | Funcionalidade | Por que é essencial | Issue |
-|---|---|---|---|
-| RF01 | Cadastro e login | Identifica motorista e passageiro | #2 ✅ |
-| RF02 | Perfil com WhatsApp, Pix, **curso e cidade natal** | Contato e pagamento acontecem fora do app; curso e cidade apoiam a escolha por afinidade (P01, P02, P05) | #5 |
-| RF03 | Anunciar viagem (valor digitado, com lembrete de divisão de custos) | Sem oferta não há produto | #8 |
-| RF05 | Buscar por rota e data, **com datas próximas** | É a dor nº 1: horário e data (42%) | #10 |
-| RF06 | Detalhes da viagem | O passageiro escolhe por horário, preço e afinidade | #11 |
-| RF07 | Reservar vaga, com confirmação automática | Ação que entrega o resultado; trava a última vaga | #13 |
-| RF08 | Valor, Pix e WhatsApp depois da reserva | Fecha a viagem fora do app, como já acontece hoje | #14 |
-| RF18 | Compartilhar a viagem no WhatsApp | Leva o app para o canal nº 1 (35%) em vez de competir com ele | #73 |
+| Código | Funcionalidade | Por que é essencial | Issue | Situação |
+|---|---|---|---|---|
+| RF01 | Cadastro e login | Identifica motorista e passageiro | #2 | ✅ 29/09 |
+| RF02 | Perfil com WhatsApp, Pix, **curso e cidade natal** | Contato e pagamento acontecem fora do app; curso e cidade apoiam a escolha por afinidade (P01, P02, P05) | #5 | ✅ 15/10 |
+| RF03 | Anunciar viagem (valor digitado, com lembrete de divisão de custos) | Sem oferta não há produto | #8 | ✅ 15/10 |
+| RF05 | Buscar por rota e data, **com datas próximas** | É a dor nº 1: horário e data (42%) | #10 | ✅ 16/10 |
+| RF06 | Detalhes da viagem | O passageiro escolhe por horário, preço e afinidade | #11 | ✅ 16/10 |
+| RF07 | Reservar vaga, com confirmação automática | Ação que entrega o resultado; trava a última vaga | #13 | ✅ 16/10 |
+| RF08 | Valor, Pix e WhatsApp depois da reserva | Fecha a viagem fora do app, como já acontece hoje | #14 | ✅ 16/10 |
+| RF18 | Compartilhar a viagem no WhatsApp | Leva o app para o canal nº 1 (35%) em vez de competir com ele | #73 | ✅ 16/10 |
 
 ### 6.2. Importantes, mas podem esperar (Should)
 
-Entram depois da E4, até a entrega final, na ordem em que os testes mostrarem necessidade.
+As que faltam entram depois da E4, até a entrega final, na ordem em que os testes mostrarem necessidade.
 
-| Código | Funcionalidade | Por que espera | Issue |
-|---|---|---|---|
-| RF12 | Minhas viagens e reservas, com cancelamento | Imprevistos acontecem, mas não é preciso cancelar para testar H4 | #16 |
-| RF13 | Notificações por e-mail | No teste, o motorista acompanha pelo app e pelo WhatsApp | #17 |
-| RF04 | Viagem recorrente, semanal ou quinzenal | Combina com a rotina quinzenal (38%), mas "rota repetida" é o critério da fiscalização e H5 ainda não foi testada | #15 |
-| RF09 | Verificação universitária e filtro por faculdade | Confiança não é a dor (19%); vira apoio para quem não é da rede | #6 |
-| RF11 | Calculadora de divisão de custos | Motoristas já dividem "igualmente" ou "pelo gasto" | #9 |
-| RF15 | Pedido de carona | Sobe se a busca vazia aparecer nos testes | #24 |
-| RF14 | Vaga cativa em viagem recorrente | Depende do RF04 | #23 |
+| Código | Funcionalidade | Por que espera | Issue | Situação |
+|---|---|---|---|---|
+| RF12 | Minhas viagens e reservas, com cancelamento | Imprevistos acontecem, mas não é preciso cancelar para testar H4 | #16 | ✅ 16/10: o passageiro cancela a reserva; o motorista remove um passageiro ou cancela a viagem |
+| RF11 | Calculadora de divisão de custos | Motoristas já dividem "igualmente" ou "pelo gasto" | #9 | ✅ 16/10: opcional e fechada por padrão no anúncio; avisa se o valor passar do sugerido |
+| RF13 | Notificações por e-mail | No teste, o motorista acompanha pelo app e pelo WhatsApp | #17 | Depende da saída de e-mails (#7) |
+| RF04 | Viagem recorrente, semanal ou quinzenal | Combina com a rotina quinzenal (38%), mas "rota repetida" é o critério da fiscalização e H5 ainda não foi testada | #15 | Espera a #34 (H5) |
+| RF09 | Verificação universitária e filtro por faculdade | Confiança não é a dor (19%); vira apoio para quem não é da rede | #6 | Backlog |
+| RF15 | Pedido de carona | Sobe se a busca vazia aparecer nos testes | #24 | Backlog |
+| RF14 | Vaga cativa em viagem recorrente | Depende do RF04 | #23 | Backlog |
+
+RF12 e RF11 foram adiantadas porque o núcleo terminou cedo e as duas reduzem riscos do teste: sem cancelamento, uma reserva errada travaria a vaga de um motorista real; e a calculadora reforça a regra de só dividir custos (RN02).
 
 ### 6.3. Futuras (Could)
 
-| Código | Funcionalidade | Por que fica para o futuro |
-|---|---|---|
-| RF10 | Minha rota na página inicial | Conveniência; a busca já resolve |
-| RF16 | Avaliação de usuários | A confiança hoje vem da rede de conhecidos |
-| RF17 | Chat interno | A conversa já acontece no WhatsApp |
+| Código | Funcionalidade | Por que fica para o futuro | Situação |
+|---|---|---|---|
+| RF10 | Minha rota na página inicial | Conveniência; a busca já resolve | ✅ 16/10 (#18): as próximas viagens nos dois sentidos, para quem cadastrou a cidade de estudo e a natal |
+| RF16 | Avaliação de usuários | A confiança hoje vem da rede de conhecidos | Backlog |
+| RF17 | Chat interno | A conversa já acontece no WhatsApp | Backlog |
+
+A RF10 foi feita porque custou pouco: reusa a consulta da busca. Ela continua classificada como futura e fica fora das métricas: nos testes, o passageiro faz a tarefa pela busca (seção 9.3).
 
 ### 6.4. Fora do escopo (Won't)
 
@@ -229,10 +237,11 @@ Entram depois da E4, até a entrega final, na ordem em que os testes mostrarem n
 |---|---|
 | **1. Hipótese testada** | **H4:** com a busca por rota e data, o passageiro acha uma carona na data que precisa mais facilmente do que no grupo de WhatsApp, e o motorista aceita anunciar a viagem no app |
 | **2. Fluxo principal** | Motorista anuncia → compartilha no grupo → passageiro busca por rota e data (com datas próximas) → vê os detalhes → reserva → recebe valor, Pix e WhatsApp do motorista (seção 5.1) |
-| **3. O que será implementado** | As 8 funcionalidades essenciais da seção 6.1, publicadas na internet e abertas no celular |
-| **4. O que não será implementado** | Tudo das seções 6.2 a 6.4: recorrência, verificação, calculadora, cancelamento, e-mails, pedido de carona, avaliações, chat e pagamento no app |
-| **5. Por que o escopo basta** | A hipótese tem duas partes, e o fluxo cobre as duas: o **motorista** consegue anunciar e divulgar (RF03, RF18), e o **passageiro** consegue achar na data e reservar (RF05, RF06, RF07, RF08). Tudo o que ficou de fora melhora a experiência, mas nenhuma dessas funcionalidades muda a resposta à pergunta "o passageiro acha a carona na data certa?" |
-| **6. Evidência de sucesso** | Seção 9.2 |
+| **3. O que será implementado** | As 8 funcionalidades essenciais da seção 6.1, publicadas na internet e abertas no celular. **Todas prontas desde 16/10** |
+| **4. O que já está no app, mas fora da hipótese** | Cancelamento (RF12), calculadora (RF11), minha rota (RF10), termos de uso, política de privacidade e exclusão da conta (#19). Ficam disponíveis no teste, mas nenhuma métrica depende delas |
+| **5. O que não será implementado** | O resto das seções 6.2 a 6.4: recorrência, vaga cativa, verificação universitária, e-mails, pedido de carona, avaliações, chat e pagamento no app |
+| **6. Por que o escopo basta** | A hipótese tem duas partes, e o fluxo cobre as duas: o **motorista** consegue anunciar e divulgar (RF03, RF18), e o **passageiro** consegue achar na data e reservar (RF05, RF06, RF07, RF08). Tudo o que ficou de fora melhora a experiência, mas nenhuma dessas funcionalidades muda a resposta à pergunta "o passageiro acha a carona na data certa?" |
+| **7. Evidência de sucesso** | Seção 9.3 |
 
 **Situações inválidas tratadas no MVP** (enunciado, seção 17.4): reservar mais vagas do que as livres; duas pessoas disputando a última vaga ao mesmo tempo; anunciar com divisão de custos sem chave Pix cadastrada; busca sem nenhuma viagem na rota nem nas datas próximas; abrir o link de uma viagem lotada; reservar sem estar logado (vai para o login e volta para a viagem).
 
@@ -262,24 +271,27 @@ Baixa fidelidade, mobile primeiro (320px de largura), do fluxo principal da seç
 |---|---|
 | **Tipo de aplicação** | Aplicação web responsiva (SPA), usada no navegador do celular, sem instalar nada |
 | **Tecnologias** | Front: Vue 3 + TypeScript + Tailwind. API: Kotlin + Spring Boot. Testes: JUnit, Testcontainers e Vitest. Escolha registrada no ADR 0001 |
-| **Armazenamento** | PostgreSQL. Tabelas do MVP: `usuarios`, `cidades`, `viagens`, `reservas`, e as sessões do Spring Session. Falta uma coluna de curso em `usuarios` (as colunas de cidade natal, WhatsApp e Pix já existem) |
+| **Armazenamento** | PostgreSQL. Tabelas do MVP: `usuarios` (com curso, cidade natal, cidade de estudo, WhatsApp, Pix e consumo do carro), `cidades`, `faculdades`, `viagens`, `reservas`, e as sessões do Spring Session |
 | **APIs externas** | Localidades do IBGE, carregadas uma vez por migration para o autocompletar de cidades (ADR 0003); link `wa.me` do WhatsApp para compartilhar e conversar, sem API paga. Fora do MVP: Resend para e-mails |
 | **Serviços de IA** | Nenhum no produto. IA foi usada como apoio no desenvolvimento e na documentação, registrada em `trabalho-pratico/uso-de-ia.md` |
-| **Execução e hospedagem** | Uma imagem Docker com front e API juntos, mais PostgreSQL e Caddy (HTTPS automático), em qualquer servidor com Docker (ADR 0005). Falta escolher o servidor (#3) |
-| **Principais riscos técnicos** | (1) **Um único desenvolvedor** com 4 semanas até a E4: mitigado pelo corte de 13 para 8 funcionalidades; (2) reserva dupla da última vaga: trava na transação (`SELECT ... FOR UPDATE`) e teste de concorrência; (3) deploy deixado para o fim: servidor publicado na primeira semana; (4) link compartilhado aberto por quem não tem conta: a tela de detalhes é pública e só a reserva pede login |
+| **Execução e hospedagem** | Uma imagem Docker com front e API juntos, mais PostgreSQL e Caddy (HTTPS automático), em qualquer servidor com Docker (ADR 0005). Em produção desde 16/10 numa EC2 t4g.small da AWS em São Paulo, criada por script (`deploy/README.md`, #81). O crédito da conta atual dura até cerca de 24/11, antes do pitch; a migração para uma conta nova do grupo no Free Plan está na #83 |
+| **Principais riscos técnicos** | (1) **Um único desenvolvedor** com 4 semanas até a E4: mitigado pelo corte de 13 para 8 funcionalidades; (2) reserva dupla da última vaga: trava na transação (`SELECT ... FOR UPDATE`) e teste de concorrência; (3) deploy deixado para o fim: servidor publicado junto com o fluxo principal; (4) **crédito da AWS acabar antes do pitch**: migrar para uma conta nova do grupo (#83); (5) link compartilhado aberto por quem não tem conta: a tela de detalhes é pública e só a reserva pede login |
 
-**O que já está pronto:** repositório, CI, cadastro e login (RF01), carga das cidades do IBGE e das faculdades do e-MEC, e a imagem Docker única.
+**O que já está pronto (19/10):** repositório e CI; as 8 funcionalidades do MVP; RF10, RF11 e RF12; termos de uso, privacidade e exclusão de conta (#19); layout a partir de 320px com Lighthouse mobile ≥ 80 (#20); carga das cidades do IBGE e das faculdades do e-MEC; e o app publicado na AWS.
 
 ### 9.2. Plano de desenvolvimento até a E4
 
+O plano inicial previa o fluxo principal completo em 02/11. Ele ficou pronto em 16/10, e o tempo que sobrou vai para os testes e para a oferta na rota piloto.
+
 | Semana | Período | Entregas | Issues | Marco |
 |---|---|---|---|---|
-| 1 | 16/10 – 22/10 | Servidor público no ar; perfil com WhatsApp, Pix, curso e cidade natal; anunciar viagem | #3, #5, #8 | Viagem anunciada em produção |
-| 2 | 23/10 – 29/10 | Busca por rota e data com datas próximas; detalhes da viagem; compartilhar no WhatsApp | #10, #11, #73 | **Entrega 3 (27/10)**; link de viagem abre no celular |
-| 3 | 30/10 – 05/11 | Reserva com trava da última vaga; valor, Pix e WhatsApp após a reserva; acabamento mobile | #13, #14, #20 | **Fluxo principal completo** até 02/11; motoristas da rota piloto convidados |
-| 4 | 06/11 – 10/11 | Testes com pelo menos 5 pessoas, correções, documento da Entrega 4 | #21, #45 | **Entrega 4 (10/11)** |
+| 0 | até 16/10 | Perfil, anunciar, buscar com datas próximas, detalhes, compartilhar, reservar, valor/Pix/WhatsApp; servidor na AWS; acabamento mobile; cancelamento, calculadora e minha rota | #2–#5, #8–#11, #13, #14, #16, #18–#20, #73, #81 | ✅ **Fluxo principal completo em produção** |
+| 1 | 17/10 – 22/10 | Conta AWS do grupo e migração da produção; entrevistas complementares com motoristas | #83, #34 | Produção garantida até o pitch |
+| 2 | 23/10 – 29/10 | Convidar os motoristas da rota piloto a anunciar viagens reais; testes-piloto internos do roteiro | #21 | **Entrega 3 (27/10)** |
+| 3 | 30/10 – 05/11 | Testes com pelo menos 5 pessoas do público-alvo | #21 | Testes registrados |
+| 4 | 06/11 – 10/11 | Correções que os testes apontarem e documento da Entrega 4 | #45 | **Entrega 4 (10/11)** |
 
-**Se o prazo apertar,** cortamos nesta ordem, sem tocar no fluxo principal: (1) datas próximas viram só o aviso "nenhuma viagem no dia"; (2) curso e cidade natal ficam só no perfil, fora dos detalhes; (3) o acabamento mobile fica no mínimo de 320px sem rolagem lateral.
+**Se o prazo apertar,** o risco agora não é o software, e sim conseguir motoristas e participantes. Se faltar motorista real na rota piloto até 30/10, o teste do passageiro usa viagens anunciadas por integrantes do grupo, e o lado do motorista é medido só com quem anunciar de verdade.
 
 ### 9.3. Plano de validação do MVP
 
@@ -290,7 +302,7 @@ Baixa fidelidade, mobile primeiro (320px de largura), do fluxo principal da seç
 | **Participantes** | Pelo menos 5 pessoas do público-alvo, uma por integrante. Pelo menos 2 motoristas e 3 passageiros, e pelo menos 1 pessoa de fora do círculo de Guapé. Integrantes do grupo não contam |
 | **Formato** | Presencial ou por chamada, no celular do participante, com o link público. O facilitador dá a tarefa e **não explica como fazer**. Áudio gravado só com consentimento, como na Entrega 2 |
 | **Tarefa do motorista** | "Anuncie a sua próxima viagem para casa e mande o link no grupo" |
-| **Tarefa do passageiro** | "Encontre uma carona para a data em que você vai para casa e reserve." Uma das rodadas usa uma data sem viagem, para testar as datas próximas |
+| **Tarefa do passageiro** | "Encontre uma carona para a data em que você vai para casa e reserve." Uma das rodadas usa uma data sem viagem, para testar as datas próximas. O participante começa sem a cidade de estudo no perfil, para que a tarefa passe pela busca e não pela "Sua rota" da página inicial |
 | **O que registrar** | Os 8 campos da seção 17.6 do enunciado (objetivo, tarefa, observação, dificuldade, comentário, percepção de valor, sugestão, decisão do grupo), mais tempo, erros e pedidos de ajuda. Um arquivo por teste em `trabalho-pratico/entrega-04/testes/` |
 | **Perguntas depois da tarefa** | "Da última vez que você foi para casa, como achou a carona? Comparando com hoje, o que foi diferente?"; "O que faltou para você usar isso na próxima viagem?"; "Você paga alguma taxa hoje para achar carona ou passagem? Quanto?" (receita, seção 3.2) |
 | **Responsáveis** | Um teste por integrante; consolidação no documento da Entrega 4 (#45) |
