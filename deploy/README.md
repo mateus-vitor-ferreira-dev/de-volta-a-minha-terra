@@ -99,6 +99,31 @@ docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build --wait
 
 O primeiro build compila o front e o back **na própria máquina** (é ARM, então a imagem sai ARM). Com 2 GB ele usa o swap e leva uns 15 minutos. Os seguintes usam cache.
 
+### E-mail (Resend)
+
+O envio de verdade depende de um **domínio próprio verificado na Resend**: o `sslip.io` não permite criar os
+registros de DNS (SPF e DKIM) que o Gmail usa para confiar no remetente. Comprar o domínio é decisão do Mateus.
+
+1. No painel da Resend, adicione o domínio e crie no DNS os registros que ela mostrar (SPF, DKIM e, de
+   preferência, DMARC). Espere o status ficar **Verified**.
+2. Crie uma **API key** com permissão de envio.
+3. No servidor, preencha `deploy/.env` (os valores não vão para o Git):
+
+   ```bash
+   EMAIL_REMETENTE=De volta à minha terra <avisos@seudominio.com.br>
+   SPRING_MAIL_HOST=smtp.resend.com
+   SPRING_MAIL_PORT=587
+   SPRING_MAIL_USERNAME=resend
+   SPRING_MAIL_PASSWORD=re_...
+   ```
+
+4. Suba de novo: `docker compose -f deploy/compose.yml --env-file deploy/.env up -d --wait`.
+5. Teste de ponta a ponta: faça uma reserva com um Gmail de verdade e confira se o e-mail chega
+   **na caixa de entrada**, em até 5 minutos. Se cair no spam, confira no painel da Resend se SPF e DKIM
+   estão verificados e se o remetente usa exatamente o domínio verificado.
+
+Sem essas variáveis o app funciona normalmente e só deixa a fila parada; nenhum e-mail sai.
+
 ## 6. Conferir
 
 ```bash
