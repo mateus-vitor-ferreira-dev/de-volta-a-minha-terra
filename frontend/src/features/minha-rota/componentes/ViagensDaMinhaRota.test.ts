@@ -19,7 +19,10 @@ function viagem(id: number, partidaEm: string, de = LAVRAS, para = GUAPE): Viage
     vagasLivres: 2,
     temDivisaoDeCustos: true,
     precoCentavos: 2500,
+    pontoDeEncontro: 'Portaria principal da UFLA',
     nomeDoMotorista: 'Ana Souza',
+    cursoDoMotorista: 'Agronomia',
+    cidadeNatalDoMotorista: GUAPE,
     motoristaId: 7,
   }
 }

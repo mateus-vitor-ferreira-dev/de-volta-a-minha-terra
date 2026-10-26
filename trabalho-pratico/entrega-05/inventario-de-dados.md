@@ -45,6 +45,12 @@ Este inventário responde, para cada dado pessoal, **o quê, por quê, com que b
 
 O app **não usa cookies de publicidade nem de análise de terceiros**.
 
+### 1.2.1 Guardado só no aparelho (`localStorage`)
+
+| Dado | Finalidade | Base legal | Prazo | Situação |
+|---|---|---|---|---|
+| As últimas 3 rotas buscadas (origem e destino, sem data) | Repetir a busca com um toque | Legítimo interesse (usabilidade) | Até a pessoa tocar em "Limpar" na busca ou limpar os dados do navegador. Nunca vai para o servidor | ✅ |
+
 ### 1.3 Verificação universitária (`verificacoes_universitarias`) · 🗓️ RF09
 
 | Dado | Finalidade | Base legal | Quem vê | Prazo |

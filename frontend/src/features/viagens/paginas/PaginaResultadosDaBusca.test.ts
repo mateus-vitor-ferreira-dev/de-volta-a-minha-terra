@@ -22,7 +22,10 @@ function viagem(id: number, partidaEm: string, alteracoes: Partial<ViagemEncontr
     vagasLivres: 3,
     temDivisaoDeCustos: true,
     precoCentavos: 2500,
+    pontoDeEncontro: 'Portaria principal da UFLA',
     nomeDoMotorista: 'Ana Souza',
+    cursoDoMotorista: 'Agronomia',
+    cidadeNatalDoMotorista: GUAPE,
     motoristaId: 7,
     ...alteracoes,
   }
@@ -83,9 +86,10 @@ describe('PaginaResultadosDaBusca', () => {
     const cartoes = pagina.findAll('li')
     expect(cartoes).toHaveLength(2)
     expect(cartoes[0]?.text()).toContain('17:00')
-    expect(cartoes[0]?.text()).toContain('Ana Souza, 3 vagas livres')
+    expect(cartoes[0]?.text()).toContain('Ana Souza')
+    expect(cartoes[0]?.text()).toContain('3 vagas livres')
     expect(cartoes[1]?.text()).toContain('Carona gratuita')
-    expect(cartoes[1]?.text()).toContain('1 vaga')
+    expect(cartoes[1]?.text()).toContain('Última vaga')
     expect(cartoes[0]?.get('a').attributes('href')).toBe('/viagens/7')
     expect(pagina.text()).not.toContain('Nenhuma viagem')
   })

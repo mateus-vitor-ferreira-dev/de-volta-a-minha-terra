@@ -128,6 +128,36 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
     }
 
     @Test
+    fun `traz o ponto de encontro e o curso e a cidade natal do motorista`() {
+        jdbcTemplate.update(
+            "update usuarios set curso = 'Agronomia', cidade_natal_id = ? where id = ?",
+            GUAPE,
+            motoristaId,
+        )
+        inserirViagem("2026-10-16T20:00:00Z", pontoDeEncontro = "Portaria principal da UFLA")
+
+        buscar(data = "2026-10-16").andExpect {
+            status { isOk() }
+            jsonPath("$.noDia[0].pontoDeEncontro") { value("Portaria principal da UFLA") }
+            jsonPath("$.noDia[0].cursoDoMotorista") { value("Agronomia") }
+            jsonPath("$.noDia[0].cidadeNatalDoMotorista.nome") { value("Guapé") }
+            jsonPath("$.noDia[0].cidadeNatalDoMotorista.uf") { value("MG") }
+        }
+    }
+
+    @Test
+    fun `sem curso, cidade natal e ponto de encontro esses campos vem nulos`() {
+        inserirViagem("2026-10-16T20:00:00Z")
+
+        buscar(data = "2026-10-16").andExpect {
+            status { isOk() }
+            jsonPath("$.noDia[0].pontoDeEncontro") { value(null) }
+            jsonPath("$.noDia[0].cursoDoMotorista") { value(null) }
+            jsonPath("$.noDia[0].cidadeNatalDoMotorista") { value(null) }
+        }
+    }
+
+    @Test
     fun `busca e publica e nao expoe WhatsApp, Pix nem e-mail do motorista`() {
         jdbcTemplate.update(
             "update usuarios set whatsapp = '35999990000', chave_pix = 'ana-pix-ficticia' where id = ?",
@@ -212,12 +242,13 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
         status: String = "PUBLICADA",
         vagasTotal: Int = 3,
         precoCentavos: Int = 2500,
+        pontoDeEncontro: String? = null,
     ): Long =
         jdbcTemplate.queryForObject(
             """
             insert into viagens (motorista_id, origem_cidade_id, destino_cidade_id, partida_em, vagas_total,
-                                 tem_divisao_de_custos, preco_centavos, status)
-            values (?, ?, ?, ?, ?, ?, ?, ?)
+                                 tem_divisao_de_custos, preco_centavos, status, ponto_de_encontro)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?)
             returning id
             """.trimIndent(),
             Long::class.java,
@@ -229,6 +260,7 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
             precoCentavos > 0,
             precoCentavos,
             status,
+            pontoDeEncontro,
         )!!
 
     private companion object {

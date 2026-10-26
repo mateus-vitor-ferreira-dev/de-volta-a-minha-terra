@@ -17,7 +17,12 @@ export interface ViagemEncontrada {
   temDivisaoDeCustos: boolean
   /** Valor por passageiro; 0 quando não há divisão de custos */
   precoCentavos: number
+  /** Nulo nas viagens anunciadas antes de o campo existir */
+  pontoDeEncontro: string | null
   nomeDoMotorista: string
+  /** Curso e cidade natal: para escolher por afinidade sem abrir cada viagem */
+  cursoDoMotorista: string | null
+  cidadeNatalDoMotorista: CidadeResumo | null
   motoristaId: number
 }
 

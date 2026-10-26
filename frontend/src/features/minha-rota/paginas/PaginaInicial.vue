@@ -7,11 +7,12 @@ import logoNegativo from '@/assets/marca/horizontal-negativo.svg'
 import CenaAnoitecer from '@/features/autenticacao/componentes/CenaAnoitecer.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
 
+import ProximaViagem from '../componentes/ProximaViagem.vue'
 import ViagensDaMinhaRota from '../componentes/ViagensDaMinhaRota.vue'
 
 /**
- * Início. O visitante vê o que o app faz e como funciona; quem entrou vê as caronas da sua rota
- * logo de cara. A sessão é carregada pelo App, uma vez, ao abrir.
+ * Início. O visitante vê o que o app faz e como funciona; quem entrou vê a próxima viagem marcada
+ * e as caronas da sua rota logo de cara. A sessão é carregada pelo App, uma vez, ao abrir.
  */
 const sessao = useSessao()
 
@@ -44,6 +45,8 @@ const passos = [
         </h1>
         <p class="text-apoio">Quando você vai para casa?</p>
       </div>
+
+      <ProximaViagem />
 
       <div class="grid gap-3 min-[400px]:grid-cols-2 md:max-w-md">
         <RouterLink :to="{ name: 'buscar' }" class="botao-principal">Buscar carona</RouterLink>

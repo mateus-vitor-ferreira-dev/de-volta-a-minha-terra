@@ -226,7 +226,13 @@ async function publicar() {
           :erro="erros.destinoCidadeId"
         />
 
-        <div class="grid grid-cols-1 gap-5 min-[360px]:grid-cols-2 min-[360px]:gap-3">
+        <!--
+          O campo de data do Chrome não fica mais estreito que "dd/mm/aaaa" mais o calendário
+          (~185px): com duas colunas iguais, a 360px ele invadia a hora. A hora cabe em menos.
+        -->
+        <div
+          class="grid grid-cols-1 gap-5 *:min-w-0 min-[360px]:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] min-[360px]:gap-3"
+        >
           <CampoTexto
             v-model="formulario.data"
             rotulo="Data"
