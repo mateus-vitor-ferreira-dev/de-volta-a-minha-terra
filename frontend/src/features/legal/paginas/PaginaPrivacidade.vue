@@ -44,6 +44,10 @@ import TextoLegal from '../componentes/TextoLegal.vue'
       <li>
         <strong>Viagens que você anuncia e reservas que você faz:</strong> para o serviço funcionar.
       </li>
+      <li>
+        <strong>As últimas rotas que você buscou:</strong> ficam só no seu celular, para repetir a
+        busca com um toque. Não vão para o servidor, e o botão "Limpar" da busca apaga.
+      </li>
     </ul>
     <p>
       <strong>Não pedimos</strong> CPF, endereço, documentos, placa do carro nem dados sensíveis.

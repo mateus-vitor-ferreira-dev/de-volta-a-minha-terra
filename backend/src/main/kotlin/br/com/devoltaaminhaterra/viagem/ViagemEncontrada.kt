@@ -5,7 +5,8 @@ import java.time.Instant
 
 /**
  * Viagem na lista de resultados da busca (RF05). Só o que o cartão mostra: o motorista aparece
- * pelo nome; WhatsApp e Pix nunca saem aqui (RN07).
+ * pelo nome, curso e cidade natal, os mesmos dados públicos dos detalhes; WhatsApp e Pix nunca
+ * saem aqui (RN07).
  */
 data class ViagemEncontrada(
     val id: Long,
@@ -15,7 +16,12 @@ data class ViagemEncontrada(
     val vagasLivres: Int,
     val temDivisaoDeCustos: Boolean,
     val precoCentavos: Int,
+    /** Nulo nas viagens anunciadas antes de o campo existir */
+    val pontoDeEncontro: String?,
     val nomeDoMotorista: String,
+    /** Curso e cidade natal ajudam a escolher por afinidade sem abrir cada viagem */
+    val cursoDoMotorista: String?,
+    val cidadeNatalDoMotorista: CidadeResposta?,
     /** Para a pessoa não ver a própria viagem entre as que pode reservar */
     val motoristaId: Long,
 )

@@ -87,7 +87,11 @@ async function reservar() {
 </script>
 
 <template>
-  <form class="grid gap-4" novalidate @submit.prevent="reservar">
+  <!--
+    Sem caixa própria (contents): os campos entram na grade da tela de detalhes, e assim a barra
+    do botão gruda no rodapé desde o topo da tela, não só quando o formulário aparece
+  -->
+  <form class="contents" novalidate @submit.prevent="reservar">
     <AvisoDoFormulario v-if="aviso" ref="caixaDeAviso" :mensagem="aviso" />
 
     <div
@@ -156,8 +160,15 @@ async function reservar() {
       </p>
     </div>
 
-    <BotaoPrincipal type="submit" :carregando="reservando" texto-carregando="Reservando…">
-      {{ vagas > 1 ? `Reservar ${vagas} vagas` : 'Reservar vaga' }}
-    </BotaoPrincipal>
+    <div class="barra-de-acao">
+      <BotaoPrincipal
+        type="submit"
+        class="w-full"
+        :carregando="reservando"
+        texto-carregando="Reservando…"
+      >
+        {{ vagas > 1 ? `Reservar ${vagas} vagas` : 'Reservar vaga' }}
+      </BotaoPrincipal>
+    </div>
   </form>
 </template>

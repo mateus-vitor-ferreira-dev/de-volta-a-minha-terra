@@ -36,6 +36,7 @@ O **De volta à minha terra** é uma plataforma de caronas entre a cidade onde v
 | E-mail institucional, faculdade e curso (opcional) | Para dar o selo de estudante e o filtro "só da minha faculdade" |
 | Viagens que você anuncia e reservas que você faz | Para o serviço funcionar e para o seu histórico |
 | Endereço IP e registros de acesso | Segurança da sua conta e obrigação do Marco Civil da Internet |
+| As últimas 3 rotas que você buscou | Repetir a busca com um toque. Ficam só no seu celular, nunca vão para o servidor, e o botão "Limpar" da busca apaga |
 
 **Não pedimos** CPF, endereço, documentos, placa do carro nem dados sensíveis.
 

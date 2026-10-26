@@ -5,10 +5,14 @@ import { RouterLink } from 'vue-router'
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 
 import { listarMinhasViagens, type Viagem } from '../api'
+import { descreverOcupacao } from '../formatacao'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import ResumoDaViagem from '../componentes/ResumoDaViagem.vue'
 
-/** As próximas viagens que o usuário anunciou. Os passageiros de cada uma ficam nos detalhes. */
+/**
+ * As próximas viagens que o usuário anunciou, com quantas vagas já foram reservadas em cada uma.
+ * Quem são os passageiros fica nos detalhes.
+ */
 const viagens = ref<Viagem[] | null>(null)
 const erro = ref('')
 
@@ -57,7 +61,19 @@ onMounted(async () => {
             :to="{ name: 'viagem', params: { id: viagem.id } }"
             class="flex items-center gap-3 rounded-cartao border border-linha bg-superficie p-4 transition-colors hover:border-placa-texto"
           >
-            <ResumoDaViagem :viagem="viagem" class="min-w-0 flex-1" />
+            <div class="grid min-w-0 flex-1 gap-2.5">
+              <ResumoDaViagem :viagem="viagem" />
+              <p
+                class="justify-self-start rounded-full px-2.5 py-0.5 text-[0.9375rem] font-bold"
+                :class="
+                  viagem.vagasLivres < viagem.vagasTotal
+                    ? 'bg-placa-texto/12 text-placa-texto'
+                    : 'bg-linha/60 text-apoio'
+                "
+              >
+                {{ descreverOcupacao(viagem) }}
+              </p>
+            </div>
             <svg
               viewBox="0 0 24 24"
               class="size-5 shrink-0 text-apoio"

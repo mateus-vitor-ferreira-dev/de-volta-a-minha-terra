@@ -138,7 +138,7 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
 - `datasProximas`: só quando `noDia` vem vazia; as viagens de 2 dias antes até 2 dias depois, por data e horário, sem as que já partiram. Com viagem no dia, vem vazia.
 - As duas vazias: nenhuma viagem encontrada.
 - Vagas livres = vagas totais menos as reservas confirmadas. Enquanto a reserva (RF07) não existe, são as vagas totais.
-- Do motorista, só o nome. **Nunca** WhatsApp, Pix ou e-mail (RN07).
+- Do motorista, só o que já é público nos detalhes: nome, curso e cidade natal. **Nunca** WhatsApp, Pix ou e-mail (RN07).
 
 ### Respostas
 
@@ -158,7 +158,11 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
       "vagasLivres": 3,
       "temDivisaoDeCustos": true,
       "precoCentavos": 2500,
-      "nomeDoMotorista": "Ana Souza"
+      "pontoDeEncontro": "Portaria principal da UFLA",
+      "nomeDoMotorista": "Ana Souza",
+      "cursoDoMotorista": "Agronomia",
+      "cidadeNatalDoMotorista": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
+      "motoristaId": 7
     }
   ],
   "datasProximas": []
@@ -182,7 +186,11 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
       "vagasLivres": 2,
       "temDivisaoDeCustos": false,
       "precoCentavos": 0,
-      "nomeDoMotorista": "Bruno Lima"
+      "pontoDeEncontro": "Rodoviária de Lavras",
+      "nomeDoMotorista": "Bruno Lima",
+      "cursoDoMotorista": null,
+      "cidadeNatalDoMotorista": null,
+      "motoristaId": 9
     }
   ]
 }
@@ -193,6 +201,9 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
 | `origem`, `destino` | as cidades da busca; vêm mesmo sem nenhuma viagem, para a tela mostrar a rota |
 | `data` | a data pedida |
 | `noDia[]`, `datasProximas[]` | `partidaEm` em UTC; `precoCentavos` por passageiro (0 = carona gratuita) |
+| `pontoDeEncontro` | `null` nas viagens anunciadas antes de o campo existir |
+| `cursoDoMotorista`, `cidadeNatalDoMotorista` | `null` quando o motorista não preencheu no perfil. Servem para escolher por afinidade sem abrir cada viagem |
+| `motoristaId` | para o front não oferecer a própria viagem a quem a anunciou |
 
 | Status | `codigo` | Quando |
 |---|---|---|

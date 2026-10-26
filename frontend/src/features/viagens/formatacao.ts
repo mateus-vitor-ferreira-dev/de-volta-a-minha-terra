@@ -21,3 +21,15 @@ export function descreverVagas(quantidade: number): string {
 export function descreverValor(precoCentavos: number): string {
   return precoCentavos > 0 ? formatarCentavos(precoCentavos) : 'Carona gratuita'
 }
+
+/**
+ * Quanto do carro já está reservado, para o motorista ver na lista sem abrir cada viagem:
+ * "Nenhuma vaga reservada ainda", "1 de 3 vagas reservadas" ou "Lotada: 3 de 3 vagas".
+ */
+export function descreverOcupacao(viagem: Pick<Viagem, 'vagasTotal' | 'vagasLivres'>): string {
+  const reservadas = viagem.vagasTotal - viagem.vagasLivres
+  const total = descreverVagas(viagem.vagasTotal)
+  if (reservadas === 0) return 'Nenhuma vaga reservada ainda'
+  if (viagem.vagasLivres === 0) return `Lotada: ${reservadas} de ${total}`
+  return `${reservadas} de ${total} reservadas`
+}
