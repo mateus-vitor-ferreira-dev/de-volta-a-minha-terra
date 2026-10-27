@@ -1,7 +1,7 @@
 # 0005 — Front e API numa imagem Docker única, sem Vercel
 
 - **Data:** 05/10/2026
-- **Status:** aceita · substitui a hospedagem "Vercel + Railway" da arquitetura (seção 2) e o proxy `/api` citado no ADR 0002
+- **Status:** aceita · substitui a hospedagem "Vercel + Railway" da arquitetura (seção 2) e o proxy `/api` citado no ADR 0002. Onde a imagem roda mudou de novo no [ADR 0006](0006-producao-no-coolify-da-hetzner.md)
 
 ## Contexto
 O plano era publicar o front na Vercel e a API no Railway, com o rewrite `/api` da Vercel deixando os dois na mesma origem (ADR 0002). Na prática, isso:

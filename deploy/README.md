@@ -1,162 +1,128 @@
-# Produção na AWS (Free Plan)
+# Produção no Coolify (VPS da Hetzner)
 
-Como publicar a imagem única ([ADR 0005](../docs/adr/0005-imagem-unica-sem-vercel.md)) numa EC2 ARM em São Paulo, com Postgres e Caddy na mesma máquina. A máquina é criada por script (`deploy/aws/`), não clicando no console. Custo: **R$ 0** (sai do crédito do Free Plan). Tarefas: [#3](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/3) e [#81](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/81).
+Como publicar a imagem única ([ADR 0005](../docs/adr/0005-imagem-unica-sem-vercel.md)) no Coolify que já roda no VPS da Hetzner, ao lado dos outros projetos do Mateus. A decisão de sair da AWS está no [ADR 0006](../docs/adr/0006-producao-no-coolify-da-hetzner.md). Custo extra: **R$ 0**, porque o VPS já é pago.
 
 | Peça | Escolha |
 |---|---|
-| Máquina | EC2 **t4g.small** (ARM Graviton, 2 vCPU, 2 GB + 4 GB de swap), Ubuntu 24.04, disco gp3 de 20 GB |
-| Região | `sa-east-1` (São Paulo) |
-| IP | Elastic IP: não muda quando a máquina reinicia |
-| Domínio | `<ip-com-hífens>.sslip.io`, grátis e sem cadastro |
-| HTTPS | Caddy, com certificado do Let's Encrypt renovado sozinho |
-| Código | `git clone` com uma deploy key só de leitura (o repositório é privado) |
+| Servidor | VPS da Hetzner `codexa-vps` (CAX21: ARM64, 8 GB, `49.12.249.23`), dividido com os outros projetos |
+| Painel | Coolify, em <https://coolify.digitalcodexa.com> (ou pelo túnel SSH, abaixo) |
+| Banco | PostgreSQL criado no próprio Coolify, falando com a app pela rede interna do Docker |
+| Domínio e HTTPS | Subdomínio próprio apontando para o VPS; o proxy do Coolify (Traefik) pede o certificado sozinho |
+| Build | `Dockerfile` da raiz: front e API na mesma imagem, na mesma versão |
+| Deploy | Job `deploy` do CI, depois dos testes. O auto-deploy do Coolify fica **desligado** |
 
-O plano B, se a AWS falhar, é a [Oracle Always Free](oracle.md): o mesmo compose, só muda onde a máquina é criada.
-
-> [!IMPORTANT]
-> **Como o Free Plan funciona.** A conta ganha **US$ 100 de crédito** ao ser criada, mais **US$ 20 por atividade** feita no console (até US$ 100), e **nunca é cobrada no cartão** enquanto continuar no Free Plan: quando o crédito ou o prazo acaba, a conta é suspensa, não cobrada. A conta **fecha 6 meses depois de criada**. A nossa (conta do Mateus, de 07/07/2026) fecha em **07/01/2027**, depois do pitch de 01/12. **Não clique em "Upgrade to paid plan"**.
+> [!WARNING]
+> **A rede da UFLA bloqueia o domínio `digitalcodexa.com` inteiro e a porta 8000.** Por isso:
+> - **O app não pode ficar num subdomínio de `digitalcodexa.com`**: quem abrisse o link no Wi-Fi da UFLA, que é o nosso público, veria "Web Site Bloqueado". Use um domínio próprio do projeto ou outro domínio que a rede não filtre.
+> - **Para abrir o painel de dentro da UFLA**, use um túnel SSH e acesse pelo `localhost`:
 >
-> **Quanto custa** (preços de São Paulo, outubro de 2026): t4g.small US$ 0,0268/h, disco gp3 US$ 0,152 por GB/mês e IP público US$ 0,005/h. Com 20 GB de disco, dá **cerca de US$ 26 por mês**, ou US$ 0,86 por dia. Faça as contas com o crédito restante (passo 9) antes de criar qualquer coisa a mais.
+>   ```bash
+>   ssh -N -L 8000:localhost:8000 root@49.12.249.23
+>   # e abra http://localhost:8000 no navegador
+>   ```
 
-## 1. Criar a conta
+Os planos B continuam documentados: [AWS Free Plan](aws.md) e [Oracle Always Free](oracle.md), com o mesmo [`compose.yml`](compose.yml).
 
-1. Cadastre-se em [aws.amazon.com/free](https://aws.amazon.com/free/) e escolha o **Free plan** quando a AWS perguntar o plano. O cartão é pedido só para verificar a identidade. Se for usar uma conta que já existe, confira no passo 9 se ela está no Free Plan e quanto crédito sobrou, e apague o que sobrou de projetos antigos: o crédito é um só.
-2. Use o e-mail de um integrante que vá cuidar do servidor até 01/12 e registre no grupo quem é.
-3. Ative o **MFA** do usuário root (canto superior direito → Security credentials → Assign MFA device). É a conta que segura a produção.
-4. No console, deixe a região em **South America (São Paulo)**.
+## 1. Banco
 
-## 2. Instalar a AWS CLI e entrar
+No Coolify: **Projects → (projeto) → + New → Database → PostgreSQL**.
 
-No seu computador (Linux):
+- Nome: `devolta-db`. Versão 17.
+- Em **Configuration**, anote o usuário, a senha e o nome do banco. Troque o banco para `devolta`, se quiser o mesmo nome do desenvolvimento.
+- **Não** marque "Make it publicly available": só a app fala com ele, pela rede interna.
+- Em **Backups**, agende o backup diário (por exemplo, `0 4 * * *`, guardando 14 dias) para o mesmo destino S3 dos outros projetos.
+
+O endereço interno aparece em **Postgres URL (internal)**, no formato `postgres://usuario:senha@<host-interno>:5432/<banco>`. A app usa JDBC, então ele vira:
+
+```text
+jdbc:postgresql://<host-interno>:5432/<banco>
+```
+
+## 2. Aplicação
+
+**+ New → Application → Private Repository (with GitHub App)** e escolha este repositório. Se o GitHub App do Coolify ainda não tiver acesso a ele, libere em **Settings → GitHub Apps** no próprio GitHub.
+
+| Campo | Valor |
+|---|---|
+| Branch | `develop` até a release `v1.0.0`; depois, `main` |
+| Build Pack | **Dockerfile**, com o `Dockerfile` da raiz (`/`) |
+| Ports Exposes | `8080` |
+| Domains | `https://<subdomínio>`, de um domínio que a rede da UFLA não bloqueie (veja o aviso acima) |
+| Healthcheck | Ativo, caminho `/actuator/health`, porta `8080`. Dê um *start period* de uns 90 s: a JVM demora para subir |
+| Auto Deploy | **Desligado**: o CI publica só depois dos testes |
+| Resource Limits | Memória de 1 GB, para a JVM não apertar os outros projetos do VPS |
+
+**Environment Variables:**
+
+| Variável | Valor |
+|---|---|
+| `DATABASE_URL` | `jdbc:postgresql://<host-interno>:5432/<banco>` (passo 1) |
+| `DATABASE_USERNAME` | usuário do passo 1 |
+| `DATABASE_PASSWORD` | senha do passo 1 |
+| `URL_PUBLICA` | `https://<subdomínio>`, a mesma do campo Domains. Vai nos links dos e-mails e do WhatsApp |
+| `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=75`, que já é o padrão da imagem: 75% do limite de memória do contêiner |
+
+O Flyway aplica as migrations na subida, então não há comando de pré-deploy.
+
+**E-mails (opcional):** `EMAIL_REMETENTE`, `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` e `SPRING_MAIL_PASSWORD` (na Resend: `smtp.resend.com`, `587`, `resend` e a chave da API). Com subdomínio próprio, dá para verificar o domínio na Resend com SPF e DKIM, o que o `sslip.io` não permitia. Sem essas variáveis, o app funciona e não envia nada.
+
+## 3. Domínio
+
+No DNS do domínio escolhido, crie um registro `A` do subdomínio para `49.12.249.23`. Depois de propagar, o Coolify pede o certificado do Let's Encrypt sozinho no primeiro deploy.
+
+## 4. Ligar o deploy pelo CI
+
+O job `deploy` do [`ci.yml`](../.github/workflows/ci.yml) roda em todo push na `develop` com os três jobs verdes. Ele chama [`coolify/sobe-para-coolify.sh`](coolify/sobe-para-coolify.sh), que pede o deploy pela API do Coolify e espera o desfecho, e depois confere de fora que produção responde com **este** commit.
+
+No GitHub, em **Settings → Secrets and variables → Actions**:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| Secret | `COOLIFY_TOKEN` | token da API do Coolify (**Keys & Tokens → API tokens**, permissão de deploy) |
+| Variable | `COOLIFY_URL` | `https://coolify.digitalcodexa.com` |
+| Variable | `COOLIFY_APP_UUID` | o uuid da aplicação, que aparece na URL dela no painel |
+| Variable | `URL_PRODUCAO` | `https://<subdomínio>`, sem barra no fim |
+
+Enquanto `COOLIFY_APP_UUID` não existir, o job é pulado e o resto do CI segue igual.
+
+**Qual commit está no ar:** `GET /actuator/info` devolve `{"commit": "..."}`, lido do `SOURCE_COMMIT` que o Coolify passa para o contêiner. Se vier vazio, o job do CI falha dizendo isso: confira nas configurações da aplicação se o Coolify está incluindo o commit nas variáveis.
+
+## 5. Conferir
 
 ```bash
-curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscli.zip
-unzip -q /tmp/awscli.zip -d /tmp && /tmp/aws/install -i ~/.local/aws-cli -b ~/.local/bin
-aws --version                     # aws-cli/2.x
-aws login --region sa-east-1      # abre o navegador e usa a sessão do console, sem chave de acesso no disco
-aws sts get-caller-identity       # mostra o número da conta
+curl -s https://<subdomínio>/actuator/health   # {"status":"UP"}
+curl -s https://<subdomínio>/actuator/info     # {"commit":"<sha deste release>"}
 ```
 
-Se o `aws login` não existir na sua versão, atualize a CLI. Não crie chave de acesso do root.
+Abra `https://<subdomínio>` no celular. Se algo der errado, os logs estão na aba **Logs** da aplicação no Coolify, e o log de cada build em **Deployments**.
 
-## 3. Criar o servidor
+**Quando o job `deploy` ficar vermelho, o log do build já está no próprio job:**
+
+| Onde falhou | O que aconteceu |
+|---|---|
+| *Coolify não atendeu* | O pedido nem entrou: painel fora do ar ou `COOLIFY_TOKEN` inválido. Nada mudou em produção; reexecute o job |
+| *Build ou migration quebrou* | O build, uma migration ou o healthcheck reprovou; o passo imprime as últimas linhas do log. O contêiner anterior continua servindo |
+| *Deploy não terminou* | Passou de 14 minutos; confira o deploy no painel antes de reexecutar |
+| *Confere que produção serve este commit* | Subiu, mas não respondeu com este commit em seis tentativas |
+
+## 6. Migrar os dados da AWS
+
+Uma vez só, antes dos testes da Entrega 4. Na EC2 antiga, gere o dump:
 
 ```bash
-deploy/aws/criar-servidor.sh
+ssh ubuntu@54.94.199.173 'cd ~/devolta && docker compose -f deploy/compose.yml exec -T db pg_dump -U postgres --no-owner --no-acl devolta' | gzip > devolta-aws.sql.gz
 ```
 
-O script cria, nesta ordem, e reaproveita o que já existir:
-
-1. a **chave SSH** `devolta`, a partir da sua `~/.ssh/id_ed25519.pub`;
-2. o **security group** `devolta`: portas 80 e 443 abertas, porta 22 só para o seu IP atual;
-3. a **EC2 t4g.small** com Ubuntu 24.04 ARM, `CpuCredits=standard` (a t4g vem em `unlimited`, que cobra à parte quando a CPU fica alta por muito tempo) e IMDSv2 obrigatório;
-4. o **Elastic IP**, associado à máquina.
-
-No primeiro boot, o [`user-data.sh`](aws/user-data.sh) cria 4 GB de swap e instala o Docker. No fim, o script mostra o IP e o `DOMINIO` para o passo 5.
+Suba a aplicação no Coolify uma vez **antes** de restaurar, para ver que ela conecta no banco, e depois pare a aplicação no painel. Restaure no Postgres do Coolify pelo VPS:
 
 ```bash
-ssh ubuntu@<IP> cloud-init status --wait     # espere "status: done"
-ssh ubuntu@<IP> docker run --rm hello-world
+VPS=root@49.12.249.23   # troque pelo usuário SSH que você usa no VPS
+# o nome do contêiner do banco é o uuid do recurso, que aparece no painel
+DB=$(ssh "$VPS" "docker ps --format '{{.Names}}' | grep <uuid-do-banco>")
+ssh "$VPS" "docker exec $DB psql -U <usuario> -d <banco> -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'"
+gunzip -c devolta-aws.sql.gz | ssh "$VPS" "docker exec -i $DB psql -U <usuario> -d <banco>"
 ```
 
-Se o seu IP mudar (internet de casa costuma mudar) e o SSH parar de responder, rode o script de novo: ele só libera a porta 22 para o IP novo. Se a AWS disser que o tipo não existe na zona escolhida, rode com outra zona: `ZONA=sa-east-1c deploy/aws/criar-servidor.sh`.
+O dump já traz o histórico do Flyway (`flyway_schema_history`), então a app sobe sem reaplicar nada. Inicie a aplicação de novo e confira se os usuários e as viagens continuam lá.
 
-## 4. Clonar o repositório (deploy key)
-
-Na máquina, gere uma chave só para o deploy:
-
-```bash
-ssh-keygen -t ed25519 -C "deploy devolta" -f ~/.ssh/deploy_devolta -N ""
-cat ~/.ssh/deploy_devolta.pub
-```
-
-No GitHub: **Settings do repositório → Deploy keys → Add deploy key**, cole a chave e **deixe "Allow write access" desmarcado**. Depois:
-
-```bash
-cat >> ~/.ssh/config <<'EOF'
-Host github.com
-  IdentityFile ~/.ssh/deploy_devolta
-EOF
-git clone --branch develop git@github.com:mateus-vitor-ferreira-dev/de-volta-a-minha-terra.git ~/devolta
-```
-
-## 5. Configurar e subir
-
-```bash
-cd ~/devolta
-cp deploy/.env.example deploy/.env
-nano deploy/.env
-```
-
-- `DOMINIO`: o que o script mostrou. Para o IP `54.232.10.20`, fica `54-232-10-20.sslip.io`.
-- `DATABASE_PASSWORD`: gere com `openssl rand -base64 24`.
-- `JAVA_TOOL_OPTIONS=-Xmx640m`: **descomente**. Com 2 GB, a JVM precisa dividir a RAM com o Postgres e o Caddy.
-- **E-mails (opcional):** `EMAIL_REMETENTE` e `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` e `SPRING_MAIL_PASSWORD` (na Resend: `smtp.resend.com`, `587`, `resend` e a chave da API). O remetente precisa ser de um domínio verificado no provedor, com SPF e DKIM, o que o `sslip.io` não permite. Sem essas variáveis, o app funciona e não envia nada.
-
-```bash
-docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build --wait
-```
-
-O primeiro build compila o front e o back **na própria máquina** (é ARM, então a imagem sai ARM). Com 2 GB ele usa o swap e leva uns 15 minutos. Os seguintes usam cache.
-
-## 6. Conferir
-
-```bash
-curl -s https://<DOMINIO>/actuator/health        # {"status":"UP"}
-docker compose -f deploy/compose.yml ps           # app, db e caddy "healthy"/"running"
-docker compose -f deploy/compose.yml logs -f app  # se algo der errado
-free -h                                           # memória e swap em uso
-```
-
-Abra `https://<DOMINIO>` no celular. Se o certificado falhar, quase sempre é a porta 80 fechada no security group: o Let's Encrypt precisa alcançá-la.
-
-## 7. Backup diário do Postgres
-
-```bash
-mkdir -p ~/backups
-crontab -e
-```
-
-Acrescente (backup às 4h, guarda 14 dias):
-
-```cron
-0 4 * * * cd ~/devolta && docker compose -f deploy/compose.yml exec -T db pg_dump -U postgres devolta | gzip > ~/backups/devolta-$(date +\%F).sql.gz && find ~/backups -name '*.sql.gz' -mtime +14 -delete
-```
-
-Antes dos testes da E4 e antes de a conta fechar, copie um backup para fora da máquina (`scp ubuntu@<IP>:~/backups/*.gz .`): se a conta for suspensa, o disco vai junto.
-
-Para restaurar: `gunzip -c arquivo.sql.gz | docker compose -f deploy/compose.yml exec -T db psql -U postgres devolta`.
-
-## 8. Publicar uma versão nova
-
-```bash
-cd ~/devolta && git pull
-docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build --wait
-docker image prune -f
-```
-
-O Flyway aplica as migrations novas na subida. Publique a partir da `develop` até a release `v1.0.0` (#22); depois, da `main`.
-
-## 9. Acompanhar o crédito
-
-```bash
-aws freetier get-account-plan-state --region us-east-1        # crédito restante e data em que a conta fecha
-aws freetier list-account-activities --region us-east-1 \
-  --query 'activities[].[status,title,reward.credit.amount]' --output table   # atividades que ainda dão crédito
-```
-
-As atividades (lançar uma EC2, criar um orçamento no Budgets, uma Lambda com URL, um prompt no Bedrock) são tutoriais do console e custam centavos: vale fazer todas. Também no console: **Billing and Cost Management → Free plan**. Confira uma vez por semana. Se o crédito cair rápido, algo fora do script foi criado (`aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name]'` lista as máquinas).
-
-## 10. Desmontar
-
-Depois da entrega final, ou para recomeçar do zero:
-
-```bash
-export AWS_REGION=sa-east-1
-INSTANCIA=$(aws ec2 describe-instances --filters Name=tag:Name,Values=devolta Name=instance-state-name,Values=running,stopped --query 'Reservations[0].Instances[0].InstanceId' --output text)
-ALOCACAO=$(aws ec2 describe-addresses --filters Name=tag:Name,Values=devolta --query 'Addresses[0].AllocationId' --output text)
-aws ec2 terminate-instances --instance-ids "$INSTANCIA" && aws ec2 wait instance-terminated --instance-ids "$INSTANCIA"
-aws ec2 release-address --allocation-id "$ALOCACAO"    # Elastic IP solto continua gastando crédito
-aws ec2 delete-security-group --group-name devolta
-aws ec2 delete-key-pair --key-name devolta
-```
+Com tudo no ar, desmonte a EC2 (passo 10 do [guia da AWS](aws.md)) e atualize o endereço do app no README e no material dos testes.

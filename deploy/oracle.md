@@ -1,7 +1,7 @@
 # Plano B: produção na Oracle Cloud Always Free
 
 > [!NOTE]
-> A produção roda na [AWS](README.md). Este guia fica como alternativa: a Oracle não teve vaga para VM ARM em São Paulo em outubro de 2026.
+> A produção roda no [Coolify, num VPS da Hetzner](README.md). Este guia fica como alternativa: a Oracle não teve vaga para VM ARM em São Paulo em outubro de 2026.
 
 Como publicar a imagem única ([ADR 0005](../docs/adr/0005-imagem-unica-sem-vercel.md)) numa VM ARM grátis da Oracle, com Postgres e Caddy na mesma máquina. Custo: **R$ 0**. Tarefa: [#3](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/3).
 
