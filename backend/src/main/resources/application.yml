@@ -28,10 +28,17 @@ app:
 
 server:
   port: ${PORT:8080}
-  forward-headers-strategy: framework # atrás do Caddy (ou do proxy do host), que termina o HTTPS
+  forward-headers-strategy: framework # atrás do proxy (Traefik do Coolify ou Caddy), que termina o HTTPS
 
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health, info
+  info:
+    env:
+      enabled: true # publica as chaves info.* abaixo em /actuator/info
+
+info:
+  # O Coolify injeta o commit em SOURCE_COMMIT; o CI confere por ele qual versão está no ar
+  commit: ${SOURCE_COMMIT:}

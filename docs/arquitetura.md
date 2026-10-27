@@ -36,14 +36,14 @@ A arquitetura é deliberadamente simples: **uma API Kotlin/Spring Boot, uma SPA 
 | Testes | JUnit 5 + MockK + Testcontainers (backend); Vitest 4 + Vue Test Utils (front) | Testes de integração contra Postgres real | H2 em memória (esconde diferenças de SQL) |
 | Qualidade | ktlint; ESLint + Oxlint + Prettier | Padrão travado no CI | detekt (entra quando suportar Kotlin 2.3) |
 | CI/CD | GitHub Actions | Jobs separados para `backend/` e `frontend/` | — |
-| Hospedagem | Imagem Docker única (Spring Boot serve a SPA) + Postgres + Caddy, em qualquer host com Docker ([ADR 0005](adr/0005-imagem-unica-sem-vercel.md)) | Mesma origem sem proxy de terceiros; trocar de host não muda código | Vercel + Railway (custo e dependência das duas plataformas) |
+| Hospedagem | Imagem Docker única (Spring Boot serve a SPA) + Postgres, no Coolify de um VPS da Hetzner ([ADR 0005](adr/0005-imagem-unica-sem-vercel.md), [ADR 0006](adr/0006-producao-no-coolify-da-hetzner.md)); roda também em qualquer host com Docker | Mesma origem sem proxy de terceiros; trocar de host não muda código | Vercel + Railway (custo e dependência das duas plataformas) |
 | Monitoramento | Spring Boot Actuator (`/actuator/health`) + Sentry (plano gratuito) | Health check do contêiner e erros agrupados | Prometheus/Grafana (excessivo no MVP) |
 
 ## 3. Visão da arquitetura
 
 ```mermaid
 flowchart LR
-  U["Estudante no celular"] -->|"HTTPS"| C["Caddy"]
+  U["Estudante no celular"] -->|"HTTPS"| C["Coolify (Traefik)"]
   C --> A["Imagem única<br/>Spring Boot: SPA Vue + /api"]
   A --> DB[("PostgreSQL")]
   A -->|"SMTP"| R["Resend<br/>e-mails"]
@@ -273,7 +273,7 @@ Erros seguem um formato único (`{ "codigo": "SEM_VAGAS", "mensagem": "Não há 
 - **Dados pessoais (LGPD, RNF01, RN07):** WhatsApp e Pix só saem no `GET /api/reservas/{id}` (e na resposta da reserva) e no `GET /api/viagens/{id}/passageiros`, para participantes com reserva confirmada. Logs registram apenas IDs (padrão de log sem e-mail, telefone ou Pix). Exclusão de conta anonimiza nome, e-mail, WhatsApp e Pix, preservando reservas para histórico, e apaga as sessões.
 - **Validação:** Bean Validation nos DTOs de entrada; o servidor revalida o valor da divisão (aviso de RN02) mesmo que o front já calcule.
 - **Limite de requisições:** Bucket4j em login, cadastro e verificação (ex.: 10/min por IP) contra força bruta e abuso de envio de e-mail.
-- **Segredos:** apenas em variáveis de ambiente do servidor (`deploy/.env`); `.env` fora do Git.
+- **Segredos:** apenas em variáveis de ambiente do servidor (aba *Environment Variables* do Coolify, ou `deploy/.env` fora dele) e nos secrets do GitHub; `.env` fora do Git.
 
 ## 8. Roadmap do MVP
 
@@ -299,11 +299,11 @@ O projeto é o trabalho prático de Empreendedorismo em SI (UFLA), com cinco ent
 
 | Serviço | Plano | Custo/mês |
 |---|---|---|
-| Servidor com Docker (imagem única + PostgreSQL + Caddy) | AWS Free Plan, EC2 t4g.small ARM em São Paulo, pago com o crédito do plano (ADR 0005, `deploy/README.md`) | R$ 0 |
+| Servidor com Docker (imagem única + PostgreSQL) | Coolify no VPS da Hetzner que já hospeda os outros projetos do Mateus (ADR 0006, `deploy/README.md`) | R$ 0 a mais |
 | Resend (e-mails) | Free (3 mil/mês, 100/dia) | R$ 0 |
 | Sentry (erros) | Developer (gratuito) | R$ 0 |
-| Domínio | `sslip.io` (grátis) ou `.com.br` no Registro.br (R$ 40/ano) | R$ 0 a ≈ R$ 3,50 |
-| **Total** | | **R$ 0** com o domínio grátis do `sslip.io`; ≈ R$ 3,50 com domínio próprio |
+| Domínio | Subdomínio de um domínio que já existe, ou `.com.br` no Registro.br (R$ 40/ano) | R$ 0 a ≈ R$ 3,50 |
+| **Total** | | **R$ 0** a mais com um subdomínio; ≈ R$ 3,50 com um domínio só do projeto |
 
 Quando deixa de bastar: o limite de **100 e-mails/dia** da Resend é o primeiro teto (cada reserva gera 2 e-mails) — ao passar de ~40 reservas/dia, subir para o plano pago. O consumo do servidor cresce com CPU/memória da JVM: manter a imagem enxuta (JRE 21, `-XX:MaxRAMPercentage=75`).
 

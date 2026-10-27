@@ -60,3 +60,86 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Publica em produção (Coolify, no VPS da Hetzner) depois que os três jobs
+  # acima passam. O auto-deploy do Coolify fica desligado de propósito: ele
+  # subiria todo push sem esperar os testes.
+  #
+  # Publica a partir da `develop` até a release v1.0.0; depois, da `main`.
+  # Enquanto a variável COOLIFY_APP_UUID não estiver definida no repositório,
+  # o job é pulado.
+  deploy:
+    name: Deploy no Coolify
+    runs-on: ubuntu-latest
+    needs: [backend, frontend, imagem]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.COOLIFY_APP_UUID != ''
+
+    # Teto do job inteiro. O script tem o próprio limite, menor, para falhar
+    # com mensagem em vez de ser cortado pelo runner.
+    timeout-minutes: 25
+
+    # Um deploy por vez: dois colados disputariam as migrations e o rolling
+    # update, e o segundo não pode cancelar o primeiro no meio.
+    concurrency:
+      group: deploy-producao
+      cancel-in-progress: false
+
+    env:
+      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+      URL_PRODUCAO: ${{ vars.URL_PRODUCAO }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pede o deploy e espera o desfecho
+        timeout-minutes: 15
+        run: deploy/coolify/sobe-para-coolify.sh
+
+      # Confere por fora, e confere qual versão atendeu: só o 200 provaria que
+      # alguma coisa responde, inclusive a versão anterior. Os retries cobrem a
+      # janela entre o deploy virar `finished` e o proxy apontar para o
+      # contêiner novo.
+      - name: Confere que produção serve este commit
+        run: |
+          esperado="$(echo "$GITHUB_SHA" | cut -c1-7)"
+          echo "Esperando $URL_PRODUCAO responder com o commit $esperado"
+
+          for tentativa in 1 2 3 4 5 6; do
+            saude="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$URL_PRODUCAO/actuator/health" || echo 000)"
+            servindo="$(curl -sS --max-time 20 "$URL_PRODUCAO/actuator/info" | jq -r '.commit // ""' | cut -c1-7 || echo '')"
+            echo "Tentativa $tentativa: health HTTP $saude, servindo '${servindo:-vazio}'"
+
+            if [ "$saude" = "200" ] && [ "$servindo" = "$esperado" ]; then
+              echo "✓ produção está servindo este commit."
+              exit 0
+            fi
+            sleep 10
+          done
+
+          if [ "$saude" != "200" ]; then
+            echo "::error title=Health não respondeu::depois do deploy, /actuator/health não devolveu 200."
+            {
+              echo "### 🔴 A aplicação não respondeu depois do deploy"
+              echo
+              echo "O Coolify deu o deploy por concluído, mas \`/actuator/health\` não devolve 200 em $URL_PRODUCAO."
+              echo "Veja os logs da aplicação no Coolify e se o DNS e o certificado do domínio continuam no lugar."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          echo "::error title=Produção não está servindo este commit::/actuator/info responde, mas com outro commit."
+          {
+            echo "### 🔴 Produção responde, mas não com este commit"
+            echo
+            echo "\`/actuator/info\` devolveu **\`${servindo:-vazio}\`**, e este commit é **\`$esperado\`**."
+            echo
+            if [ -z "$servindo" ]; then
+              echo "O commit veio vazio: o \`SOURCE_COMMIT\` não chegou ao contêiner. Confira no Coolify se a aplicação"
+              echo "inclui o commit nas variáveis e se o deploy aconteceu antes de concluir qualquer coisa."
+            else
+              echo "O deploy não tomou efeito e produção segue na versão anterior. Não dê esta versão por publicada."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
