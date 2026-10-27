@@ -14,10 +14,10 @@ Como publicar a imagem única ([ADR 0005](../docs/adr/0005-imagem-unica-sem-verc
 > [!WARNING]
 > **A rede da UFLA bloqueia o domínio `digitalcodexa.com` inteiro e a porta 8000.** Por isso:
 > - **O app não pode ficar num subdomínio de `digitalcodexa.com`**: quem abrisse o link no Wi-Fi da UFLA, que é o nosso público, veria "Web Site Bloqueado". Use um domínio próprio do projeto ou outro domínio que a rede não filtre.
-> - **Para abrir o painel de dentro da UFLA**, use um túnel SSH e acesse pelo `localhost`:
+> - **Para abrir o painel de dentro da UFLA**, use um túnel SSH e acesse pelo `localhost`. As portas 6001 e 6002 são o realtime e o terminal do painel: sem elas, a aba Terminal diz "Could not connect to the terminal server".
 >
 >   ```bash
->   ssh -N -L 8000:localhost:8000 root@49.12.249.23
+>   ssh -N -L 8000:localhost:8000 -L 6001:localhost:6001 -L 6002:localhost:6002 root@49.12.249.23
 >   # e abra http://localhost:8000 no navegador
 >   ```
 
@@ -27,10 +27,15 @@ Os planos B continuam documentados: [AWS Free Plan](aws.md) e [Oracle Always Fre
 
 No Coolify: **Projects → (projeto) → + New → Database → PostgreSQL**.
 
-- Nome: `devolta-db`. Versão 17.
-- Em **Configuration**, anote o usuário, a senha e o nome do banco. Troque o banco para `devolta`, se quiser o mesmo nome do desenvolvimento.
+- Imagem **PostgreSQL 17**, a mesma do desenvolvimento e dos testes. Nome do recurso: `devolta-db`.
+- Em **General**, troque o **Initial database** para `devolta` **antes do primeiro Start**: o Postgres só lê esse campo quando o volume está vazio. Se já subiu com `postgres`, crie o banco pelo VPS:
+
+  ```bash
+  ssh root@49.12.249.23 "docker exec <uuid-do-banco> psql -U postgres -c 'CREATE DATABASE devolta;'"
+  ```
+
 - **Não** marque "Make it publicly available": só a app fala com ele, pela rede interna.
-- Em **Backups**, agende o backup diário (por exemplo, `0 4 * * *`, guardando 14 dias) para o mesmo destino S3 dos outros projetos.
+- Em **Backups**, agende o backup diário (`0 4 * * *`, em UTC) só do banco `devolta`. O campo pede o nome do banco **dentro** do Postgres, e não o nome do recurso no Coolify. Ligue o S3 no mesmo storage do R2 dos outros projetos e deixe a retenção em 7 backups locais e 14 no S3. Rode um **Back Up Now** e confira se a execução aparece com **Local** e **S3**.
 
 O endereço interno aparece em **Postgres URL (internal)**, no formato `postgres://usuario:senha@<host-interno>:5432/<banco>`. A app usa JDBC, então ele vira:
 
