@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, reactive, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
@@ -10,11 +10,18 @@ import AvisoDoFormulario from '../componentes/AvisoDoFormulario.vue'
 import CampoSenha from '../componentes/CampoSenha.vue'
 import LayoutConta from '../componentes/LayoutConta.vue'
 import { useSessao } from '../composables/useSessao'
-import { destinoDepoisDeEntrar, validarEmail } from '../validacao'
+import { destinoDepoisDeEntrar, motivoDaConta, validarEmail } from '../validacao'
 
 const sessao = useSessao()
 const router = useRouter()
 const route = useRoute()
+
+const SUBTITULOS = {
+  anunciar: 'Entre para anunciar a sua viagem.',
+  reservar: 'Entre para reservar a sua vaga.',
+  geral: 'Ache a carona de volta para a sua cidade.',
+}
+const subtitulo = computed(() => SUBTITULOS[motivoDaConta(route.query.voltarPara)])
 
 const formulario = reactive({ email: '', senha: '' })
 const errosDosCampos = reactive<{ email?: string; senha?: string }>({})
@@ -73,7 +80,7 @@ async function enviar() {
 </script>
 
 <template>
-  <LayoutConta titulo="Entrar" subtitulo="Ache a carona de volta para a sua cidade.">
+  <LayoutConta titulo="Entrar" :subtitulo="subtitulo">
     <form ref="formularioEl" class="grid gap-5 deitado:gap-4" novalidate @submit.prevent="enviar">
       <AvisoDoFormulario v-if="aviso" ref="caixaDeAviso" :mensagem="aviso" />
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { destinoDepoisDeEntrar, validarEmail, validarSenhaNova } from './validacao'
+import { destinoDepoisDeEntrar, motivoDaConta, validarEmail, validarSenhaNova } from './validacao'
 
 describe('destinoDepoisDeEntrar', () => {
   it('volta para a página do app que foi pedida antes', () => {
@@ -13,6 +13,28 @@ describe('destinoDepoisDeEntrar', () => {
       expect(destinoDepoisDeEntrar(voltarPara)).toBe('/')
     },
   )
+})
+
+describe('motivoDaConta', () => {
+  it('reconhece quem veio anunciar uma viagem', () => {
+    expect(motivoDaConta('/viagens/nova')).toBe('anunciar')
+    expect(motivoDaConta('/viagens/nova?sessao=teste-da-taxa')).toBe('anunciar')
+  })
+
+  it('reconhece quem veio reservar pela página da viagem', () => {
+    expect(motivoDaConta('/viagens/42')).toBe('reservar')
+    expect(motivoDaConta('/viagens/42?sessao=teste-da-taxa')).toBe('reservar')
+  })
+
+  it.each([
+    '/perfil',
+    '/viagens/42/publicada',
+    '/viagens/novas',
+    '//site.com/viagens/nova',
+    undefined,
+  ])('usa o texto geral para %s', (voltarPara) => {
+    expect(motivoDaConta(voltarPara)).toBe('geral')
+  })
 })
 
 describe('validarEmail', () => {

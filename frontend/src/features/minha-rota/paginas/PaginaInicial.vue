@@ -7,23 +7,21 @@ import logoNegativo from '@/assets/marca/horizontal-negativo.svg'
 import CenaAnoitecer from '@/features/autenticacao/componentes/CenaAnoitecer.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
 
+import ComoFunciona from '../componentes/ComoFunciona.vue'
 import ProximaViagem from '../componentes/ProximaViagem.vue'
 import ViagensDaMinhaRota from '../componentes/ViagensDaMinhaRota.vue'
 
 /**
- * Início. O visitante vê o que o app faz e como funciona; quem entrou vê a próxima viagem marcada
- * e as caronas da sua rota logo de cara. A sessão é carregada pelo App, uma vez, ao abrir.
+ * Início. O visitante vê o que o app faz, como funciona dos dois lados e onde entrar ou criar a
+ * conta; quem entrou vê a próxima viagem marcada e as caronas da sua rota logo de cara. A sessão é
+ * carregada pelo App, uma vez, ao abrir.
  */
 const sessao = useSessao()
 
 const primeiroNome = computed(() => sessao.usuario?.nome.trim().split(/\s+/)[0] ?? '')
 
-/** A jornada da Entrega 3, do lado do passageiro, em três passos */
-const passos = [
-  { titulo: 'Busque a rota e a data', texto: 'Sem viagem no dia, aparecem as datas próximas.' },
-  { titulo: 'Reserve a vaga', texto: 'A confirmação é na hora, sem esperar o motorista.' },
-  { titulo: 'Combine no WhatsApp', texto: 'Você vê o Pix e o contato de quem leva.' },
-]
+// Quem vai dirigir quase nunca tem conta ainda: vai direto ao cadastro e cai no anúncio depois
+const anunciarSemConta = { name: 'cadastro', query: { voltarPara: '/viagens/nova' } }
 </script>
 
 <template>
@@ -70,14 +68,35 @@ const passos = [
   <!-- Visitante: a rodovia ao anoitecer em cima, a proposta e as duas ações embaixo -->
   <div
     v-else
-    class="flex min-h-dvh flex-col bg-neblina lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+    class="relative flex min-h-dvh flex-col bg-neblina lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
   >
+    <!--
+      Entrar e criar conta no canto de cima, onde todo mundo procura. No celular ficam sobre o céu
+      da cena, por isso em branco; a partir de 1024px ficam sobre a coluna clara, em verde.
+    -->
+    <header
+      class="absolute inset-x-0 top-0 z-10 flex items-center justify-end gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] lg:px-12 lg:pt-6"
+    >
+      <RouterLink
+        :to="{ name: 'entrar' }"
+        class="inline-flex min-h-11 items-center rounded-placa px-3 font-bold text-white underline-offset-4 hover:underline lg:text-placa-texto"
+      >
+        Entrar
+      </RouterLink>
+      <RouterLink
+        :to="{ name: 'cadastro' }"
+        class="inline-flex min-h-11 items-center rounded-placa border-2 border-white/80 px-4 font-bold text-white transition-colors duration-150 hover:bg-white/10 lg:border-placa-texto lg:text-placa-texto lg:hover:bg-superficie"
+      >
+        Criar conta
+      </RouterLink>
+    </header>
+
     <CenaAnoitecer
       class="h-[38dvh] max-h-[26rem] min-h-56 shrink-0 tela-baixa:h-[30dvh] tela-baixa:min-h-44 lg:sticky lg:top-0 lg:h-dvh lg:max-h-none"
     />
 
     <main
-      class="mx-auto grid w-full max-w-md content-start gap-8 px-5 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:max-w-lg lg:content-center lg:px-12"
+      class="mx-auto grid w-full max-w-md content-start gap-8 px-5 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:max-w-lg lg:content-center lg:px-12 lg:pt-24"
     >
       <div class="grid gap-3">
         <h1
@@ -93,33 +112,23 @@ const passos = [
 
       <div class="grid gap-3">
         <RouterLink :to="{ name: 'buscar' }" class="botao-principal">Buscar carona</RouterLink>
-        <RouterLink :to="{ name: 'anunciar-viagem' }" class="botao-secundario">
+        <RouterLink :to="anunciarSemConta" class="botao-secundario">
           Vou dirigir: anunciar viagem
         </RouterLink>
-        <p class="text-center text-apoio">
-          Já tem conta?
-          <RouterLink :to="{ name: 'entrar' }" class="link-de-texto">Entrar</RouterLink>
+        <!-- Cada pergunta fica junto do seu link: no celular estreito, uma por linha -->
+        <p class="flex flex-wrap justify-center gap-x-5 text-center text-apoio">
+          <span class="whitespace-nowrap">
+            Novo por aqui?
+            <RouterLink :to="{ name: 'cadastro' }" class="link-de-texto">Criar conta</RouterLink>
+          </span>
+          <span class="whitespace-nowrap">
+            Já tem conta?
+            <RouterLink :to="{ name: 'entrar' }" class="link-de-texto">Entrar</RouterLink>
+          </span>
         </p>
       </div>
 
-      <section class="grid gap-4" aria-labelledby="como-funciona">
-        <h2 id="como-funciona" class="text-[1.25rem] font-extrabold">Como funciona</h2>
-        <!-- É uma sequência de verdade (a jornada do passageiro), por isso os números -->
-        <ol class="grid gap-4">
-          <li v-for="(passo, indice) in passos" :key="passo.titulo" class="flex gap-4">
-            <span
-              class="grid size-9 shrink-0 place-items-center rounded-full bg-ipe font-extrabold text-sobre-ipe tabular-nums"
-              aria-hidden="true"
-            >
-              {{ indice + 1 }}
-            </span>
-            <span class="grid gap-0.5 pt-1">
-              <span class="font-extrabold">{{ passo.titulo }}</span>
-              <span class="text-apoio">{{ passo.texto }}</span>
-            </span>
-          </li>
-        </ol>
-      </section>
+      <ComoFunciona />
 
       <footer class="flex flex-wrap gap-x-5 text-[0.9375rem]">
         <RouterLink :to="{ name: 'termos' }" class="link-de-texto">Termos de uso</RouterLink>
