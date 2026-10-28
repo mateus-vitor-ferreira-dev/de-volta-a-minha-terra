@@ -75,7 +75,7 @@ async function aoTeclar(evento: KeyboardEvent) {
         :aria-selected="ativo === lado.id"
         :aria-controls="`passos-${lado.id}`"
         :tabindex="ativo === lado.id ? 0 : -1"
-        class="min-h-11 cursor-pointer rounded-[6px] px-3 font-bold transition-colors duration-150"
+        class="min-h-11 cursor-pointer rounded-[6px] px-2 font-bold whitespace-nowrap transition-colors duration-150"
         :class="ativo === lado.id ? 'bg-placa text-white' : 'text-placa-texto hover:bg-neblina'"
         @click="ativo = lado.id"
       >
