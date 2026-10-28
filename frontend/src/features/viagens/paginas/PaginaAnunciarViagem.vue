@@ -373,6 +373,8 @@ async function publicar() {
           <CalculadoraDeDivisao
             :vagas="formulario.vagasTotal"
             :consumo-do-perfil="consumoDoPerfil"
+            :origem="formulario.origem"
+            :destino="formulario.destino"
             @sugestao="valorSugerido = $event"
             @usar="usarValorSugerido"
           />

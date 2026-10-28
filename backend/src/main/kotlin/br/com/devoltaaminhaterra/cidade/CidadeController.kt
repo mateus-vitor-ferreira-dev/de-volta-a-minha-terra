@@ -28,6 +28,28 @@ class CidadeController(
         return cidadeRepository.buscarPorTrecho(busca, LIMITE_DE_RESULTADOS)
     }
 
+    /**
+     * Distância estimada entre origem e destino, para a calculadora do valor justo já começar
+     * preenchida (RF03). Pede sessão: só quem anuncia usa.
+     */
+    @GetMapping("/distancia")
+    fun estimarDistancia(
+        @RequestParam origem: Long,
+        @RequestParam destino: Long,
+    ): DistanciaResposta {
+        if (cidadeRepository.buscarPorId(origem) == null || cidadeRepository.buscarPorId(destino) == null) {
+            throw ErroDeNegocio(
+                HttpStatus.NOT_FOUND,
+                "CIDADE_NAO_ENCONTRADA",
+                "Cidade não encontrada. Escolha origem e destino da lista",
+            )
+        }
+        val deOrigem = cidadeRepository.buscarCoordenada(origem)
+        val deDestino = cidadeRepository.buscarCoordenada(destino)
+        if (deOrigem == null || deDestino == null) return DistanciaResposta(km = null)
+        return DistanciaResposta(km = DistanciaEstimada.emKm(deOrigem, deDestino))
+    }
+
     private companion object {
         const val MINIMO_DE_LETRAS = 2
         const val MAXIMO_DE_LETRAS = 60
