@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import JanelaDoTextoLegal from '@/features/legal/componentes/JanelaDoTextoLegal.vue'
 import { ErroDaApi } from '@/lib/api'
 
 import AvisoDoFormulario from '../componentes/AvisoDoFormulario.vue'
@@ -30,6 +31,7 @@ const aviso = ref('')
 const criando = ref(false)
 const caixaDeAviso = useTemplateRef<InstanceType<typeof AvisoDoFormulario>>('caixaDeAviso')
 const formularioEl = useTemplateRef<HTMLFormElement>('formularioEl')
+const janelaLegal = useTemplateRef<InstanceType<typeof JanelaDoTextoLegal>>('janelaLegal')
 
 const SUBTITULOS = {
   anunciar: 'Leva um minuto. Depois você já anuncia a sua viagem.',
@@ -155,21 +157,23 @@ async function enviar() {
             :aria-invalid="errosDosCampos.aceitouTermos ? 'true' : undefined"
             :aria-describedby="errosDosCampos.aceitouTermos ? 'aceite-dos-termos-erro' : undefined"
           />
-          <!-- Abrem em outra aba, para não perder o que já foi digitado -->
+          <!-- Abrem numa janela por cima, para não perder o que já foi digitado -->
           <span class="text-[0.9375rem]">
             Li e aceito os
-            <RouterLink
-              :to="{ name: 'termos' }"
-              target="_blank"
-              class="font-bold text-placa-texto underline decoration-2 underline-offset-4"
-              >termos de uso<span class="sr-only"> (abre em outra aba)</span></RouterLink
+            <button
+              type="button"
+              class="cursor-pointer font-bold text-placa-texto underline decoration-2 underline-offset-4"
+              @click.prevent="janelaLegal?.abrir('termos')"
             >
+              termos de uso
+            </button>
             e a
-            <RouterLink
-              :to="{ name: 'privacidade' }"
-              target="_blank"
-              class="font-bold text-placa-texto underline decoration-2 underline-offset-4"
-              >política de privacidade<span class="sr-only"> (abre em outra aba)</span></RouterLink
+            <button
+              type="button"
+              class="cursor-pointer font-bold text-placa-texto underline decoration-2 underline-offset-4"
+              @click.prevent="janelaLegal?.abrir('privacidade')"
+            >
+              política de privacidade</button
             >.
           </span>
         </label>
@@ -198,5 +202,7 @@ async function enviar() {
         Entrar
       </RouterLink>
     </p>
+
+    <JanelaDoTextoLegal ref="janelaLegal" />
   </LayoutConta>
 </template>
