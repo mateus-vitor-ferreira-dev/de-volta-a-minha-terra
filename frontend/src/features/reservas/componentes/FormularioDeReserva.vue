@@ -9,7 +9,12 @@ import { ErroDaApi } from '@/lib/api'
 import { formatarCentavos } from '@/lib/utils/moeda'
 
 import { reservarVagas } from '../api'
-import { sessaoDeTesteAtiva, TAXA_DE_TESTE_CENTAVOS_POR_VAGA } from '../taxa-de-teste'
+import {
+  sessaoDeTesteAtiva,
+  TAXA_DE_TESTE_MINIMO_CENTAVOS,
+  TAXA_DE_TESTE_PERCENTUAL,
+  taxaPorVagaCentavos,
+} from '../taxa-de-teste'
 
 /**
  * Escolher quantas vagas e reservar (RF07, wireframe 05). A reserva é confirmada na hora (RN06) e
@@ -44,7 +49,8 @@ const valorTotal = computed(() => vagas.value * props.viagem.precoCentavos)
 
 // Só nas sessões de teste da Entrega 4 (taxa-de-teste.ts): lido uma vez, ao abrir a tela
 const mostrarTaxa = sessaoDeTesteAtiva()
-const taxaTotal = computed(() => vagas.value * TAXA_DE_TESTE_CENTAVOS_POR_VAGA)
+const taxaPorVaga = computed(() => taxaPorVagaCentavos(props.viagem.precoCentavos))
+const taxaTotal = computed(() => vagas.value * taxaPorVaga.value)
 
 function mudarVagas(passo: number) {
   vagas.value = Math.min(maximo.value, Math.max(1, vagas.value + passo))
@@ -155,8 +161,9 @@ async function reservar() {
         <strong class="tabular-nums">{{ formatarCentavos(taxaTotal) }}</strong>
       </p>
       <p class="text-[0.9375rem] text-apoio">
-        Paga ao app para garantir a vaga, {{ formatarCentavos(TAXA_DE_TESTE_CENTAVOS_POR_VAGA) }}
-        por vaga. Não entra no valor da viagem. Volta se o motorista cancelar.
+        {{ formatarCentavos(taxaPorVaga) }} por vaga: {{ TAXA_DE_TESTE_PERCENTUAL }}% do valor, no
+        mínimo {{ formatarCentavos(TAXA_DE_TESTE_MINIMO_CENTAVOS) }}. Paga ao app para garantir a
+        vaga; não entra no valor da viagem e volta se o motorista cancelar.
       </p>
     </div>
 
