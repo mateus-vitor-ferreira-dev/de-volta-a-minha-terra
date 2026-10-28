@@ -163,3 +163,30 @@ describe('PaginaAnunciarViagem: calculadora do valor justo', () => {
     )
   })
 })
+
+describe('PaginaAnunciarViagem: erros dos campos', () => {
+  beforeEach(() => vi.stubGlobal('fetch', fetchFalso))
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    fetchFalso.mockReset()
+  })
+
+  it('o erro de um campo some quando a pessoa o preenche', async () => {
+    const pagina = await abrir()
+    await pagina.get('input[name="hora"]').setValue('')
+    await pagina.get('input[name="pontoDeEncontro"]').setValue('')
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(pagina.text()).toContain('Informe a hora')
+    expect(pagina.text()).toContain('Informe o ponto de encontro')
+
+    await pagina.get('input[name="hora"]').setValue('07:00')
+    await pagina.get('input[name="pontoDeEncontro"]').setValue('Praça Doutor Francisco Sales')
+
+    expect(pagina.text()).not.toContain('Informe a hora')
+    expect(pagina.text()).not.toContain('Informe o ponto de encontro')
+    expect(publicacoes()).toHaveLength(0)
+  })
+})

@@ -142,7 +142,7 @@ async function abrir() {
           name="distancia"
           inputmode="numeric"
           autocomplete="off"
-          placeholder="300"
+          placeholder="Ex.: 300"
         />
       </div>
       <CampoTexto
@@ -153,7 +153,7 @@ async function abrir() {
         name="consumo"
         inputmode="decimal"
         autocomplete="off"
-        placeholder="12,5"
+        placeholder="Ex.: 12,5"
       />
       <div class="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 min-[360px]:gap-3">
         <CampoTexto
@@ -163,7 +163,7 @@ async function abrir() {
           name="precoCombustivel"
           inputmode="decimal"
           autocomplete="off"
-          placeholder="6,29"
+          placeholder="Ex.: 6,29"
         />
         <CampoTexto
           v-model="campos.pedagios"
@@ -172,7 +172,7 @@ async function abrir() {
           name="pedagios"
           inputmode="decimal"
           autocomplete="off"
-          placeholder="0,00"
+          placeholder="Se houver"
         />
       </div>
 
