@@ -25,3 +25,13 @@ export function destinoDepoisDeEntrar(voltarPara: unknown): string {
   if (typeof voltarPara === 'string' && /^\/(?![/\\])/.test(voltarPara)) return voltarPara
   return '/'
 }
+
+/** O que a pessoa estava tentando fazer quando o app pediu a conta, para a tela dizer o porquê. */
+export type MotivoDaConta = 'anunciar' | 'reservar' | 'geral'
+
+export function motivoDaConta(voltarPara: unknown): MotivoDaConta {
+  const destino = destinoDepoisDeEntrar(voltarPara)
+  if (/^\/viagens\/nova(?:[/?#]|$)/.test(destino)) return 'anunciar'
+  if (/^\/viagens\/\d+(?:[?#]|$)/.test(destino)) return 'reservar'
+  return 'geral'
+}
