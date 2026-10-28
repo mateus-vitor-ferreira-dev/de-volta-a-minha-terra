@@ -10,3 +10,6 @@
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Dumps do banco: trazem dados pessoais
+*.sql.gz

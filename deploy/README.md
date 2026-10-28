@@ -7,13 +7,14 @@ Como publicar a imagem única ([ADR 0005](../docs/adr/0005-imagem-unica-sem-verc
 | Servidor | VPS da Hetzner `codexa-vps` (CAX21: ARM64, 8 GB, `49.12.249.23`), dividido com os outros projetos |
 | Painel | Coolify, em <https://coolify.digitalcodexa.com> (ou pelo túnel SSH, abaixo) |
 | Banco | PostgreSQL criado no próprio Coolify, falando com a app pela rede interna do Docker |
-| Domínio e HTTPS | Subdomínio próprio apontando para o VPS; o proxy do Coolify (Traefik) pede o certificado sozinho |
+| Domínio e HTTPS | `devolta.digitalcodexa.com` e o `sslip.io` do Coolify, os dois na mesma aplicação; o proxy do Coolify (Traefik) pede o certificado de cada um sozinho |
+| No ar | <https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io> (abre na UFLA) e <https://devolta.digitalcodexa.com> |
 | Build | `Dockerfile` da raiz: front e API na mesma imagem, na mesma versão |
 | Deploy | Job `deploy` do CI, depois dos testes. O auto-deploy do Coolify fica **desligado** |
 
 > [!WARNING]
 > **A rede da UFLA bloqueia o domínio `digitalcodexa.com` inteiro e a porta 8000.** Por isso:
-> - **O app não pode ficar num subdomínio de `digitalcodexa.com`**: quem abrisse o link no Wi-Fi da UFLA, que é o nosso público, veria "Web Site Bloqueado". Use um domínio próprio do projeto ou outro domínio que a rede não filtre.
+> - **O subdomínio `devolta.digitalcodexa.com` não abre no Wi-Fi da UFLA**, que é de onde vem boa parte do público. O bloqueio é pelo nome, e não pelo IP: o endereço do `sslip.io`, no mesmo VPS, abre normalmente. Por isso o link que vai para os usuários, `URL_PUBLICA` e `URL_PRODUCAO` usam o `sslip.io`.
 > - **Para abrir o painel de dentro da UFLA**, use um túnel SSH e acesse pelo `localhost`. As portas 6001 e 6002 são o realtime e o terminal do painel: sem elas, a aba Terminal diz "Could not connect to the terminal server".
 >
 >   ```bash
@@ -73,7 +74,9 @@ O Flyway aplica as migrations na subida, então não há comando de pré-deploy.
 
 ## 3. Domínio
 
-No DNS do domínio escolhido, crie um registro `A` do subdomínio para `49.12.249.23`. Depois de propagar, o Coolify pede o certificado do Let's Encrypt sozinho no primeiro deploy.
+No Cloudflare da `digitalcodexa.com`, o registro `A` de `devolta` aponta para `49.12.249.23` com o proxy **desligado** (nuvem cinza). Com o proxy laranja, o desafio HTTP do Let's Encrypt passa pelo Cloudflare e pode falhar.
+
+Na aplicação, **Domains** é uma lista, um domínio por linha: o protocolo fica num seletor à parte, e o campo **Domain** leva só o nome, sem `https://` e sem vírgula. Use **+ Add Domain** com `https`, `devolta.digitalcodexa.com` e a porta `8080`, e mantenha a linha do `sslip.io`. Se o painel criar sozinho uma linha `www.`, apague: esse nome não existe no DNS. O domínio novo só passa a responder depois de um **Redeploy**, quando o Traefik pede o certificado.
 
 ## 4. Ligar o deploy pelo CI
 
@@ -86,7 +89,7 @@ No GitHub, em **Settings → Secrets and variables → Actions**:
 | Secret | `COOLIFY_TOKEN` | token da API do Coolify (**Keys & Tokens → API tokens**, permissão de deploy) |
 | Variable | `COOLIFY_URL` | `https://coolify.digitalcodexa.com` |
 | Variable | `COOLIFY_APP_UUID` | o uuid da aplicação, que aparece na URL dela no painel |
-| Variable | `URL_PRODUCAO` | `https://<subdomínio>`, sem barra no fim |
+| Variable | `URL_PRODUCAO` | `https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io`, sem barra no fim |
 
 Enquanto `COOLIFY_APP_UUID` não existir, o job é pulado e o resto do CI segue igual.
 
@@ -112,22 +115,21 @@ Abra `https://<subdomínio>` no celular. Se algo der errado, os logs estão na a
 
 ## 6. Migrar os dados da AWS
 
-Uma vez só, antes dos testes da Entrega 4. Na EC2 antiga, gere o dump:
+Feito em 28/10/2026. A EC2 não tinha nenhum usuário, viagem ou reserva, só as tabelas de apoio, e o Flyway aplicou as migrations que faltavam no redeploy seguinte. Fica o registro para uma próxima migração.
+
+Rode **um comando por vez** e confira o resultado antes do próximo. Se o dump falhar e os comandos seguintes rodarem mesmo assim, a restauração apaga o banco de destino e não põe nada no lugar.
+
+Se o SSH da EC2 não responder, o security group só libera a porta 22 para o IP de quando ela foi criada: rode `deploy/aws/criar-servidor.sh` de novo (depois de `aws login --region sa-east-1`), que ele libera o IP atual. Gere o dump e confira se ele terminou:
 
 ```bash
-ssh ubuntu@54.94.199.173 'cd ~/devolta && docker compose -f deploy/compose.yml exec -T db pg_dump -U postgres --no-owner --no-acl devolta' | gzip > devolta-aws.sql.gz
+set -o pipefail; ssh -o ConnectTimeout=15 ubuntu@54.94.199.173 'cd ~/devolta && docker compose -f deploy/compose.yml exec -T db pg_dump -U postgres --no-owner --no-acl devolta' | gzip > devolta-aws.sql.gz && ls -lh devolta-aws.sql.gz && zgrep -c 'PostgreSQL database dump complete' devolta-aws.sql.gz
 ```
 
-Suba a aplicação no Coolify uma vez **antes** de restaurar, para ver que ela conecta no banco, e depois pare a aplicação no painel. Restaure no Postgres do Coolify pelo VPS:
+A última linha precisa ser `1`. Restaure numa transação só, para que qualquer erro deixe o banco de destino como estava:
 
 ```bash
-VPS=root@49.12.249.23   # troque pelo usuário SSH que você usa no VPS
-# o nome do contêiner do banco é o uuid do recurso, que aparece no painel
-DB=$(ssh "$VPS" "docker ps --format '{{.Names}}' | grep <uuid-do-banco>")
-ssh "$VPS" "docker exec $DB psql -U <usuario> -d <banco> -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'"
-gunzip -c devolta-aws.sql.gz | ssh "$VPS" "docker exec -i $DB psql -U <usuario> -d <banco>"
+# o contêiner do banco tem o uuid do recurso, que aparece no painel
+zgrep -q 'PostgreSQL database dump complete' devolta-aws.sql.gz && { echo 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'; gunzip -c devolta-aws.sql.gz; } | ssh root@49.12.249.23 "docker exec -i <uuid-do-banco> psql -v ON_ERROR_STOP=1 --single-transaction -U postgres -d devolta" > /dev/null && echo RESTAURADO
 ```
 
-O dump já traz o histórico do Flyway (`flyway_schema_history`), então a app sobe sem reaplicar nada. Inicie a aplicação de novo e confira se os usuários e as viagens continuam lá.
-
-Com tudo no ar, desmonte a EC2 (passo 10 do [guia da AWS](aws.md)) e atualize o endereço do app no README e no material dos testes.
+Depois faça **Redeploy** da aplicação: ela reconecta nas tabelas novas, e o Flyway aplica as migrations que o banco de origem ainda não tinha. Apague o `devolta-aws.sql.gz` ao terminar; o `.gitignore` já ignora `*.sql.gz`.
