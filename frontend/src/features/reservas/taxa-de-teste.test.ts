@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { registrarSessaoDeTeste, sessaoDeTesteAtiva } from './taxa-de-teste'
+import { registrarSessaoDeTeste, sessaoDeTesteAtiva, taxaPorVagaCentavos } from './taxa-de-teste'
 
 describe('sessão de teste da taxa', () => {
   afterEach(() => sessionStorage.clear())
@@ -28,5 +28,21 @@ describe('sessão de teste da taxa', () => {
     registrarSessaoDeTeste({ sessao: 'qualquer-coisa' })
 
     expect(sessaoDeTesteAtiva()).toBe(false)
+  })
+})
+
+describe('taxaPorVagaCentavos', () => {
+  it('é 10% do valor da vaga', () => {
+    expect(taxaPorVagaCentavos(3500)).toBe(350)
+    expect(taxaPorVagaCentavos(6000)).toBe(600)
+  })
+
+  it('não fica abaixo de R$ 2,00, nem na carona sem divisão de custos', () => {
+    expect(taxaPorVagaCentavos(1500)).toBe(200)
+    expect(taxaPorVagaCentavos(0)).toBe(200)
+  })
+
+  it('arredonda para o centavo', () => {
+    expect(taxaPorVagaCentavos(2555)).toBe(256)
   })
 })
