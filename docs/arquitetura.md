@@ -241,6 +241,7 @@ Todas as rotas ficam sob `/api`, recebem e devolvem JSON em camelCase e usam val
 | Método | Rota | Acesso | Descrição | Requisitos |
 |---|---|---|---|---|
 | GET | `/api/cidades?busca=lav` | público | autocompletar de cidades | RF03, RF05 |
+| GET | `/api/cidades/distancia?origem=&destino=` | autenticado | distância de estrada estimada, para a calculadora do anúncio | RF03 |
 | GET | `/api/faculdades?cidadeId=&busca=` | público | faculdades com curso presencial na cidade | RF05, RF09 |
 | GET | `/api/divisao-de-custos?distanciaKm=&consumo=&precoCombustivelCentavos=&pedagiosCentavos=&vagas=` | autenticado | valor sugerido e detalhamento | RF11, RN02 |
 | POST | `/api/viagens` | autenticado | anuncia viagem única; com divisão de custos exige chave Pix no perfil (422 `CHAVE_PIX_OBRIGATORIA`) | RF03, RN02, RN04 |
