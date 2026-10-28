@@ -25,6 +25,12 @@ Plataforma web de caronas intermunicipais para **estudantes universitários**. O
   <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17"/>
 </p>
 
+<p>
+  <a href="https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io"><img src="https://img.shields.io/badge/no_ar-abrir_o_app-0B6E3F?style=for-the-badge" alt="Abrir o app em produção"/></a>
+</p>
+
+<sub>🌐 <strong>No ar:</strong> <a href="https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io">elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io</a> (abre no Wi-Fi da UFLA; é a URL dos testes) · <a href="https://devolta.digitalcodexa.com">devolta.digitalcodexa.com</a> (fora da UFLA)</sub>
+
 <sub>🎯 <strong>13</strong> requisitos no MVP &nbsp;•&nbsp; ✅ <strong>17</strong> funcionais &nbsp;•&nbsp; ⚙️ <strong>8</strong> não funcionais &nbsp;•&nbsp; 📐 <strong>7</strong> regras de negócio &nbsp;•&nbsp; 🗓️ <strong>9</strong> semanas &nbsp;•&nbsp; 📦 <strong>1</strong> repositório, 2 projetos</sub>
 
 </div>

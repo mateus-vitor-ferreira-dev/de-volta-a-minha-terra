@@ -28,4 +28,5 @@ O passo a passo está em [`deploy/README.md`](../../deploy/README.md).
 - **Dependência de uma pessoa:** o VPS e o painel são do Mateus. Os outros integrantes acompanham o deploy pelo CI, mas mexer na configuração passa por ele.
 - **Memória dividida:** a app divide o VPS com outros projetos, por isso o contêiner tem limite de memória e a heap fica em 75% dele.
 - **Domínio fora da zona do painel:** a rede da UFLA bloqueia `digitalcodexa.com`, o domínio do painel. O app precisa de um domínio que o Wi-Fi da universidade abra, porque é de lá que boa parte do público acessa.
+  - *Atualização (28/10/2026):* o bloqueio é pelo nome, e não pelo IP do VPS. A aplicação ficou com dois domínios: `devolta.digitalcodexa.com`, para quem está fora da UFLA, e o `sslip.io` do Coolify, que abre no Wi-Fi da universidade e é o endereço dos testes e dos links do app. Um domínio próprio do projeto continua sendo a saída se o grupo quiser um endereço só.
 - **Planos B:** os guias da AWS (`deploy/aws.md`) e da Oracle (`deploy/oracle.md`) continuam valendo com o mesmo `deploy/compose.yml`, sem mudar código.
