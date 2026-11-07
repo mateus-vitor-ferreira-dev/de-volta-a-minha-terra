@@ -1,11 +1,14 @@
 package br.com.devoltaaminhaterra.viagem
 
 import br.com.devoltaaminhaterra.cidade.CidadeResposta
+import br.com.devoltaaminhaterra.compartilhado.tempo.HorarioDeBrasilia
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.sql.Timestamp
 import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 
 /** Consulta da busca de viagens (RF05). Usa o índice `idx_viagens_origem_destino_partida`. */
 @Repository
@@ -22,38 +25,59 @@ class BuscaDeViagensRepository(
         inicio: Instant,
         fim: Instant,
         agora: Instant,
-    ): List<ViagemEncontrada> =
-        jdbcClient
-            .sql(
-                """
-                select v.id, v.partida_em, v.tem_divisao_de_custos, v.preco_centavos, v.ponto_de_encontro,
-                       $VAGAS_LIVRES as vagas_livres,
-                       o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
-                       d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
-                       m.id as motorista_id, m.nome as motorista_nome, m.curso as motorista_curso,
-                       n.id as natal_id, n.nome as natal_nome, n.uf as natal_uf
-                from viagens v
-                join cidades o on o.id = v.origem_cidade_id
-                join cidades d on d.id = v.destino_cidade_id
-                join usuarios m on m.id = v.motorista_id
-                left join cidades n on n.id = m.cidade_natal_id
-                where v.origem_cidade_id = :origemCidadeId
-                  and v.destino_cidade_id = :destinoCidadeId
-                  and v.status = 'PUBLICADA'
-                  and v.partida_em >= :inicio
-                  and v.partida_em < :fim
-                  and v.partida_em > :agora
-                  and $VAGAS_LIVRES > 0
-                  and m.removido_em is null
-                order by v.partida_em, v.id
-                """.trimIndent(),
-            ).param("origemCidadeId", origemCidadeId)
-            .param("destinoCidadeId", destinoCidadeId)
-            .param("inicio", Timestamp.from(inicio))
-            .param("fim", Timestamp.from(fim))
-            .param("agora", Timestamp.from(agora))
+        excluirDia: LocalDate? = null,
+    ): List<ViagemEncontrada> {
+        val filtroDeExclusao =
+            if (excluirDia != null) {
+                "and (v.partida_em < :excluirInicio or v.partida_em >= :excluirFim)"
+            } else {
+                ""
+            }
+        val consulta =
+            jdbcClient
+                .sql(
+                    """
+                    select v.id, v.partida_em, v.tem_divisao_de_custos, v.preco_centavos, v.ponto_de_encontro,
+                           $VAGAS_LIVRES as vagas_livres,
+                           o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
+                           d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
+                           m.id as motorista_id, m.nome as motorista_nome, m.curso as motorista_curso,
+                           n.id as natal_id, n.nome as natal_nome, n.uf as natal_uf
+                    from viagens v
+                    join cidades o on o.id = v.origem_cidade_id
+                    join cidades d on d.id = v.destino_cidade_id
+                    join usuarios m on m.id = v.motorista_id
+                    left join cidades n on n.id = m.cidade_natal_id
+                    where v.origem_cidade_id = :origemCidadeId
+                      and v.destino_cidade_id = :destinoCidadeId
+                      and v.status = 'PUBLICADA'
+                      and v.partida_em >= :inicio
+                      and v.partida_em < :fim
+                      and v.partida_em > :agora
+                      and $VAGAS_LIVRES > 0
+                      and m.removido_em is null
+                      $filtroDeExclusao
+                    order by v.partida_em, v.id
+                    """.trimIndent(),
+                ).param("origemCidadeId", origemCidadeId)
+                .param("destinoCidadeId", destinoCidadeId)
+                .param("inicio", Timestamp.from(inicio))
+                .param("fim", Timestamp.from(fim))
+                .param("agora", Timestamp.from(agora))
+        if (excluirDia != null) {
+            consulta
+                .param(
+                    "excluirInicio",
+                    Timestamp.from(HorarioDeBrasilia.paraInstante(excluirDia, LocalTime.MIDNIGHT)),
+                ).param(
+                    "excluirFim",
+                    Timestamp.from(HorarioDeBrasilia.paraInstante(excluirDia.plusDays(1), LocalTime.MIDNIGHT)),
+                )
+        }
+        return consulta
             .query { linha, _ -> paraViagemEncontrada(linha) }
             .list()
+    }
 
     private fun paraViagemEncontrada(linha: ResultSet) =
         ViagemEncontrada(

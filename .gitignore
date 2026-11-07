@@ -13,3 +13,6 @@ Thumbs.db
 
 # Dumps do banco: trazem dados pessoais
 *.sql.gz
+
+# Dependências locais do Node.js
+node_modules/

@@ -135,7 +135,7 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
 - Só entram viagens `PUBLICADA`, com vaga livre e que ainda não partiram, da rota exata (o sentido contrário é outra rota).
 - O dia é o dia **de Brasília**: uma viagem às 23h do dia 16 (`2026-10-17T02:00:00Z`) é do dia 16.
 - `noDia`: as viagens da data pedida, por horário.
-- `datasProximas`: só quando `noDia` vem vazia; as viagens de 2 dias antes até 2 dias depois, por data e horário, sem as que já partiram. Com viagem no dia, vem vazia.
+- `datasProximas`: só quando `noDia` vem vazia; as viagens de 2 dias antes até 2 dias depois, excluindo a data solicitada, por data e horário, sem as que já partiram. Com viagem no dia, vem vazia.
 - As duas vazias: nenhuma viagem encontrada.
 - Vagas livres = vagas totais menos as reservas confirmadas. Enquanto a reserva (RF07) não existe, são as vagas totais.
 - Do motorista, só o que já é público nos detalhes: nome, curso e cidade natal. **Nunca** WhatsApp, Pix ou e-mail (RN07).
@@ -397,4 +397,3 @@ Na tela de anunciar, um valor por passageiro acima do sugerido mostra um aviso, 
 ```bash
 curl -i -b cookies.txt "http://localhost:8080/api/divisao-de-custos?distanciaKm=300&consumo=12.5&precoCombustivelCentavos=629&pedagiosCentavos=2000&vagas=3"
 ```
-

@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
 import java.sql.Timestamp
 import java.time.Instant
+import java.time.LocalDate
 import kotlin.test.assertEquals
 
 /**
@@ -18,6 +19,9 @@ import kotlin.test.assertEquals
 class BuscaDeViagensControllerTest : TesteDeApi() {
     @Autowired
     private lateinit var jdbcTemplate: JdbcTemplate
+
+    @Autowired
+    private lateinit var buscaDeViagensRepository: BuscaDeViagensRepository
 
     private var motoristaId = 0L
 
@@ -125,6 +129,25 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
             jsonPath("$.noDia.length()") { value(0) }
             jsonPath("$.datasProximas.length()") { value(0) }
         }
+    }
+
+    @Test
+    fun `consulta de datas proximas exclui explicitamente o dia solicitado`() {
+        val diaAnterior = inserirViagem("2026-10-15T20:00:00Z")
+        inserirViagem("2026-10-16T20:00:00Z")
+        val diaPosterior = inserirViagem("2026-10-17T20:00:00Z")
+
+        val resultados =
+            buscaDeViagensRepository.buscarComVagas(
+                origemCidadeId = LAVRAS,
+                destinoCidadeId = GUAPE,
+                inicio = Instant.parse("2026-10-14T03:00:00Z"),
+                fim = Instant.parse("2026-10-19T03:00:00Z"),
+                agora = relogio.instant(),
+                excluirDia = LocalDate.parse("2026-10-16"),
+            )
+
+        assertEquals(listOf(diaAnterior, diaPosterior), resultados.map { it.id })
     }
 
     @Test

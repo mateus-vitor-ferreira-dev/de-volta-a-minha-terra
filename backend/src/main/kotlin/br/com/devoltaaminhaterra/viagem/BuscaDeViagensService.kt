@@ -45,7 +45,7 @@ class BuscaDeViagensService(
 
         val agora = Instant.now(relogio)
         val noDia = buscarEntre(cidadeDeOrigem.id, cidadeDeDestino.id, dia, dia, agora)
-        // Só procura nas datas próximas quando o dia está vazio; por isso a faixa pode incluí-lo
+        // Só procura nas datas próximas quando o dia está vazio; o repositório exclui o dia pedido.
         val datasProximas =
             if (noDia.isEmpty()) {
                 buscarEntre(
@@ -54,6 +54,7 @@ class BuscaDeViagensService(
                     dia.minusDays(DIAS_PROXIMOS),
                     dia.plusDays(DIAS_PROXIMOS),
                     agora,
+                    excluirDia = dia,
                 )
             } else {
                 emptyList()
@@ -68,6 +69,7 @@ class BuscaDeViagensService(
         primeiroDia: LocalDate,
         ultimoDia: LocalDate,
         agora: Instant,
+        excluirDia: LocalDate? = null,
     ): List<ViagemEncontrada> =
         buscaDeViagensRepository.buscarComVagas(
             origemCidadeId,
@@ -75,6 +77,7 @@ class BuscaDeViagensService(
             inicio = HorarioDeBrasilia.paraInstante(primeiroDia, LocalTime.MIDNIGHT),
             fim = HorarioDeBrasilia.paraInstante(ultimoDia.plusDays(1), LocalTime.MIDNIGHT),
             agora = agora,
+            excluirDia = excluirDia,
         )
 
     /** `campo` é "origem" ou "destino", o nome do parâmetro e da chave em `campos`. */
