@@ -2,6 +2,7 @@ package br.com.devoltaaminhaterra.viagem
 
 import br.com.devoltaaminhaterra.cidade.CidadeResposta
 import br.com.devoltaaminhaterra.compartilhado.tempo.HorarioDeBrasilia
+import br.com.devoltaaminhaterra.verificacao.SeloUniversitario
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
@@ -26,10 +27,23 @@ class BuscaDeViagensRepository(
         fim: Instant,
         agora: Instant,
         excluirDia: LocalDate? = null,
+        dominioInstitucional: String? = null,
     ): List<ViagemEncontrada> {
         val filtroDeExclusao =
             if (excluirDia != null) {
                 "and (v.partida_em < :excluirInicio or v.partida_em >= :excluirFim)"
+            } else {
+                ""
+            }
+        val filtroDeDominio =
+            if (dominioInstitucional != null) {
+                """
+                and exists (
+                    select 1 from verificacoes_universitarias filtro
+                    where filtro.usuario_id = m.id and filtro.status = 'VERIFICADO'
+                      and filtro.dominio = :dominioInstitucional
+                )
+                """.trimIndent()
             } else {
                 ""
             }
@@ -42,11 +56,15 @@ class BuscaDeViagensRepository(
                            o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
                            d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
                            m.id as motorista_id, m.nome as motorista_nome, m.curso as motorista_curso,
-                           n.id as natal_id, n.nome as natal_nome, n.uf as natal_uf
+                           n.id as natal_id, n.nome as natal_nome, n.uf as natal_uf,
+                           vf.id as verificacao_faculdade_id, vf.nome as verificacao_faculdade_nome,
+                           vf.sigla as verificacao_faculdade_sigla, vm.curso as verificacao_curso
                     from viagens v
                     join cidades o on o.id = v.origem_cidade_id
                     join cidades d on d.id = v.destino_cidade_id
                     join usuarios m on m.id = v.motorista_id
+                    left join verificacoes_universitarias vm on vm.usuario_id = m.id and vm.status = 'VERIFICADO'
+                    left join faculdades vf on vf.id = vm.faculdade_id
                     left join cidades n on n.id = m.cidade_natal_id
                     where v.origem_cidade_id = :origemCidadeId
                       and v.destino_cidade_id = :destinoCidadeId
@@ -57,6 +75,7 @@ class BuscaDeViagensRepository(
                       and $VAGAS_LIVRES > 0
                       and m.removido_em is null
                       $filtroDeExclusao
+                      $filtroDeDominio
                     order by v.partida_em, v.id
                     """.trimIndent(),
                 ).param("origemCidadeId", origemCidadeId)
@@ -64,6 +83,9 @@ class BuscaDeViagensRepository(
                 .param("inicio", Timestamp.from(inicio))
                 .param("fim", Timestamp.from(fim))
                 .param("agora", Timestamp.from(agora))
+        if (dominioInstitucional != null) {
+            consulta.param("dominioInstitucional", dominioInstitucional)
+        }
         if (excluirDia != null) {
             consulta
                 .param(
@@ -107,6 +129,15 @@ class BuscaDeViagensRepository(
                         linha.getLong("natal_id"),
                         linha.getString("natal_nome"),
                         linha.getString("natal_uf"),
+                    )
+                },
+            verificacaoUniversitariaDoMotorista =
+                linha.getObject("verificacao_faculdade_id")?.let {
+                    SeloUniversitario(
+                        faculdadeId = linha.getLong("verificacao_faculdade_id"),
+                        faculdadeNome = linha.getString("verificacao_faculdade_nome"),
+                        faculdadeSigla = linha.getString("verificacao_faculdade_sigla"),
+                        curso = linha.getString("verificacao_curso"),
                     )
                 },
             motoristaId = linha.getLong("motorista_id"),

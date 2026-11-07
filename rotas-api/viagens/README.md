@@ -129,6 +129,7 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
 | `origem` | query | número | sim | `3138203` (código IBGE, veja [`cidades/`](../cidades/)) |
 | `destino` | query | número | sim | `3128105`; diferente da origem |
 | `data` | query | data `AAAA-MM-DD` | sim | `2026-10-16`, no horário de Brasília |
+| `soDaMinhaFaculdade` | query | booleano | não | `true`; exige sessão e verificação universitária confirmada |
 
 ### Regras
 
@@ -137,8 +138,9 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
 - `noDia`: as viagens da data pedida, por horário.
 - `datasProximas`: só quando `noDia` vem vazia; as viagens de 2 dias antes até 2 dias depois, excluindo a data solicitada, por data e horário, sem as que já partiram. Com viagem no dia, vem vazia.
 - As duas vazias: nenhuma viagem encontrada.
+- `soDaMinhaFaculdade=true`: exige passageiro logado e verificado; limita tanto `noDia` quanto `datasProximas` a motoristas verificados no mesmo domínio institucional. O padrão é `false`.
 - Vagas livres = vagas totais menos as reservas confirmadas. Enquanto a reserva (RF07) não existe, são as vagas totais.
-- Do motorista, só o que já é público nos detalhes: nome, curso e cidade natal. **Nunca** WhatsApp, Pix ou e-mail (RN07).
+- Do motorista, só o que já é público nos detalhes: nome, curso, cidade natal e selo universitário confirmado. **Nunca** WhatsApp, Pix ou e-mail (RN07).
 
 ### Respostas
 
@@ -149,6 +151,7 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
   "origem": { "id": 3138203, "nome": "Lavras", "uf": "MG" },
   "destino": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
   "data": "2026-10-16",
+  "soDaMinhaFaculdade": false,
   "noDia": [
     {
       "id": 42,
@@ -162,6 +165,7 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
       "nomeDoMotorista": "Ana Souza",
       "cursoDoMotorista": "Agronomia",
       "cidadeNatalDoMotorista": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
+      "verificacaoUniversitariaDoMotorista": null,
       "motoristaId": 7
     }
   ],
@@ -176,6 +180,7 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
   "origem": { "id": 3138203, "nome": "Lavras", "uf": "MG" },
   "destino": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
   "data": "2026-10-16",
+  "soDaMinhaFaculdade": false,
   "noDia": [],
   "datasProximas": [
     {
@@ -190,6 +195,12 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
       "nomeDoMotorista": "Bruno Lima",
       "cursoDoMotorista": null,
       "cidadeNatalDoMotorista": null,
+      "verificacaoUniversitariaDoMotorista": {
+        "faculdadeId": 592,
+        "faculdadeNome": "Universidade Federal de Lavras",
+        "faculdadeSigla": "UFLA",
+        "curso": "Agronomia"
+      },
       "motoristaId": 9
     }
   ]
@@ -203,11 +214,14 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
 | `noDia[]`, `datasProximas[]` | `partidaEm` em UTC; `precoCentavos` por passageiro (0 = carona gratuita) |
 | `pontoDeEncontro` | `null` nas viagens anunciadas antes de o campo existir |
 | `cursoDoMotorista`, `cidadeNatalDoMotorista` | `null` quando o motorista não preencheu no perfil. Servem para escolher por afinidade sem abrir cada viagem |
+| `verificacaoUniversitariaDoMotorista` | selo público do motorista, ou `null` quando não confirmou um e-mail institucional |
 | `motoristaId` | para o front não oferecer a própria viagem a quem a anunciou |
 
 | Status | `codigo` | Quando |
 |---|---|---|
 | 400 | `DADOS_INVALIDOS` | parâmetro faltando, cidade inexistente, origem igual ao destino ou data fora do formato. Veja `campos` (`origem`, `destino`, `data`) |
+| 401 | `NAO_AUTENTICADO` | `soDaMinhaFaculdade=true` sem sessão |
+| 403 | `FACULDADE_NAO_VERIFICADA` | `soDaMinhaFaculdade=true` sem verificação universitária confirmada |
 
 Exemplo de 400:
 

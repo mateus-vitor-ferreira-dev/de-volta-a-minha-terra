@@ -3,11 +3,13 @@ import { createPinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { ultimaBusca } from '../busca'
 import { guardarBuscaRecente } from '../buscas-recentes'
 import PaginaBuscarViagens from './PaginaBuscarViagens.vue'
 
 const LAVRAS = { id: 3138203, nome: 'Lavras', uf: 'MG' }
 const GUAPE = { id: 3128105, nome: 'Guapé', uf: 'MG' }
+const fetchFalso = vi.fn<typeof fetch>()
 
 async function montar() {
   const router = createRouter({
@@ -31,11 +33,23 @@ async function montar() {
 describe('PaginaBuscarViagens', () => {
   beforeEach(() => {
     localStorage.clear()
+    fetchFalso.mockReset()
+    fetchFalso.mockResolvedValue(
+      new Response(JSON.stringify({ codigo: 'NAO_AUTENTICADO' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchFalso)
     // Segunda-feira, 26/10, 9h em Brasília
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-26T12:00:00Z'))
   })
-  afterEach(() => vi.useRealTimers())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    ultimaBusca.value = null
+    vi.useRealTimers()
+  })
 
   it('mostra hoje, amanhã e o fim de semana como atalhos, com hoje escolhido', async () => {
     const { pagina } = await montar()
@@ -97,5 +111,43 @@ describe('PaginaBuscarViagens', () => {
 
     expect(pagina.text()).not.toContain('Buscas recentes')
     expect(localStorage.getItem('devolta:buscas-recentes')).toBeNull()
+  })
+
+  it('oferece o filtro para pessoa verificada e mantém a opção na busca', async () => {
+    const selo = {
+      faculdadeId: 592,
+      faculdadeNome: 'Universidade Federal de Lavras',
+      faculdadeSigla: 'UFLA',
+      curso: 'Agronomia',
+    }
+    fetchFalso.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          id: 7,
+          nome: 'Ana Souza',
+          email: 'ana@email.com',
+          fotoUrl: null,
+          whatsapp: null,
+          curso: 'Agronomia',
+          cidadeNatal: null,
+          cidadeEstudo: null,
+          chavePix: null,
+          consumoKmPorLitro: null,
+          verificacaoUniversitaria: selo,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
+    ultimaBusca.value = { origem: LAVRAS, destino: GUAPE, data: '2026-10-30' }
+
+    const { pagina, router } = await montar()
+
+    const filtro = pagina.get<HTMLInputElement>('input[type="checkbox"]')
+    expect(pagina.text()).toContain('Só da minha faculdade')
+    await filtro.setValue(true)
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query.soDaMinhaFaculdade).toBe('true')
   })
 })

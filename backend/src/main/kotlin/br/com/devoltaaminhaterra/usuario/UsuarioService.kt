@@ -2,6 +2,7 @@ package br.com.devoltaaminhaterra.usuario
 
 import br.com.devoltaaminhaterra.cidade.CidadeRepository
 import br.com.devoltaaminhaterra.compartilhado.erro.ErroDeNegocio
+import br.com.devoltaaminhaterra.verificacao.VerificacaoUniversitariaRepository
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -16,6 +17,7 @@ class UsuarioService(
     private val cidadeRepository: CidadeRepository,
     private val codificadorDeSenha: PasswordEncoder,
     private val exclusaoDeContaRepository: ExclusaoDeContaRepository,
+    private val verificacaoUniversitariaRepository: VerificacaoUniversitariaRepository,
     private val relogio: Clock,
 ) {
     /** RF01 e RNF01: cria a conta com o aceite dos termos. O e-mail é guardado em minúsculas. */
@@ -124,6 +126,7 @@ class UsuarioService(
             usuario,
             cidadeNatal = usuario.cidadeNatalId?.let { cidadeRepository.buscarPorId(it) },
             cidadeEstudo = usuario.cidadeEstudoId?.let { cidadeRepository.buscarPorId(it) },
+            verificacaoUniversitaria = usuario.id?.let { verificacaoUniversitariaRepository.buscarSelo(it) },
         )
 
     private fun campoInvalido(

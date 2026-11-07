@@ -149,6 +149,7 @@ class ReservaService(
                     nome = contatos.passageiroNome,
                     fotoUrl = contatos.passageiroFotoUrl,
                     whatsapp = contatos.passageiroWhatsapp.takeIf { confirmada },
+                    verificacaoUniversitaria = contatos.passageiroVerificacaoUniversitaria,
                 ),
             contatoDoMotorista =
                 ContatoDoMotorista(contatos.motoristaWhatsapp, contatos.motoristaChavePix).takeIf { confirmada },

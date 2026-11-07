@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
+import java.security.MessageDigest
 import java.sql.Timestamp
 import java.time.Instant
 import java.time.LocalDate
@@ -181,6 +182,85 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
     }
 
     @Test
+    fun `filtro de faculdade mostra somente motoristas verificados no mesmo dominio`() {
+        val sessaoPassageiro = cadastrar(email = "passageira@email.com").cookieDeSessao()
+        val passageiroId =
+            jdbcTemplate.queryForObject(
+                "select id from usuarios where email = 'passageira@email.com'",
+                Long::class.java,
+            )!!
+        val faculdadeUfla = faculdadeId("ufla.br")
+        inserirVerificacao(passageiroId, "passageira@ufla.br", "ufla.br", faculdadeUfla, "b")
+
+        val motoristaDaUsp = inserirMotorista("Bruna Souza", "bruna@usp-user.test")
+        inserirVerificacao(motoristaId, "motorista@ufla.br", "ufla.br", faculdadeUfla, "c")
+        inserirVerificacao(motoristaDaUsp, "motorista@usp.br", "usp.br", faculdadeId("usp.br"), "d")
+        val viagemDaUfla = inserirViagem("2026-10-16T20:00:00Z")
+        inserirViagem("2026-10-16T21:00:00Z", motoristaId = motoristaDaUsp)
+
+        mockMvc.get("/api/viagens") {
+            cookie(sessaoPassageiro)
+            param("origem", "$LAVRAS")
+            param("destino", "$GUAPE")
+            param("data", "2026-10-16")
+            param("soDaMinhaFaculdade", "true")
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.soDaMinhaFaculdade") { value(true) }
+            jsonPath("$.noDia.length()") { value(1) }
+            jsonPath("$.noDia[0].id") { value(viagemDaUfla) }
+            jsonPath("$.noDia[0].verificacaoUniversitariaDoMotorista.faculdadeNome") { exists() }
+        }
+    }
+
+    @Test
+    fun `filtro de faculdade tambem restringe as datas proximas`() {
+        val sessao = cadastrar(email = "passageira@email.com").cookieDeSessao()
+        val passageiroId =
+            jdbcTemplate.queryForObject(
+                "select id from usuarios where email = 'passageira@email.com'",
+                Long::class.java,
+            )!!
+        inserirVerificacao(passageiroId, "passageira@ufla.br", "ufla.br", faculdadeId("ufla.br"), "e")
+
+        val motoristaDaUfla = inserirMotorista("Bruna Souza", "bruna@ufla-user.test")
+        val motoristaDaUsp = inserirMotorista("Caio Lima", "caio@usp-user.test")
+        inserirVerificacao(motoristaDaUfla, "bruna@ufla.br", "ufla.br", faculdadeId("ufla.br"), "f")
+        inserirVerificacao(motoristaDaUsp, "caio@usp.br", "usp.br", faculdadeId("usp.br"), "g")
+        val viagemDaUfla = inserirViagem("2026-10-15T20:00:00Z", motoristaId = motoristaDaUfla)
+        inserirViagem("2026-10-17T20:00:00Z", motoristaId = motoristaDaUsp)
+
+        mockMvc.get("/api/viagens") {
+            cookie(sessao)
+            param("origem", "$LAVRAS")
+            param("destino", "$GUAPE")
+            param("data", "2026-10-16")
+            param("soDaMinhaFaculdade", "true")
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.noDia.length()") { value(0) }
+            jsonPath("$.datasProximas.length()") { value(1) }
+            jsonPath("$.datasProximas[0].id") { value(viagemDaUfla) }
+        }
+    }
+
+    @Test
+    fun `filtro de faculdade exige passageiro com selo confirmado`() {
+        val sessao = cadastrar(email = "sem-selo@email.com").cookieDeSessao()
+
+        mockMvc.get("/api/viagens") {
+            cookie(sessao)
+            param("origem", "$LAVRAS")
+            param("destino", "$GUAPE")
+            param("data", "2026-10-16")
+            param("soDaMinhaFaculdade", "true")
+        }.andExpect {
+            status { isForbidden() }
+            jsonPath("$.codigo") { value("FACULDADE_NAO_VERIFICADA") }
+        }
+    }
+
+    @Test
     fun `busca e publica e nao expoe WhatsApp, Pix nem e-mail do motorista`() {
         jdbcTemplate.update(
             "update usuarios set whatsapp = '35999990000', chave_pix = 'ana-pix-ficticia' where id = ?",
@@ -246,15 +326,16 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
             param("data", data)
         }
 
-    private fun inserirMotorista(nome: String): Long =
+    private fun inserirMotorista(nome: String, email: String = "ana@email.com"): Long =
         jdbcTemplate.queryForObject(
             """
             insert into usuarios (nome, email, senha_hash, termos_aceitos_em)
-            values (?, 'ana@email.com', 'hash-ficticio', now())
+            values (?, ?, 'hash-ficticio', now())
             returning id
             """.trimIndent(),
             Long::class.java,
             nome,
+            email,
         )!!
 
     /** Devolve o id da viagem. Com preço, tem divisão de custos; sem preço, é gratuita. */
@@ -266,6 +347,7 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
         vagasTotal: Int = 3,
         precoCentavos: Int = 2500,
         pontoDeEncontro: String? = null,
+        motoristaId: Long = this.motoristaId,
     ): Long =
         jdbcTemplate.queryForObject(
             """
@@ -285,6 +367,39 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
             status,
             pontoDeEncontro,
         )!!
+
+    private fun faculdadeId(dominio: String): Long =
+        jdbcTemplate.queryForObject(
+            "select faculdade_id from dominios_institucionais where dominio = ?",
+            Long::class.java,
+            dominio,
+        )!!
+
+    private fun inserirVerificacao(
+        usuarioId: Long,
+        email: String,
+        dominio: String,
+        faculdadeId: Long,
+        sufixoHash: String,
+    ) {
+        jdbcTemplate.update(
+            """
+            insert into verificacoes_universitarias
+                (usuario_id, email_institucional, dominio, faculdade_id, curso, token_hash,
+                 status, token_expira_em, verificado_em, criado_em, atualizado_em)
+            values (?, ?, ?, ?, 'Agronomia', ?, 'VERIFICADO', ?, ?, ?, ?)
+            """.trimIndent(),
+            usuarioId,
+            email,
+            dominio,
+            faculdadeId,
+            MessageDigest.getInstance("SHA-256").digest(sufixoHash.toByteArray()).joinToString("") { "%02x".format(it) },
+            Timestamp.from(relogio.instant().plusSeconds(86_400)),
+            Timestamp.from(relogio.instant()),
+            Timestamp.from(relogio.instant()),
+            Timestamp.from(relogio.instant()),
+        )
+    }
 
     private companion object {
         const val LAVRAS = 3138203L

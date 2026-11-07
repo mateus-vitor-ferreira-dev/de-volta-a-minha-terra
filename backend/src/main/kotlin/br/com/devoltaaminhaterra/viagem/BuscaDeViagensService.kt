@@ -4,6 +4,7 @@ import br.com.devoltaaminhaterra.cidade.CidadeRepository
 import br.com.devoltaaminhaterra.cidade.CidadeResposta
 import br.com.devoltaaminhaterra.compartilhado.erro.ErroDeNegocio
 import br.com.devoltaaminhaterra.compartilhado.tempo.HorarioDeBrasilia
+import br.com.devoltaaminhaterra.verificacao.VerificacaoUniversitariaRepository
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -16,6 +17,7 @@ import java.time.format.DateTimeParseException
 @Service
 class BuscaDeViagensService(
     private val buscaDeViagensRepository: BuscaDeViagensRepository,
+    private val verificacaoUniversitariaRepository: VerificacaoUniversitariaRepository,
     private val cidadeRepository: CidadeRepository,
     private val relogio: Clock,
 ) {
@@ -31,6 +33,8 @@ class BuscaDeViagensService(
         origem: String?,
         destino: String?,
         data: String?,
+        soDaMinhaFaculdade: Boolean,
+        usuarioId: Long?,
     ): ResultadoDaBusca {
         val erros = mutableMapOf<String, String>()
         val cidadeDeOrigem = lerCidade(origem, "origem", erros)
@@ -44,7 +48,31 @@ class BuscaDeViagensService(
         }
 
         val agora = Instant.now(relogio)
-        val noDia = buscarEntre(cidadeDeOrigem.id, cidadeDeDestino.id, dia, dia, agora)
+        val dominioInstitucional =
+            if (soDaMinhaFaculdade) {
+                val id = usuarioId ?: throw ErroDeNegocio(
+                    HttpStatus.UNAUTHORIZED,
+                    "NAO_AUTENTICADO",
+                    "Entre na sua conta para filtrar pela faculdade",
+                )
+                verificacaoUniversitariaRepository.buscarDominioVerificado(id)
+                    ?: throw ErroDeNegocio(
+                        HttpStatus.FORBIDDEN,
+                        "FACULDADE_NAO_VERIFICADA",
+                        "Confirme seu e-mail universitário para usar este filtro",
+                    )
+            } else {
+                null
+            }
+        val noDia =
+            buscarEntre(
+                cidadeDeOrigem.id,
+                cidadeDeDestino.id,
+                dia,
+                dia,
+                agora,
+                dominioInstitucional = dominioInstitucional,
+            )
         // Só procura nas datas próximas quando o dia está vazio; o repositório exclui o dia pedido.
         val datasProximas =
             if (noDia.isEmpty()) {
@@ -55,11 +83,19 @@ class BuscaDeViagensService(
                     dia.plusDays(DIAS_PROXIMOS),
                     agora,
                     excluirDia = dia,
+                    dominioInstitucional = dominioInstitucional,
                 )
             } else {
                 emptyList()
             }
-        return ResultadoDaBusca(cidadeDeOrigem, cidadeDeDestino, dia.toString(), noDia, datasProximas)
+        return ResultadoDaBusca(
+            cidadeDeOrigem,
+            cidadeDeDestino,
+            dia.toString(),
+            soDaMinhaFaculdade,
+            noDia,
+            datasProximas,
+        )
     }
 
     /** Viagens com vaga do primeiro ao último dia, inclusive, no horário de Brasília. */
@@ -70,6 +106,7 @@ class BuscaDeViagensService(
         ultimoDia: LocalDate,
         agora: Instant,
         excluirDia: LocalDate? = null,
+        dominioInstitucional: String? = null,
     ): List<ViagemEncontrada> =
         buscaDeViagensRepository.buscarComVagas(
             origemCidadeId,
@@ -78,6 +115,7 @@ class BuscaDeViagensService(
             fim = HorarioDeBrasilia.paraInstante(ultimoDia.plusDays(1), LocalTime.MIDNIGHT),
             agora = agora,
             excluirDia = excluirDia,
+            dominioInstitucional = dominioInstitucional,
         )
 
     /** `campo` é "origem" ou "destino", o nome do parâmetro e da chave em `campos`. */

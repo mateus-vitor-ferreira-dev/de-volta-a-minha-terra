@@ -14,6 +14,7 @@ data class ResultadoDaBusca(
     val destino: CidadeResposta,
     /** A data pedida, no horário de Brasília (`AAAA-MM-DD`). */
     val data: String,
+    val soDaMinhaFaculdade: Boolean,
     val noDia: List<ViagemEncontrada>,
     val datasProximas: List<ViagemEncontrada>,
 )

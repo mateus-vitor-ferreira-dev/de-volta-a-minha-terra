@@ -16,7 +16,14 @@ const VIAGEM = {
   precoCentavos: 2500,
   pontoDeEncontro: 'Portaria da UFLA',
   status: 'PUBLICADA',
-  motorista: { id: 7, nome: 'Ana Souza', fotoUrl: null, curso: null, cidadeNatal: null },
+  motorista: {
+    id: 7,
+    nome: 'Ana Souza',
+    fotoUrl: null,
+    curso: null,
+    cidadeNatal: null,
+    verificacaoUniversitaria: null,
+  },
 } as const
 
 function reserva(id: number, status: Reserva['status'], viagemCancelada = false): Reserva {
@@ -26,7 +33,13 @@ function reserva(id: number, status: Reserva['status'], viagemCancelada = false)
     status,
     valorTotalCentavos: 5000,
     criadoEm: '2026-10-01T12:00:00Z',
-    passageiro: { id: 9, nome: 'Bruno Lima', fotoUrl: null, whatsapp: null },
+    passageiro: {
+      id: 9,
+      nome: 'Bruno Lima',
+      fotoUrl: null,
+      whatsapp: null,
+      verificacaoUniversitaria: null,
+    },
     contatoDoMotorista: null,
     viagem: { ...VIAGEM, status: viagemCancelada ? 'CANCELADA' : 'PUBLICADA' },
   }

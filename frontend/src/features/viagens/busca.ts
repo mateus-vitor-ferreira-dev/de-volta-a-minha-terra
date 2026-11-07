@@ -3,6 +3,7 @@ import type { LocationQuery } from 'vue-router'
 
 import { api } from '@/lib/api'
 import type { CidadeResumo } from '@/lib/cidades'
+import type { SeloUniversitario } from '@/features/verificacao/api'
 
 /** Busca de viagens por rota e data (RF05). Detalhes em rotas-api/viagens/. */
 
@@ -23,6 +24,7 @@ export interface ViagemEncontrada {
   /** Curso e cidade natal: para escolher por afinidade sem abrir cada viagem */
   cursoDoMotorista: string | null
   cidadeNatalDoMotorista: CidadeResumo | null
+  verificacaoUniversitariaDoMotorista: SeloUniversitario | null
   motoristaId: number
 }
 
@@ -35,6 +37,7 @@ export interface ResultadoDaBusca {
   destino: CidadeResumo
   /** "2026-10-16", no horário de Brasília */
   data: string
+  soDaMinhaFaculdade: boolean
   noDia: ViagemEncontrada[]
   datasProximas: ViagemEncontrada[]
 }
@@ -45,6 +48,7 @@ export interface ParametrosDaBusca {
   destino: number
   /** "2026-10-16", no horário de Brasília */
   data: string
+  soDaMinhaFaculdade?: boolean
 }
 
 export function buscarViagens(busca: ParametrosDaBusca): Promise<ResultadoDaBusca> {
@@ -53,12 +57,18 @@ export function buscarViagens(busca: ParametrosDaBusca): Promise<ResultadoDaBusc
     destino: String(busca.destino),
     data: busca.data,
   })
+  if (busca.soDaMinhaFaculdade) query.set('soDaMinhaFaculdade', 'true')
   return api<ResultadoDaBusca>(`/viagens?${query}`)
 }
 
 /** A query da página de resultados no formato da rota (`?origem=...&destino=...&data=...`). */
 export function paraQuery(busca: ParametrosDaBusca): Record<string, string> {
-  return { origem: String(busca.origem), destino: String(busca.destino), data: busca.data }
+  return {
+    origem: String(busca.origem),
+    destino: String(busca.destino),
+    data: busca.data,
+    ...(busca.soDaMinhaFaculdade ? { soDaMinhaFaculdade: 'true' } : {}),
+  }
 }
 
 /** Lê a busca da URL. Devolve null se falta algum parâmetro ou ele não tem o formato certo. */
@@ -70,7 +80,12 @@ export function lerBuscaDaQuery(query: LocationQuery): ParametrosDaBusca | null 
   if (!Number.isInteger(origem) || origem <= 0) return null
   if (!Number.isInteger(destino) || destino <= 0) return null
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return null
-  return { origem, destino, data }
+  return {
+    origem,
+    destino,
+    data,
+    ...(texto(query.soDaMinhaFaculdade) === 'true' ? { soDaMinhaFaculdade: true } : {}),
+  }
 }
 
 export interface FormularioDeBusca {
@@ -78,6 +93,7 @@ export interface FormularioDeBusca {
   destino: CidadeResumo | null
   /** "2026-10-16", do input de data */
   data: string
+  soDaMinhaFaculdade?: boolean
 }
 
 /** Os mesmos nomes dos parâmetros da API, para os erros do servidor caírem no campo certo. */

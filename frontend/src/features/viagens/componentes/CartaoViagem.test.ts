@@ -22,6 +22,7 @@ function viagem(alteracoes: Partial<ViagemEncontrada> = {}): ViagemEncontrada {
     nomeDoMotorista: 'Ana Souza',
     cursoDoMotorista: 'Agronomia',
     cidadeNatalDoMotorista: GUAPE,
+    verificacaoUniversitariaDoMotorista: null,
     motoristaId: 7,
     ...alteracoes,
   }
@@ -81,5 +82,18 @@ describe('CartaoViagem', () => {
   it('nas datas próximas mostra o dia no topo', () => {
     expect(montar({}, true).text()).toContain('Sexta, 16/10')
     expect(montar().text()).not.toContain('Sexta, 16/10')
+  })
+
+  it('mostra o selo do motorista quando ele tem verificação universitária', () => {
+    const texto = montar({
+      verificacaoUniversitariaDoMotorista: {
+        faculdadeId: 592,
+        faculdadeNome: 'Universidade Federal de Lavras',
+        faculdadeSigla: 'UFLA',
+        curso: 'Agronomia',
+      },
+    }).text()
+
+    expect(texto).toContain('Estudante · Universidade Federal de Lavras')
   })
 })

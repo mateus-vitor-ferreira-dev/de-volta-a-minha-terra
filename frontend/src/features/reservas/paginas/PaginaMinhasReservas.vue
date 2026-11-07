@@ -6,6 +6,7 @@ import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
 import { descreverVagas } from '@/features/viagens/formatacao'
 import { formatarPartida } from '@/lib/utils/data'
+import SeloUniversitarioBadge from '@/features/verificacao/componentes/SeloUniversitario.vue'
 
 import { listarMinhasReservas, type Reserva } from '../api'
 import { descreverSituacao } from '../situacao'
@@ -65,6 +66,7 @@ onMounted(async () => {
               <p class="text-apoio">
                 {{ descreverVagas(reserva.vagas) }} com {{ reserva.viagem.motorista.nome }}
               </p>
+              <SeloUniversitarioBadge :selo="reserva.viagem.motorista.verificacaoUniversitaria" />
               <p
                 class="font-bold"
                 :class="reserva.status === 'CONFIRMADA' ? 'text-placa-texto' : 'text-erro'"

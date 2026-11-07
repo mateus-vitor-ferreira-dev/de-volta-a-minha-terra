@@ -1,5 +1,6 @@
 import { api } from '@/lib/api'
 import type { CidadeResumo } from '@/lib/cidades'
+import type { SeloUniversitario } from '@/features/verificacao/api'
 
 export type StatusViagem = 'PUBLICADA' | 'CANCELADA' | 'CONCLUIDA'
 
@@ -13,6 +14,7 @@ export interface Motorista {
   fotoUrl: string | null
   curso: string | null
   cidadeNatal: CidadeResumo | null
+  verificacaoUniversitaria: SeloUniversitario | null
 }
 
 /** Chamadas de viagens. Detalhes em rotas-api/viagens/. */

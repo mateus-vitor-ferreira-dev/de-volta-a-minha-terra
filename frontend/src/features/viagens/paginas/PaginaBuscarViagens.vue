@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, useTemplateRef } from 'vue'
-import { useRouter } from 'vue-router'
+import { nextTick, onMounted, reactive, ref, useTemplateRef } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 
 import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
 import CampoCidade from '@/components/ui/CampoCidade.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
+import { buscarPerfil } from '@/features/perfil/api'
 import { hojeNoFuso } from '@/lib/utils/data'
 
 import { atalhosDeData } from '../atalhos-de-data'
@@ -34,6 +35,9 @@ const sessao = useSessao()
 const hoje = hojeNoFuso()
 const atalhos = atalhosDeData(hoje)
 const recentes = ref<RotaBuscada[]>(lerBuscasRecentes())
+const podeFiltrarPorFaculdade = ref(false)
+const erroAoVerificarPerfil = ref(false)
+const soDaMinhaFaculdade = ref(ultimaBusca.value?.soDaMinhaFaculdade ?? false)
 
 // "Mudar a busca" volta com a busca anterior; uma data que já passou vira hoje
 const formulario = reactive<FormularioDeBusca>({
@@ -44,6 +48,22 @@ const formulario = reactive<FormularioDeBusca>({
 const erros = reactive<ErrosDaBusca>({})
 
 const formularioEl = useTemplateRef<HTMLFormElement>('formularioEl')
+
+onMounted(async () => {
+  try {
+    if (!sessao.verificada) await sessao.carregar()
+    if (sessao.usuario) {
+      const perfil = await buscarPerfil()
+      podeFiltrarPorFaculdade.value = perfil.verificacaoUniversitaria !== null
+      soDaMinhaFaculdade.value =
+        podeFiltrarPorFaculdade.value && (ultimaBusca.value?.soDaMinhaFaculdade ?? false)
+    }
+  } catch {
+    erroAoVerificarPerfil.value = Boolean(sessao.usuario)
+  } finally {
+    if (!podeFiltrarPorFaculdade.value) soDaMinhaFaculdade.value = false
+  }
+})
 
 function inverterRota() {
   ;[formulario.origem, formulario.destino] = [formulario.destino, formulario.origem]
@@ -79,7 +99,10 @@ async function buscar() {
     return
   }
 
-  ultimaBusca.value = { ...formulario }
+  ultimaBusca.value = {
+    ...formulario,
+    soDaMinhaFaculdade: soDaMinhaFaculdade.value,
+  }
   recentes.value = guardarBuscaRecente({ origem: formulario.origem, destino: formulario.destino })
   await router.push({
     name: 'resultados-da-busca',
@@ -87,6 +110,7 @@ async function buscar() {
       origem: formulario.origem.id,
       destino: formulario.destino.id,
       data: formulario.data,
+      soDaMinhaFaculdade: soDaMinhaFaculdade.value,
     }),
   })
 }
@@ -181,6 +205,33 @@ async function buscar() {
             </button>
           </div>
         </div>
+
+        <label
+          v-if="podeFiltrarPorFaculdade"
+          class="flex min-h-12 cursor-pointer items-start gap-3 rounded-placa border border-linha bg-superficie p-3 text-[0.9375rem]"
+        >
+          <input
+            v-model="soDaMinhaFaculdade"
+            type="checkbox"
+            class="mt-1 size-4 accent-placa-texto"
+          />
+          <span>
+            <span class="block font-bold">Só da minha faculdade</span>
+            <span class="text-apoio">
+              Mostrar viagens de estudantes verificados da mesma instituição.
+            </span>
+          </span>
+        </label>
+        <p v-else-if="sessao.usuario && !erroAoVerificarPerfil" class="text-[0.875rem] text-apoio">
+          <RouterLink :to="{ name: 'perfil' }" class="link-de-texto">
+            Verifique seu e-mail universitário no perfil
+          </RouterLink>
+          para ativar o filtro de faculdade.
+        </p>
+        <p v-if="erroAoVerificarPerfil" class="text-[0.875rem] text-apoio" role="status">
+          Não foi possível consultar a verificação universitária; a busca continua disponível sem
+          o filtro.
+        </p>
 
         <BotaoPrincipal type="submit" class="mt-1 w-full">Buscar</BotaoPrincipal>
       </form>
