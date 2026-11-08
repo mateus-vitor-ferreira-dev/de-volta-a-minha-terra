@@ -14,7 +14,7 @@ import { formatarCidade } from '@/lib/cidades'
 import { formatarPartida } from '@/lib/utils/data'
 import { formatarCentavos } from '@/lib/utils/moeda'
 
-import { buscarViagem, cancelarViagem, type Viagem } from '../api'
+import { buscarViagem, cancelarViagem, fixarVagaCativa, type Viagem } from '../api'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import PlacaDaRota from '@/components/ui/PlacaDaRota.vue'
 import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
@@ -39,6 +39,10 @@ const viagem = ref<Viagem | null>(null)
 const minhaReserva = ref<Reserva | null>(null)
 const erro = ref<'nao-encontrada' | 'falha' | null>(null)
 const sessaoVerificada = ref(false)
+
+const fixandoCativa = ref(false)
+const erroCativa = ref('')
+const sucessoCativa = ref(false)
 
 const AVISOS: Record<Exclude<Disponibilidade, 'disponivel'>, string> = {
   lotada: 'Esta viagem está lotada.',
@@ -79,6 +83,24 @@ async function cancelar() {
   } finally {
     cancelando.value = false
     confirmacao.value?.fechar()
+  }
+}
+
+async function fixarCativa() {
+  if (!viagem.value?.viagemRecorrenteId) return
+  fixandoCativa.value = true
+  erroCativa.value = ''
+  try {
+    await fixarVagaCativa(viagem.value.viagemRecorrenteId, 1)
+    sucessoCativa.value = true
+    await recarregar()
+  } catch (falha) {
+    erroCativa.value =
+      falha instanceof ErroDaApi
+        ? falha.message
+        : 'Não foi possível fixar sua vaga cativa agora. Tente novamente mais tarde.'
+  } finally {
+    fixandoCativa.value = false
   }
 }
 
@@ -202,6 +224,32 @@ onMounted(async () => {
             </dd>
           </div>
         </dl>
+
+        <div
+          v-if="viagem.viagemRecorrenteId && !ehMotorista && sessao.usuario"
+          class="grid gap-2.5 rounded-placa border-2 border-ipe/50 bg-ipe/10 p-4"
+        >
+          <span class="w-fit rounded bg-ipe/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-ipe-escuro">
+            Viagem Recorrente
+          </span>
+          <p class="text-[0.9375rem] text-tinta">
+            Esta carona se repete periodicamente. Fixe uma <strong>vaga cativa</strong> para garantir seu lugar automático nas próximas semanas sem precisar reservar uma a uma.
+          </p>
+          <p v-if="sucessoCativa" class="font-bold text-placa-texto">
+            ✓ Vaga cativa ativada! Sua vaga está garantida em todas as ocorrências.
+          </p>
+          <div v-else class="grid gap-2">
+            <AvisoDoFormulario v-if="erroCativa" :mensagem="erroCativa" />
+            <button
+              type="button"
+              class="botao-secundario w-full font-bold"
+              :disabled="fixandoCativa"
+              @click="fixarCativa"
+            >
+              {{ fixandoCativa ? 'Fixando vaga cativa…' : 'Fixar vaga cativa nesta rota' }}
+            </button>
+          </div>
+        </div>
 
         <div
           v-if="minhaReserva"

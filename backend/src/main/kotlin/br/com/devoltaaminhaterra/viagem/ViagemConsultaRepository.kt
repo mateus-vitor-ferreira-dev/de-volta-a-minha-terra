@@ -81,6 +81,7 @@ class ViagemConsultaRepository(
 
     private fun paraResposta(linha: ResultSet): ViagemResposta {
         val cidadeNatalId = linha.getLong("cidade_natal_id").takeUnless { linha.wasNull() }
+        val viagemRecorrenteId = linha.getLong("viagem_recorrente_id").takeUnless { linha.wasNull() }
         return ViagemResposta(
             id = linha.getLong("id"),
             origem =
@@ -113,6 +114,7 @@ class ViagemConsultaRepository(
                             CidadeResposta(it, linha.getString("cidade_natal_nome"), linha.getString("cidade_natal_uf"))
                         },
                 ),
+            viagemRecorrenteId = viagemRecorrenteId,
         )
     }
 
@@ -126,6 +128,7 @@ class ViagemConsultaRepository(
             select v.id, v.partida_em, v.vagas_total, ${VagasLivres.SQL} as vagas_livres,
                    v.tem_divisao_de_custos, v.preco_centavos, v.status,
                    nullif(trim(v.ponto_de_encontro), '') as ponto_de_encontro,
+                   v.viagem_recorrente_id,
                    o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
                    d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
                    m.id as motorista_id, m.nome as motorista_nome,

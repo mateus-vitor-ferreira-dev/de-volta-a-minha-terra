@@ -21,6 +21,7 @@ data class ViagemResposta(
     val pontoDeEncontro: String?,
     val status: StatusViagem,
     val motorista: MotoristaResposta,
+    val viagemRecorrenteId: Long? = null,
 )
 
 /**
