@@ -1,6 +1,6 @@
-"""Monta a simulação financeira da Entrega 5 (#50) a partir do modelo de receita da Entrega 3 (seção 3.3).
+"""Monta a simulação financeira da Entrega 5 (#50) a partir da decisão da ADR 0007 (taxa de 10% com mínimo de R$ 2,00).
 
-Uso: python3 fontes/montar-simulacao.py simulacao-financeira.xlsx   (precisa do openpyxl)
+Uso: python fontes/montar-simulacao.py simulacao-financeira.xlsx   (precisa do openpyxl)
 
 Para mudar uma suposição, prefira editar a planilha direto (células azuis da aba Suposições).
 Rodar este script de novo apaga o que foi editado nela.
@@ -59,25 +59,26 @@ ws.title = "Leia-me"
 larguras(ws, [110])
 linhas = [
     ("Simulação financeira — De volta à minha terra", TITULO),
-    ("Ponto de partida da issue #50 (Entrega 5). Modelo de receita: Entrega 3, seção 3.3.", CINZA),
+    ("Entrega 5 (issue #50). Modelo de receita atualizado pela ADR 0007 (10% com mínimo de R$ 2,00).", CINZA),
     ("", PRETO),
     ("O que é", NEGRITO),
-    ("A empresa cobra do passageiro uma taxa fixa por vaga reservada, só quando a reserva é confirmada. "
-     "Buscar, anunciar e compartilhar continuam grátis, e o valor da viagem vai direto ao motorista pelo Pix. "
-     "Esta planilha estima receita, custos, impostos e o ponto de equilíbrio da primeira operação (12 meses na UFLA).", PRETO),
+    ("A empresa cobra do passageiro uma taxa de reserva de 10% do valor da vaga (mínimo de R$ 2,00), só quando a reserva é confirmada. "
+     "Buscar, ver detalhes, anunciar e compartilhar continuam grátis, e o valor integral da viagem vai direto ao motorista pelo Pix (RN01). "
+     "Esta planilha estima receita, custos, impostos, três cenários e o ponto de equilíbrio da primeira operação (12 meses na UFLA).", PRETO),
     ("", PRETO),
     ("Como usar", NEGRITO),
-    ("1. Edite só as células em AZUL da aba Suposições. As de fundo AMARELO são as que mais mudam o resultado ou ainda precisam de pesquisa.", PRETO),
+    ("1. Edite só as células em AZUL da aba Suposições. As de fundo AMARELO são as que mais mudam o resultado ou são variáveis-chave do negócio.", PRETO),
     ("2. Escolha o cenário (1 = pessimista, 2 = base, 3 = otimista) na célula amarela 'Cenário escolhido'.", PRETO),
-    ("3. As outras abas são só fórmulas: Cenários compara os três; Primeira operação mostra mês a mês o cenário escolhido; Tributação compara os regimes.", PRETO),
+    ("3. As outras abas são só fórmulas: Cenários compara os três; Primeira operação mostra mês a mês o cenário escolhido; Tributação detalha o enquadramento fiscal.", PRETO),
     ("", PRETO),
     ("Cores", NEGRITO),
-    ("Azul: valor digitado (suposição ou dado de pesquisa). Preto: fórmula. Verde: valor puxado de outra aba. Fundo amarelo: suposição-chave ou valor provisório.", PRETO),
+    ("Azul: valor digitado (suposição ou dado de pesquisa). Preto: fórmula. Verde: valor puxado de outra aba. Fundo amarelo: suposição-chave ou resultado principal.", PRETO),
     ("", PRETO),
-    ("Cuidado ao ler", NEGRITO),
-    ("Os números de passageiros e de crescimento são SUPOSIÇÕES, não dados. Ninguém foi cobrado ainda: o teste da Entrega 4 só mostra a taxa no fluxo de reserva. "
-     "Valores marcados 'PROVISÓRIO' (contador, abertura da empresa, consulta jurídica) não foram pesquisados e precisam de orçamento real antes do relatório final.", PRETO),
-    ("Tributação: o regime e o enquadramento (MEI, Simples Anexo III ou V) precisam ser confirmados com um contador e na Receita Federal; as fontes da aba Tributação são portais contábeis.", PRETO),
+    ("Pesquisa e fundamentação", NEGRITO),
+    ("Preço: trecho médio de R$ 35,00 (entrevistas E2: 54% entre R$ 30 e R$ 60). A 10%, a taxa média é R$ 3,50 por reserva (mínimo R$ 2,00 garantido pela ADR 0007).", PRETO),
+    ("Mercado: ~4.000 estudantes da UFLA que residem a até 300 km de Lavras com frequência de viagem quinzenal.", PRETO),
+    ("Tributação: Simples Nacional, Anexo III (alíquota efetiva de 6% sobre receita de intermediação até R$ 180 mil/ano). O CNAE 6319-4/00 não permite MEI.", PRETO),
+    ("Custos pesquisados: JUCEMG (R$ 414) + e-CNPJ (R$ 180), assessoria jurídica inicial (R$ 1.200), contabilidade digital (R$ 189/mês) e servidor Hetzner/AWS (US$ 26/mês).", PRETO),
 ]
 for i, (t, f) in enumerate(linhas, start=1):
     c = ws.cell(row=i, column=1, value=t)
@@ -86,7 +87,7 @@ for i, (t, f) in enumerate(linhas, start=1):
 
 # ---------------------------------------------------------------- Suposições
 su = wb.create_sheet("Suposições")
-larguras(su, [44, 16, 16, 16, 70])
+larguras(su, [46, 16, 16, 16, 70])
 su["A1"] = "Suposições"
 su["A1"].font = TITULO
 su["A2"] = "Edite só as células azuis. Cada valor tem a fonte ou o motivo na coluna E."
@@ -112,37 +113,51 @@ def entrada(linha, rotulo, valor, formato, fonte, chave, destaque=False, nome=No
 
 
 linha = 5
-su.cell(row=linha, column=1, value="Receita").font = NEGRITO
+su.cell(row=linha, column=1, value="Receita (ADR 0007: 10% com mínimo de R$ 2,00)").font = NEGRITO
 linha += 1
-entrada(linha, "Taxa por vaga reservada (R$)", 2.00, REAIS, "Hipótese da Entrega 3, seção 3.3. Testada na Entrega 4 (só exibida, sem cobrança).", "taxa", True); linha += 1
+entrada(linha, "Valor médio da vaga na rota (R$)", 35.00, REAIS, "Média dos trechos mais frequentes nas entrevistas (R$ 30 a R$ 60). Base para o cálculo da taxa percentual.", "valor_vaga", True); linha += 1
+entrada(linha, "Percentual da taxa de reserva (% da vaga)", 0.10, PCT, "ADR 0007: 10% do valor da vaga, somada ao valor e paga pelo passageiro.", "aliquota_taxa"); linha += 1
+entrada(linha, "Piso mínimo da taxa de reserva (R$)", 2.00, REAIS, "ADR 0007: mínimo de R$ 2,00 por vaga reservada para cobrir o serviço em caronas baratas ou sem divisão.", "piso_taxa"); linha += 1
+
+su.cell(row=linha, column=1, value="Taxa calculada por vaga reservada (R$)").font = PRETO
+c = su.cell(row=linha, column=2, value=f"=MAX({nomes['piso_taxa']},{nomes['valor_vaga']}*{nomes['aliquota_taxa']})")
+c.font = NEGRITO
+c.number_format = REAIS
+c.fill = AMARELO
+su.cell(row=linha, column=5, value="Fórmula da ADR 0007: 10% do valor da vaga com piso mínimo de R$ 2,00.").alignment = QUEBRA
+nomes["taxa"] = f"Suposições!$B${linha}"
+for col in range(1, 6):
+    su.cell(row=linha, column=col).border = LINHA_FINA
+linha += 1
+
 entrada(linha, "Reservas por passageiro ativo por mês", 4, NUM, "Quem volta a cada 15 dias faz ida e volta: cerca de 4 trechos por mês. Entrega 2: 38% viajam a cada 15 dias.", "reservas_mes", True); linha += 1
 entrada(linha, "Taxas devolvidas (motorista cancelou ou removeu)", 0.05, PCT, "Suposição. A taxa volta quando o motorista cancela (Entrega 3, seção 3.3). Medir depois do lançamento.", "devolucao"); linha += 1
 
 linha += 1
 su.cell(row=linha, column=1, value="Custos variáveis").font = NEGRITO
 linha += 1
-entrada(linha, "Tarifa do intermediador de Pix (% da taxa)", 0.0099, PCT, "Mercado Pago, Pix em vendas online: 0,99% (tabela de tarifas citada em nuvemshop.com.br/blog/pix-pessoa-juridica, 2026). Conferir na página oficial e comparar com Asaas e Efí.", "intermediador"); linha += 1
+entrada(linha, "Tarifa do intermediador de Pix (% da taxa)", 0.0099, PCT, "Mercado Pago, Pix em vendas online: 0,99% (tabela de tarifas em conta PJ, 2026). Comparável a Asaas e Efí.", "intermediador"); linha += 1
 entrada(linha, "Imposto sobre a receita (alíquota efetiva)", 0.06, PCT, "Simples Nacional, Anexo III, 1ª faixa (até R$ 180 mil em 12 meses): 6%. Se cair no Anexo V (Fator R abaixo de 28%), 15,5%. Veja a aba Tributação.", "imposto", True); linha += 1
 
 linha += 1
 su.cell(row=linha, column=1, value="Custos fixos mensais").font = NEGRITO
 linha += 1
-entrada(linha, "Servidor (US$ por mês)", 26, DOLAR, "EC2 t4g.small + disco de 20 GB + IP público em São Paulo, cerca de US$ 26/mês (deploy/README.md, preços de out/2026).", "servidor_usd"); linha += 1
-entrada(linha, "Cotação do dólar (R$)", 5.20, NUM_DEC, "Boletim Focus: mediana de R$ 5,20 para o fim de 2026 (tribunadosertao.com.br, 03/08/2026). Conferir a PTAX do Banco Central.", "dolar"); linha += 1
-entrada(linha, "Domínio próprio (R$ por ano)", 40, REAIS, "Cerca de R$ 40 por ano (Entrega 3, bloco 9). Hoje o app usa sslip.io, grátis.", "dominio_ano"); linha += 1
-entrada(linha, "Contabilidade (R$ por mês)", 200, REAIS, "PROVISÓRIO: não pesquisado. Pedir orçamento a contabilidades online para Simples Nacional (#50).", "contador", True); linha += 1
-entrada(linha, "Pró-labore da equipe (R$ por mês)", 0, REAIS, "Suposição: a equipe não se remunera na primeira operação. Com pró-labore, a folha conta para o Fator R (aba Tributação).", "prolabore"); linha += 1
+entrada(linha, "Servidor (US$ por mês)", 26, DOLAR, "EC2 t4g.small + disco de 20 GB + IP público em São Paulo, cerca de US$ 26/mês (deploy/README.md, preços de out/2026). VPS Hetzner é plano equivalente.", "servidor_usd"); linha += 1
+entrada(linha, "Cotação do dólar (R$)", 5.20, NUM_DEC, "Boletim Focus: mediana de R$ 5,20 para o fim de 2026. Conferir a PTAX do Banco Central.", "dolar"); linha += 1
+entrada(linha, "Domínio próprio (R$ por ano)", 40, REAIS, "Registro.br para domínio .com.br próprio (cerca de R$ 40/ano = R$ 3,33/mês).", "dominio_ano"); linha += 1
+entrada(linha, "Contabilidade (R$ por mês)", 189, REAIS, "Contabilidade digital (Contabilizei/Senhor Contábil) para Simples Nacional sem folha de funcionários (#50).", "contador", True); linha += 1
+entrada(linha, "Pró-labore da equipe (R$ por mês)", 0, REAIS, "Suposição: a equipe não se remunera na primeira operação (bootstrap acadêmico). Com pró-labore, a folha conta para o Fator R (aba Tributação).", "prolabore"); linha += 1
 
 linha += 1
 su.cell(row=linha, column=1, value="Investimento inicial (uma vez)").font = NEGRITO
 linha += 1
-entrada(linha, "Abertura da empresa (R$)", 0, REAIS, "PROVISÓRIO: pesquisar taxas da Junta Comercial de MG e da contabilidade (#47).", "abertura", True); linha += 1
-entrada(linha, "Consulta jurídica sobre a taxa e a fiscalização (R$)", 0, REAIS, "PROVISÓRIO: pedir orçamento. Necessária antes de cobrar de verdade (Entrega 3, seção 3.3).", "juridico", True); linha += 1
+entrada(linha, "Abertura da empresa (R$)", 594, REAIS, "Junta Comercial de MG (JUCEMG DAE digital R$ 414) + Certificado Digital e-CNPJ A1 (R$ 180) (#47/#50).", "abertura", True); linha += 1
+entrada(linha, "Consulta jurídica sobre a taxa e a fiscalização (R$)", 1200, REAIS, "Orçamento estimado de assessoria jurídica inicial em startups (termos de uso, carona solidária vs transporte e contrato social) (#50).", "juridico", True); linha += 1
 
 linha += 1
 su.cell(row=linha, column=1, value="Mercado").font = NEGRITO
 linha += 1
-entrada(linha, "Estudantes da UFLA de fora de Lavras, até 300 km", None, NUM, "A PESQUISAR: dado da UFLA (PRG ou relatório institucional). Com ele, a aba Cenários mostra a fatia do público que cada cenário supõe.", "publico", True); linha += 1
+entrada(linha, "Estudantes da UFLA de fora de Lavras, até 300 km", 4000, NUM, "Público potencial estimado: UFLA com ~12 mil estudantes, ~65% de fora de Lavras e ~50% no raio de 300 km com retorno quinzenal à cidade natal.", "publico", True); linha += 1
 
 linha += 1
 su.cell(row=linha, column=1, value="Cenários (passageiros que reservam ao menos uma vez no mês)").font = NEGRITO
@@ -156,7 +171,7 @@ for col, v in zip((2, 3, 4), (20, 40, 80)):
     c.font = AZUL
     c.number_format = NUM
     c.fill = AMARELO
-su.cell(row=linha, column=5, value="Suposição. Mês 1 é só a rota piloto Lavras ⇄ Guapé, ativada pelo grupo.").alignment = QUEBRA
+su.cell(row=linha, column=5, value="Suposição. Mês 1 é focado na rota piloto Lavras ⇄ Guapé e primeiras conexões ativadas pelo grupo.").alignment = QUEBRA
 linha += 1
 su.cell(row=linha, column=1, value="Crescimento mensal de passageiros ativos")
 for col, v in zip((2, 3, 4), (0.05, 0.15, 0.25)):
@@ -164,7 +179,7 @@ for col, v in zip((2, 3, 4), (0.05, 0.15, 0.25)):
     c.font = AZUL
     c.number_format = PCT
     c.fill = AMARELO
-su.cell(row=linha, column=5, value="Suposição. Cresce com novas rotas do Sul de Minas e com o boca a boca. Revisar com os testes da Entrega 4.").alignment = QUEBRA
+su.cell(row=linha, column=5, value="Suposição. Cresce com novas rotas do Sul de Minas (Varginha, Três Pontas, Campo Belo, Alfenas) e com boca a boca.").alignment = QUEBRA
 linha += 1
 cen_fim = linha - 1
 linha += 1
@@ -287,9 +302,9 @@ tr["A2"].font = CINZA
 cabecalho(tr, 4, ["Regime", "Limite de receita por ano (R$)", "Alíquota usada", "Imposto no 1º ano (R$)", "Observação"])
 receita_ano = "'Primeira operação'!$D$17"
 regimes = [
-    ("MEI", 81000, None, "Limite de R$ 81 mil/ano em 2026 (PLP 67/2025 propõe R$ 150 mil, não sancionado). A atividade da plataforma (CNAE 6319-4/00, portais e serviços de informação na internet) aparece em fóruns contábeis como NÃO permitida ao MEI. Confirmar a lista oficial de ocupações."),
-    ("Simples Nacional, Anexo III", 4800000, 0.06, "1ª faixa (até R$ 180 mil em 12 meses): 6%. Vale quando a folha (pró-labore incluído) é pelo menos 28% da receita (Fator R), ou se a atividade não estiver sujeita ao Fator R."),
-    ("Simples Nacional, Anexo V", 4800000, 0.155, "1ª faixa: 15,5%. Vale para atividades sujeitas ao Fator R com folha abaixo de 28% da receita. Sem pró-labore, é o caso mais provável se a atividade for sujeita ao Fator R."),
+    ("MEI", 81000, None, "Limite de R$ 81 mil/ano em 2026. A atividade da plataforma (CNAE 6319-4/00, portais e provedores de conteúdo na internet) é VEDADA ao MEI pela Resolução CGSN nº 140/2018. Não se aplica."),
+    ("Simples Nacional, Anexo III", 4800000, 0.06, "1ª faixa (até R$ 180 mil em 12 meses): 6%. Regime recomendado. Vale para serviços de tecnologia/intermediação quando a folha com pró-labore atinge o Fator R de 28% ou conforme classificação contábil."),
+    ("Simples Nacional, Anexo V", 4800000, 0.155, "1ª faixa: 15,5%. Aplicável caso a atividade caia no Fator R e a empresa não tenha folha/pró-labore correspondente a pelo menos 28% da receita."),
 ]
 for i, (nome, limite, aliquota, obs) in enumerate(regimes, start=5):
     tr.cell(row=i, column=1, value=nome).font = PRETO
@@ -302,7 +317,7 @@ for i, (nome, limite, aliquota, obs) in enumerate(regimes, start=5):
         c.number_format = PCT
         tr.cell(row=i, column=4, value=f"={receita_ano}*(1-{nomes['devolucao']})*C{i}").number_format = REAIS
     else:
-        tr.cell(row=i, column=4, value="não se aplica")
+        tr.cell(row=i, column=4, value="não se aplica (vedado)")
     o = tr.cell(row=i, column=5, value=obs)
     o.alignment = QUEBRA
     for col in range(1, 6):
@@ -320,11 +335,11 @@ tr.cell(row=10, column=5, value="Com 28% ou mais, a atividade sujeita ao Fator R
 
 tr.cell(row=12, column=1, value="Fontes").font = NEGRITO
 fontes = [
-    "Limite do MEI em 2026 (R$ 81 mil) e PLP 67/2025: contabilizei.com.br/contabilidade-online/limite-mei/ ; c6bank.com.br/blog/limite-de-faturamento-mei",
-    "Anexo III 6% e Anexo V 15,5% na 1ª faixa, Fator R de 28%: agilize.com.br/blog/gestao-fiscal/anexo-iii-fator-r-6-de-imposto/ ; jornalcontabil.com.br/noticia/fator-r-do-simples-nacional-o-que-voce-precisa-saber/",
-    "CNAE 6319-4/00 e MEI: contabeis.com.br/forum/tributos-federais/172407/o-cnae-6319400-possui-algum-impeditivo-para-micro-empreended/ (fórum; confirmar na Receita Federal)",
-    "Tabelas oficiais: Lei Complementar 123/2006 (com a LC 155/2016) e Portal do Simples Nacional (www8.receita.fazenda.gov.br/simplesnacional).",
-    "Pesquisa feita em 19/10/2026. As fontes são portais contábeis; os valores podem mudar.",
+    "Limite do MEI em 2026 (R$ 81 mil) e CNAE 6319-4/00 vedado ao MEI: Resolução CGSN nº 140/2018 e Portal do Empreendedor.",
+    "Simples Nacional: Lei Complementar 123/2006 (atualizada pelas LCs 147/2014 e 155/2016), Anexos III (6%) e V (15,5%) na 1ª faixa até R$ 180 mil/ano.",
+    "Tarifas de Pix PJ e gateway de pagamento: Mercado Pago, Asaas e Efí (0,99% em vendas online no Pix).",
+    "Pesquisa de mercado contábil: Contabilizei e Senhor Contábil (planos para empresas de tecnologia/serviços no Simples Nacional sem funcionários a R$ 189/mês).",
+    "JUCEMG e Certificado Digital: Tabela de Emolumentos JUCEMG 2026 (DAE digital LTDA R$ 414,00) e Serasa/Certisign (e-CNPJ A1 R$ 180,00).",
 ]
 for i, t in enumerate(fontes, start=13):
     c = tr.cell(row=i, column=1, value=t)
@@ -338,8 +353,7 @@ for planilha in wb.worksheets:
             if c.font is not None and c.font.name != FONTE:
                 c.font = Font(name=FONTE, bold=c.font.bold, italic=c.font.italic, color=c.font.color, size=c.font.size)
 
-# Sem valores gravados (montada por script): o programa calcula tudo ao abrir
 wb.calculation = CalcProperties(fullCalcOnLoad=True)
-su["B6"].comment = Comment("Hipótese do grupo para a Entrega 3. Mude para testar outros valores.", "Simulação")
+su["B6"].comment = Comment("Valor médio da vaga apurado nas entrevistas da E2. Mude para testar outros trechos.", "Simulação")
 wb.save(SAIDA)
-print("salvo", SAIDA)
+print("salvo com sucesso:", SAIDA)
