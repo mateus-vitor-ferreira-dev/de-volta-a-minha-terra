@@ -65,8 +65,7 @@ input[type=text], input[type=number], input[type=date], select, textarea {
 }
 textarea { min-height: 72px; resize: vertical; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--ipe); outline-offset: 2px; }
-.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (max-width: 400px) { .grade { grid-template-columns: 1fr; } }
+.grade { display: grid; gap: 16px; }
 button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); }
 button.principal { background: var(--placa); color: #fff; border-color: var(--placa); }
 button.principal:hover { background: var(--placa-escura); }
@@ -85,6 +84,15 @@ button.principal:hover { background: var(--placa-escura); }
 .estado button[data-v="ok"][aria-pressed="true"] { background: var(--bom); color: #fff; border-color: var(--bom); }
 .estado button[data-v="dificuldade"][aria-pressed="true"] { background: var(--ipe); color: var(--sobre-ipe); border-color: var(--ipe); }
 .estado button[data-v="nao"][aria-pressed="true"] { background: var(--erro); color: #fff; border-color: var(--erro); }
+.campo { display: grid; gap: 4px; }
+.campo label { font-size: 1rem; }
+.dica { color: var(--apoio); font-size: .875rem; line-height: 1.45; }
+.dica b { color: var(--tinta); }
+.legenda { margin: 0; display: grid; gap: 6px; font-size: .9375rem; }
+.legenda div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; align-items: baseline; }
+.legenda dt { font-weight: 800; }
+.legenda dd { margin: 0; color: var(--apoio); }
+@media (max-width: 400px) { .legenda div { grid-template-columns: 1fr; gap: 0; } }
 code { font-size: .875rem; background: var(--neblina); padding: 2px 6px; border-radius: 4px; word-break: break-all; }
 /* barra fixa com o cronômetro e os contadores */
 .barra { position: sticky; top: 0; z-index: 5; background: var(--superficie); border-bottom: 1px solid var(--linha); box-shadow: 0 2px 8px rgb(0 0 0 / .06); }
@@ -140,17 +148,18 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--neblina);
       <button type="button" data-v="passageiro" aria-pressed="true">Passageiro</button>
       <button type="button" data-v="motorista" aria-pressed="false">Motorista</button>
     </div>
+    <p class="dica"><b>Passageiro</b> procura e reserva uma carona. <b>Motorista</b> anuncia a própria viagem. A escolha muda a tarefa, as etapas e as perguntas da ficha.</p>
     <div class="grade">
-      <label for="numero">Nº do participante<input type="number" id="numero" min="1" max="99" inputmode="numeric"></label>
-      <label for="facilitador">Facilitador<input type="text" id="facilitador" autocomplete="name"></label>
-      <label for="curso">Curso<input type="text" id="curso"></label>
-      <label for="cidade">Cidade de origem<input type="text" id="cidade"></label>
-      <label for="frequencia">Viaja para casa a cada quantos dias?<input type="text" id="frequencia" inputmode="numeric"></label>
-      <label for="data">Data<input type="date" id="data"></label>
-      <label for="formato">Formato<select id="formato"><option>presencial</option><option>chamada</option></select></label>
-      <label for="aparelho">Aparelho<input type="text" id="aparelho" value="celular do participante"></label>
+      <div class="campo"><label for="numero">Nº do participante</label><p class="dica" id="d-numero">Número da pessoa na contagem do grupo todo (1, 2, 3…), nunca o nome. Vira o nome do arquivo, teste-01.md: combine no grupo para dois facilitadores não usarem o mesmo número.</p><input type="number" id="numero" aria-describedby="d-numero" min="1" max="99" inputmode="numeric"></div>
+      <div class="campo"><label for="facilitador">Facilitador</label><p class="dica" id="d-facilitador">O seu nome: quem está conduzindo este teste.</p><input type="text" id="facilitador" aria-describedby="d-facilitador" autocomplete="name"></div>
+      <div class="campo"><label for="curso">Curso do participante</label><p class="dica" id="d-curso">Ex.: Agronomia.</p><input type="text" id="curso" aria-describedby="d-curso"></div>
+      <div class="campo"><label for="cidade">Cidade de origem</label><p class="dica" id="d-cidade">A cidade natal, para onde a pessoa viaja quando vai para casa. Ex.: Guapé.</p><input type="text" id="cidade" aria-describedby="d-cidade"></div>
+      <div class="campo"><label for="frequencia">Frequência de viagem (dias)</label><p class="dica" id="d-frequencia">De quantos em quantos dias a pessoa vai para casa. Ex.: 7 para toda semana, 15 para a cada duas semanas.</p><input type="text" id="frequencia" aria-describedby="d-frequencia" inputmode="numeric"></div>
+      <div class="campo"><label for="data">Data do teste</label><p class="dica" id="d-data">O dia em que o teste está acontecendo. Já vem com a data de hoje.</p><input type="date" id="data" aria-describedby="d-data"></div>
+      <div class="campo"><label for="formato">Formato</label><p class="dica" id="d-formato">Presencial, ou por chamada de vídeo com a pessoa usando o próprio celular.</p><select id="formato" aria-describedby="d-formato"><option>presencial</option><option>chamada</option></select></div>
+      <div class="campo"><label for="aparelho">Aparelho</label><p class="dica" id="d-aparelho">Em que celular a pessoa fez o teste. Ex.: celular do participante, Android.</p><input type="text" id="aparelho" aria-describedby="d-aparelho" value="celular do participante"></div>
     </div>
-    <p class="apoio">Use um número no lugar do nome. Nada aqui pode ser inventado: anote o que aconteceu de verdade.</p>
+    <p class="apoio">Nada aqui pode ser inventado: anote só o que aconteceu de verdade.</p>
   </section>
 
   <section class="cartao" aria-labelledby="t-prep">
@@ -176,41 +185,51 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--neblina);
 
   <section class="cartao" aria-labelledby="t-tarefa">
     <h2 id="t-tarefa"><span class="n">4</span> Tarefa</h2>
-    <label for="data-pedida" class="so-passageiro">Data que você vai pedir<input type="text" id="data-pedida" placeholder="Ex.: 14/11"></label>
+    <div class="campo so-passageiro"><label for="data-pedida">Data da viagem a pedir</label><p class="dica" id="d-data-pedida">Uma data em que já existe viagem publicada de Lavras para Guapé. Ela entra sozinha na frase da tarefa. Ex.: 14/11.</p><input type="text" id="data-pedida" aria-describedby="d-data-pedida" placeholder="Ex.: 14/11"></div>
     <p class="fala" id="frase-tarefa"></p>
-    <p class="apoio">Toque em <b>Iniciar tarefa</b> quando a pessoa tocar na tela e em <b>Parar</b> quando <span id="fim-tarefa">a reserva aparecer confirmada</span>. Some um erro a cada caminho errado e uma ajuda a cada vez que você precisar intervir.</p>
+    <p class="apoio">Toque em <b>Iniciar tarefa</b> quando a pessoa tocar na tela pela primeira vez e em <b>Parar</b> quando <span id="fim-tarefa">a reserva aparecer confirmada</span>. O cronômetro fica vermelho ao passar de 2 minutos. Durante a tarefa, use os contadores da barra de cima:</p>
+    <dl class="legenda">
+      <div><dt>Erros</dt><dd>Some 1 a cada caminho errado: tocou no lugar errado, voltou de tela, escolheu a cidade errada.</dd></div>
+      <div><dt>Ajudas</dt><dd>Some 1 a cada vez que você falou ou mostrou algo para a pessoa conseguir seguir.</dd></div>
+      <div class="so-passageiro"><dt>Toques</dt><dd>Só do passageiro: some 1 a cada toque desde o resultado da busca até a reserva confirmada. A meta é até 3.</dd></div>
+    </dl>
     <p class="alerta"><b>Se travar:</b> espere uns 30 s em silêncio. Depois pergunte "O que você está procurando agora?". Só ajude se ela não conseguir seguir, e conte uma ajuda. Nunca toque no celular dela.</p>
+    <h3>Como foi cada etapa</h3>
+    <p class="dica">Marque uma opção por etapa enquanto a pessoa usa o app. <b>Fez sozinha:</b> passou sem travar. <b>Com dificuldade:</b> errou, voltou ou demorou, mas seguiu sem ajuda. <b>Não fez:</b> pulou a etapa, desistiu ou só seguiu com a sua ajuda. O campo abaixo de cada etapa é para anotar o que aconteceu ali.</p>
     <div id="etapas"></div>
-    <label for="concluiu">Resultado da tarefa
-      <select id="concluiu">
+    <div class="campo"><label for="concluiu">Resultado da tarefa</label><p class="dica" id="d-concluiu"><b>Sem ajuda:</b> chegou ao fim sem você intervir. <b>Com ajuda:</b> chegou ao fim, mas você ajudou pelo menos uma vez. <b>Não concluiu:</b> desistiu ou não chegou à reserva confirmada (ou à viagem publicada).</p><select id="concluiu" aria-describedby="d-concluiu">
         <option value="">Escolha…</option>
         <option value="sim">Concluiu sem ajuda</option>
         <option value="ajuda">Concluiu com ajuda</option>
         <option value="nao">Não concluiu</option>
-      </select>
-    </label>
-    <label for="tempo">Tempo (min:s)<input type="text" id="tempo" placeholder="Preenchido pelo cronômetro"></label>
+      </select></div>
+    <div class="campo"><label for="tempo">Tempo da tarefa</label><p class="dica" id="d-tempo">Preenchido sozinho quando você toca em <b>Parar</b>: do primeiro toque na tela até o fim da tarefa. Só corrija se esqueceu de parar o cronômetro.</p><input type="text" id="tempo" aria-describedby="d-tempo" placeholder="Preenchido pelo cronômetro"></div>
   </section>
 
   <section class="cartao so-passageiro" aria-labelledby="t-taxa">
     <h2 id="t-taxa"><span class="n">5</span> Taxa de reserva</h2>
     <p class="apoio">Não explique a taxa antes. Se perguntarem, diga só: "faça como faria se fosse de verdade".</p>
     <div class="grade">
-      <label for="valor-vaga">Valor da vaga (R$)<input type="text" id="valor-vaga" inputmode="decimal" placeholder="30,00"></label>
-      <label for="valor-taxa">Taxa mostrada (R$)<input type="text" id="valor-taxa" inputmode="decimal" placeholder="Calculada"></label>
+      <div class="campo"><label for="valor-vaga">Valor da vaga (R$)</label><p class="dica" id="d-valor-vaga">O preço por pessoa que aparece na viagem escolhida. Ex.: 30,00. A taxa ao lado é calculada sozinha.</p><input type="text" id="valor-vaga" aria-describedby="d-valor-vaga" inputmode="decimal" placeholder="30,00"></div>
+      <div class="campo"><label for="valor-taxa">Taxa mostrada (R$)</label><p class="dica" id="d-valor-taxa">Confira se bate com a taxa que apareceu na tela: 10% da vaga, no mínimo R$ 2,00.</p><input type="text" id="valor-taxa" aria-describedby="d-valor-taxa" inputmode="decimal" placeholder="Calculada"></div>
     </div>
-    <p class="apoio">Ao ver a taxa, a pessoa…</p>
+    <h3>Ao ver a taxa, a pessoa…</h3>
+    <dl class="legenda">
+      <div><dt>Continuou</dt><dd>Confirmou a reserva sem parar.</dd></div>
+      <div><dt>Hesitou</dt><dd>Parou, releu, perguntou ou comentou, mas confirmou.</dd></div>
+      <div><dt>Desistiu</dt><dd>Voltou ou não confirmou por causa da taxa.</dd></div>
+    </dl>
     <div class="alternar taxa" id="reacao" role="group" aria-label="Reação à taxa">
       <button type="button" data-v="continuou" aria-pressed="false">Continuou</button>
       <button type="button" data-v="hesitou" aria-pressed="false">Hesitou</button>
       <button type="button" data-v="desistiu" aria-pressed="false">Desistiu</button>
     </div>
-    <label for="disse-taxa">O que disse nesse momento<textarea id="disse-taxa"></textarea></label>
+    <div class="campo"><label for="disse-taxa">O que a pessoa disse ao ver a taxa</label><p class="dica" id="d-disse-taxa">A frase exata, entre aspas. Ex.: "Ué, três reais por quê?". Se não falou nada, escreva "não comentou".</p><textarea id="disse-taxa" aria-describedby="d-disse-taxa"></textarea></div>
   </section>
 
   <section class="cartao" aria-labelledby="t-perguntas">
     <h2 id="t-perguntas"><span class="n" id="n-perguntas">6</span> Perguntas depois da tarefa · 5 min</h2>
-    <p class="apoio">Uma de cada vez, sem sugerir respostas. Anote com as palavras da pessoa.</p>
+    <p class="apoio">Faça uma pergunta de cada vez, na ordem, sem sugerir respostas. Em cada campo, escreva a resposta com as palavras da pessoa, não um resumo seu. Se ela não quis responder, escreva "não respondeu".</p>
     <div id="perguntas" style="display:grid;gap:12px"></div>
   </section>
 
@@ -225,18 +244,18 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--neblina);
 
   <section class="cartao" aria-labelledby="t-campos">
     <h2 id="t-campos"><span class="n" id="n-campos">8</span> Os 8 campos do enunciado</h2>
-    <p class="apoio">Preencha logo depois da sessão. Observação, comentário e percepção de valor já vêm das suas anotações; revise e complete.</p>
-    <label for="f-objetivo">Objetivo<textarea id="f-objetivo"></textarea></label>
-    <label for="f-tarefa">Tarefa (frase exata)<textarea id="f-tarefa"></textarea></label>
-    <label for="f-observacao">Observação: o que a pessoa fez, passo a passo<textarea id="f-observacao" rows="5"></textarea></label>
+    <p class="apoio">São os campos que o enunciado pede em cada teste (seção 17.6). Preencha logo depois da sessão, enquanto lembra. Objetivo e tarefa já vêm preenchidos, e a observação pode ser montada a partir das etapas.</p>
+    <div class="campo"><label for="f-objetivo">Objetivo</label><p class="dica" id="d-f-objetivo">O que este teste queria descobrir. Já vem preenchido conforme o papel; mude só se o teste teve outro foco.</p><textarea id="f-objetivo" aria-describedby="d-f-objetivo"></textarea></div>
+    <div class="campo"><label for="f-tarefa">Tarefa</label><p class="dica" id="d-f-tarefa">A frase exata que você leu para a pessoa. Já vem da seção da tarefa.</p><textarea id="f-tarefa" aria-describedby="d-f-tarefa"></textarea></div>
+    <div class="campo"><label for="f-observacao">Observação</label><p class="dica" id="d-f-observacao">O que a pessoa fez, na ordem, como um relato. Toque no botão abaixo para montar a partir das etapas marcadas e complete. Ex.: "1. Criou a conta sem travar. 2. Na busca, escolheu Lavras do Sul e voltou."</p><textarea id="f-observacao" aria-describedby="d-f-observacao" rows="5"></textarea></div>
     <button type="button" id="btn-observacao">Montar observação a partir das etapas</button>
-    <label for="f-dificuldade">Dificuldade: onde travou, errou ou pediu ajuda<textarea id="f-dificuldade"></textarea></label>
-    <label for="f-comentario">Comentário: o que disse, com as palavras dela<textarea id="f-comentario"></textarea></label>
-    <label for="f-valor">Percepção de valor em relação ao grupo de WhatsApp<textarea id="f-valor"></textarea></label>
-    <label for="f-sugestao">Sugestão<textarea id="f-sugestao"></textarea></label>
-    <label for="f-decisao">Decisão do grupo (e a issue criada, se houver)<textarea id="f-decisao"></textarea></label>
-    <label for="f-erros">Quais foram os erros<textarea id="f-erros"></textarea></label>
-    <label for="f-ajudas">Quais foram os pedidos de ajuda<textarea id="f-ajudas"></textarea></label>
+    <div class="campo"><label for="f-dificuldade">Dificuldade</label><p class="dica" id="d-f-dificuldade">Onde a pessoa travou, errou ou pediu ajuda, e o porquê. Ex.: "Não achou onde mudar a data; procurou no topo da tela." Se não teve, escreva "nenhuma".</p><textarea id="f-dificuldade" aria-describedby="d-f-dificuldade"></textarea></div>
+    <div class="campo"><label for="f-comentario">Comentário</label><p class="dica" id="d-f-comentario">Frases que a pessoa disse durante o teste, entre aspas, com as palavras dela, não um resumo seu.</p><textarea id="f-comentario" aria-describedby="d-f-comentario"></textarea></div>
+    <div class="campo"><label for="f-valor">Percepção de valor</label><p class="dica" id="d-f-valor">Vantagem ou desvantagem que a pessoa viu em relação a procurar carona no grupo de WhatsApp, com as palavras dela. Costuma sair da primeira pergunta. Não sugira opções.</p><textarea id="f-valor" aria-describedby="d-f-valor"></textarea></div>
+    <div class="campo"><label for="f-sugestao">Sugestão</label><p class="dica" id="d-f-sugestao">O que a pessoa pediu ou sugeriu mudar no app. Ex.: "Avisar quando abrir vaga."</p><textarea id="f-sugestao" aria-describedby="d-f-sugestao"></textarea></div>
+    <div class="campo"><label for="f-decisao">Decisão do grupo</label><p class="dica" id="d-f-decisao">O que o grupo vai mudar por causa deste teste, e a issue criada, se houver. Pode ficar em branco e ser preenchido na consolidação.</p><textarea id="f-decisao" aria-describedby="d-f-decisao"></textarea></div>
+    <div class="campo"><label for="f-erros">Quais foram os erros</label><p class="dica" id="d-f-erros">Descreva cada erro somado no contador. Ex.: "Tocou em Anunciar achando que era buscar."</p><textarea id="f-erros" aria-describedby="d-f-erros"></textarea></div>
+    <div class="campo"><label for="f-ajudas">Quais foram as ajudas</label><p class="dica" id="d-f-ajudas">O que você disse ou fez em cada ajuda somada no contador. Ex.: "Mostrei que a data ficava abaixo das cidades."</p><textarea id="f-ajudas" aria-describedby="d-f-ajudas"></textarea></div>
   </section>
 
   <section class="cartao" aria-labelledby="t-arquivo">
@@ -356,7 +375,7 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--neblina);
           <button type="button" data-v="dificuldade">Com dificuldade</button>
           <button type="button" data-v="nao">Não fez</button>
         </div>
-        <input type="text" id="nota-etapa-${i}" aria-label="Anotação: ${nome}" placeholder="O que aconteceu (opcional)">`;
+        <input type="text" id="nota-etapa-${i}" aria-label="Anotação: ${nome}" placeholder="Ex.: procurou a data no topo da tela">`;
       const chave = E.papel + i;
       d.querySelectorAll('.estado button').forEach(b => {
         b.setAttribute('aria-pressed', String(E.etapas[chave] === b.dataset.v));
