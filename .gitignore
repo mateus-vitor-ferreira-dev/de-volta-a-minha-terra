@@ -13,3 +13,5 @@ Thumbs.db
 
 # Dumps do banco: trazem dados pessoais
 *.sql.gz
+
+urls.md
