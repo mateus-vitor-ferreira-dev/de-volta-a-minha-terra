@@ -50,21 +50,6 @@ A aplicação está hospedada temporariamente e acessível no seguinte endereço
 * **Perfil Passageiro:** `passageiro.teste@ufla.br` | Senha: `123456`
 * **Perfil Motorista:** `motorista.teste@ufla.br` | Senha: `123456`
 
-### 3.3. Execução Local (Se aplicável)
-```bash
-# Clocar o repositório
-git clone https://github.com/seu-usuario/de-volta-a-minha-terra.git
-
-# Acessar a pasta do projeto
-cd de-volta-a-minha-terra
-
-# Instalar dependências
-npm install
-
-# Executar o ambiente de desenvolvimento
-npm run dev
-```
-
 ---
 
 ## 4. Capturas de Tela e Fluxos Visuais
@@ -154,7 +139,7 @@ A validação foi realizada presencialmente no campus da Universidade Federal de
 | **Participante** | Nº 02 · computação · Lavras · viaja mensalmente | 
 | **Facilitador** | Thales | 
 | **Data, local e aparelho** | 10/11/2026 · presencial · celular do participante | 
-| **Consentimento** | REGISTRADO; áudio gravado: sim | 
+| **Consentimento** | REGISTRADO; áudio gravado: nao | 
 
 #### Os 8 campos (enunciado, 17.6)
 
@@ -210,7 +195,7 @@ A validação foi realizada presencialmente no campus da Universidade Federal de
 | **Participante** | Nº 03 · engenharia · Lavras · viaja semanalmente | 
 | **Facilitador** | Thales | 
 | **Data, local e aparelho** | 10/11/2026 · presencial · celular do participante | 
-| **Consentimento** | REGISTRADO; áudio gravado: sim | 
+| **Consentimento** | REGISTRADO; áudio gravado: nao | 
 
 #### Os 8 campos (enunciado, 17.6)
 
@@ -322,7 +307,7 @@ A validação foi realizada presencialmente no campus da Universidade Federal de
 | **Participante** | Nº 05 · agronomia · Lavras · viaja semanalmente | 
 | **Facilitador** | Thales | 
 | **Data, local e aparelho** | 10/11/2026 · presencial · celular do participante | 
-| **Consentimento** | REGISTRADO; áudio gravado: sim | 
+| **Consentimento** | REGISTRADO; áudio gravado: nao | 
 
 #### Os 8 campos (enunciado, 17.6)
 
@@ -362,11 +347,11 @@ A validação foi realizada presencialmente no campus da Universidade Federal de
 
 | Pergunta | Resposta | 
 | ----- | ----- | 
-| Da última vez que você foi para casa, como achou a carona? Comparando com hoje, o que foi diferente? | Anotava os passageiros em um bloco de notas do celular à medida que me mandavam mensagem. Por aqui fica tudo automatizado. | 
-| Teve algum momento em que você ficou em dúvida? Onde? | Não, a aba de viagens publicadas é bem fácil de achar. | 
+| Da última vez que você foi para casa, como achou a carona? Comparando com hoje, o que foi diferente? | Em grupos de Whatsapp e Facebook. | 
+| Teve algum momento em que você ficou em dúvida? Onde? | Na parte em que destaca o sele de verificação de estudante, não deixa explicitos viajesns com perfil não verificado. | 
 | O que faltou para você usar isso na próxima viagem? | Saber que as pessoas realmente vão usar para lotar meu carro. | 
-| Você paga alguma taxa hoje para achar carona ou passagem? Quanto? | Não. | 
-| Se essa taxa de reserva fosse cobrada de verdade, você reservaria por aqui ou voltaria para o grupo? Por quê? | — | 
+| Você paga alguma taxa hoje para achar carona ou passagem? Quanto? | Sim, tem um outro aplicativo tem uma taxa mensal ou 10% por carona | 
+| Se essa taxa de reserva fosse cobrada de verdade, você reservaria por aqui ou voltaria para o grupo? Por quê? | Reservaria por aqui pois teria um controle e segurança maior | 
 | Você mudaria alguma coisa no app? | Adicionar um sistema de confirmação de presença mútua no momento do embarque. | 
 
 ---
