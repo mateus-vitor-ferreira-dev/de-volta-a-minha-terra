@@ -69,7 +69,11 @@ describe('PaginaResultadosDaBusca', () => {
       resultado({
         noDia: [
           viagem(7, '2026-10-16T20:00:00Z'),
-          viagem(8, '2026-10-16T22:00:00Z', { precoCentavos: 0, vagasLivres: 1 }),
+          viagem(8, '2026-10-16T22:00:00Z', {
+            precoCentavos: 0,
+            vagasLivres: 1,
+            pontoDeEncontro: null,
+          }),
         ],
       }),
     )
@@ -88,8 +92,10 @@ describe('PaginaResultadosDaBusca', () => {
     expect(cartoes[0]?.text()).toContain('17:00')
     expect(cartoes[0]?.text()).toContain('Ana Souza')
     expect(cartoes[0]?.text()).toContain('3 vagas livres')
+    expect(cartoes[0]?.text()).toContain('Portaria principal da UFLA')
     expect(cartoes[1]?.text()).toContain('Carona gratuita')
     expect(cartoes[1]?.text()).toContain('Última vaga')
+    expect(cartoes[1]?.text()).not.toContain('Ponto de encontro')
     expect(cartoes[0]?.get('a').attributes('href')).toBe('/viagens/7')
     expect(pagina.text()).not.toContain('Nenhuma viagem')
   })
