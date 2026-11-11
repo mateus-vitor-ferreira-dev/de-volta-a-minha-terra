@@ -17,6 +17,7 @@
 | Carlos Eduardo Oliveira Ferreira Santos |
 | Gabriel Luis Moreira Cantanhede |
 | Maike Gabriel Rosa |
+
 * **Link do Repositório (GitHub):** `https://github.com/seu-usuario/de-volta-a-minha-terra`
 * **Link da Aplicação (MVP Hospedado):** `http://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io`
 * **Link dos Artefatos de Teste / Registro:** `https://claude.ai/artifact/HmsQcmM4jsjXPH61yVjL9d`
@@ -26,7 +27,7 @@
 ## 2. Visão Geral do MVP e Fluxo Principal
 
 ### 2.1. Descrição do MVP
-O **De Volta à Minha Terra** é uma plataforma de caronas acadêmicas focada na comunidade universitária de Lavras e região. O MVP foi concebido para validar a proposta de valor central: conectar estudantes/motoristas e passageiros de forma rápida, segura (via validação de vínculo acadêmico) e organizada, cobrando uma taxa de reserva simbólica para garantir a presença e cobrir custos operacionais.
+O **De Volta à Minha Terra** é uma plataforma de caronas acadêmicas focada na comunidade universitária. O MVP foi concebido para validar a proposta de valor central: conectar estudantes/motoristas e passageiros de forma rápida, segura (via validação de vínculo acadêmico) e organizada, cobrando uma taxa de reserva simbólica para garantir a presença e cobrir custos operacionais.
 
 ### 2.2. Hipóteses Testadas nesta Etapa
 1. **Hipótese de Utilidade do Passageiro:** Estagiários e estudantes de Lavras conseguem encontrar e reservar uma carona para cidades vizinhas em menos de 2 minutos de forma autônoma.
@@ -80,7 +81,7 @@ npm run dev
 
 ## 5. Metodologia da Validação com Usuários
 
-A validação foi realizada presencialmente no campus da Universidade Federal de Lavras (UFLA) no dia 10/11/2026, utilizando o celular do próprio participante ou o dispositivo de teste do facilitador.
+A validação foi realizada presencialmente no campus da Universidade Federal de Lavras (UFLA) nos dias 05/11/2026 - 10/11/2026, utilizando o celular do próprio participante ou o dispositivo de teste do facilitador.
 
 * **Quantidade de Participantes:** 5 representantes do público-alvo (estudantes e motoristas da UFLA).
 * **Perfis:** Estudantes dos cursos de Química, Computação, Engenharia, Administração e Agronomia.
