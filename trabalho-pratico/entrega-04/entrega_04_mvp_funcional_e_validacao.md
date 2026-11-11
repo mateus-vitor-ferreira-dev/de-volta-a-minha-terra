@@ -9,11 +9,14 @@
 ## 1. Identificação do Grupo
 
 * **Nome do Empreendimento / Projeto:** De Volta à Minha Terra
-* **Integrantes do Grupo:**
-  * Thales (Facilitador / Líder do Projeto)
-  * [Integrante 02]
-  * [Integrante 03]
-  * [Integrante 04]
+
+| Integrante |
+|---|
+| Mateus Vitor Ferreira |
+| Thales Maia Mendonca Negrao |
+| Carlos Eduardo Oliveira Ferreira Santos |
+| Gabriel Luis Moreira Cantanhede |
+| Maike Gabriel Rosa |
 * **Link do Repositório (GitHub):** `https://github.com/seu-usuario/de-volta-a-minha-terra`
 * **Link da Aplicação (MVP Hospedado):** `http://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io`
 * **Link dos Artefatos de Teste / Registro:** `https://claude.ai/artifact/HmsQcmM4jsjXPH61yVjL9d`
