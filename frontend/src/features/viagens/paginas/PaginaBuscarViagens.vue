@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, reactive, useTemplateRef } from 'vue'
+import { nextTick, reactive, ref, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
@@ -8,6 +8,8 @@ import CampoTexto from '@/components/ui/CampoTexto.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import { hojeNoFuso } from '@/lib/utils/data'
 
+import { atalhosDeData } from '../atalhos-de-data'
+
 import {
   paraQuery,
   ultimaBusca,
@@ -15,12 +17,23 @@ import {
   type ErrosDaBusca,
   type FormularioDeBusca,
 } from '../busca'
+import {
+  guardarBuscaRecente,
+  lerBuscasRecentes,
+  limparBuscasRecentes,
+  type RotaBuscada,
+} from '../buscas-recentes'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 
-/** Busca de carona por rota e data (wireframe 03, RF05). Pública: não exige login. */
+/**
+ * Busca de carona por rota e data (wireframe 03, RF05). Pública: não exige login. Os atalhos de
+ * data e as buscas recentes poupam digitação de quem repete a mesma rota a cada 15 dias.
+ */
 const router = useRouter()
 const sessao = useSessao()
 const hoje = hojeNoFuso()
+const atalhos = atalhosDeData(hoje)
+const recentes = ref<RotaBuscada[]>(lerBuscasRecentes())
 
 // "Mudar a busca" volta com a busca anterior; uma data que já passou vira hoje
 const formulario = reactive<FormularioDeBusca>({
@@ -38,6 +51,23 @@ function inverterRota() {
   erros.destino = undefined
 }
 
+function escolherData(data: string) {
+  formulario.data = data
+  erros.data = undefined
+}
+
+function usarRecente(rota: RotaBuscada) {
+  formulario.origem = rota.origem
+  formulario.destino = rota.destino
+  erros.origem = undefined
+  erros.destino = undefined
+}
+
+function limparRecentes() {
+  limparBuscasRecentes()
+  recentes.value = []
+}
+
 async function buscar() {
   const novos = validarBusca(formulario, hoje)
   erros.origem = novos.origem
@@ -50,6 +80,7 @@ async function buscar() {
   }
 
   ultimaBusca.value = { ...formulario }
+  recentes.value = guardarBuscaRecente({ origem: formulario.origem, destino: formulario.destino })
   await router.push({
     name: 'resultados-da-busca',
     query: paraQuery({
@@ -111,18 +142,90 @@ async function buscar() {
           />
         </div>
 
-        <CampoTexto
-          v-model="formulario.data"
-          rotulo="Quando"
-          :erro="erros.data"
-          type="date"
-          name="data"
-          :min="hoje"
-          required
-        />
+        <div class="grid gap-2">
+          <CampoTexto
+            v-model="formulario.data"
+            rotulo="Quando"
+            :erro="erros.data"
+            type="date"
+            name="data"
+            :min="hoje"
+            required
+          />
+          <!-- Numa linha a partir de 360px; no celular de 320px, em grade de 3 para não sobrar um sozinho -->
+          <div
+            class="grid grid-cols-3 gap-2 min-[360px]:flex"
+            role="group"
+            aria-label="Atalhos de data"
+          >
+            <button
+              v-for="atalho in atalhos"
+              :key="atalho.data"
+              type="button"
+              class="grid min-h-12 flex-1 basis-12 cursor-pointer place-items-center rounded-placa border-2 px-1.5 pt-1.5 pb-1 leading-tight transition-colors duration-150"
+              :class="
+                formulario.data === atalho.data
+                  ? 'border-placa bg-placa text-white'
+                  : 'border-linha bg-superficie hover:border-placa-texto'
+              "
+              :aria-pressed="formulario.data === atalho.data"
+              :aria-label="atalho.descricao"
+              @click="escolherData(atalho.data)"
+            >
+              <span class="text-[0.9375rem] font-bold">{{ atalho.rotulo }}</span>
+              <span
+                class="text-[0.8125rem] tabular-nums"
+                :class="formulario.data === atalho.data ? 'text-white/85' : 'text-apoio'"
+                >{{ atalho.diaEMes }}</span
+              >
+            </button>
+          </div>
+        </div>
 
         <BotaoPrincipal type="submit" class="mt-1 w-full">Buscar</BotaoPrincipal>
       </form>
+
+      <section v-if="recentes.length" class="mt-8 grid gap-2" aria-labelledby="titulo-recentes">
+        <div class="flex items-baseline justify-between gap-3">
+          <h3 id="titulo-recentes" class="text-[0.9375rem] font-bold text-apoio">
+            Buscas recentes
+          </h3>
+          <button
+            type="button"
+            class="min-h-11 cursor-pointer px-2 text-[0.9375rem] font-bold text-placa-texto underline underline-offset-4"
+            @click="limparRecentes"
+          >
+            Limpar
+          </button>
+        </div>
+        <ul class="grid gap-2">
+          <li v-for="rota in recentes" :key="`${rota.origem.id}-${rota.destino.id}`">
+            <button
+              type="button"
+              class="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-cartao border border-linha bg-superficie px-4 py-2.5 text-left transition-colors duration-150 hover:border-placa-texto"
+              @click="usarRecente(rota)"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="size-5 shrink-0 text-apoio"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.25"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <span class="min-w-0 font-bold break-words">
+                {{ rota.origem.nome }} <span aria-hidden="true">→</span
+                ><span class="sr-only">para</span> {{ rota.destino.nome }}
+              </span>
+            </button>
+          </li>
+        </ul>
+      </section>
     </main>
   </div>
 </template>

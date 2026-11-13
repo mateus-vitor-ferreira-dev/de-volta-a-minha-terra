@@ -2,6 +2,12 @@
 import { computed, nextTick, reactive, ref, useId, useTemplateRef, watch } from 'vue'
 
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import {
+  estimarDistancia,
+  formatarCidade,
+  linkDaRotaNoMaps,
+  type CidadeResumo,
+} from '@/lib/cidades'
 import { formatarCentavos, reaisParaCentavos } from '@/lib/utils/moeda'
 
 import { calcularDivisao, lerConsumo, lerDistancia } from '../divisao-de-custos'
@@ -17,6 +23,9 @@ const props = defineProps<{
   vagas: number
   /** Do perfil, para não precisar digitar toda vez */
   consumoDoPerfil: number | null
+  /** Origem e destino do anúncio: dão a distância estimada e a rota no Google Maps */
+  origem: CidadeResumo | null
+  destino: CidadeResumo | null
 }>()
 
 const emit = defineEmits<{
@@ -39,6 +48,41 @@ watch(
     if (consumo !== null && !campos.consumo) campos.consumo = String(consumo).replace('.', ',')
   },
   { immediate: true },
+)
+
+/**
+ * A última distância que veio da estimativa. Enquanto o motorista não troca o número, uma rota
+ * nova substitui a antiga; depois que ele digita a dele, a estimativa não mexe mais no campo.
+ */
+const distanciaEstimada = ref<string | null>(null)
+
+watch(
+  () => [props.origem?.id, props.destino?.id] as const,
+  async ([origemId, destinoId]) => {
+    if (!origemId || !destinoId || origemId === destinoId) return
+    try {
+      const { km } = await estimarDistancia(origemId, destinoId)
+      // A rota pode ter mudado enquanto a resposta vinha
+      if (!km || props.origem?.id !== origemId || props.destino?.id !== destinoId) return
+      const motoristaDigitou =
+        campos.distancia.trim() !== '' && campos.distancia !== distanciaEstimada.value
+      if (motoristaDigitou) return
+      campos.distancia = String(km)
+      distanciaEstimada.value = String(km)
+    } catch {
+      // Sem a estimativa, o motorista digita a distância como antes
+    }
+  },
+  { immediate: true },
+)
+
+const dicaDaDistancia = computed(() =>
+  distanciaEstimada.value !== null &&
+  campos.distancia === distanciaEstimada.value &&
+  props.origem &&
+  props.destino
+    ? `Estimada entre ${formatarCidade(props.origem)} e ${formatarCidade(props.destino)}. Confira e corrija se precisar.`
+    : undefined,
 )
 
 const veioDoPerfil = computed(
@@ -139,10 +183,11 @@ async function abrir() {
           v-model="campos.distancia"
           rotulo="Distância da viagem (km)"
           :erro="erros.distancia"
+          :dica="dicaDaDistancia"
           name="distancia"
           inputmode="numeric"
           autocomplete="off"
-          placeholder="300"
+          placeholder="Ex.: 300"
         />
       </div>
       <CampoTexto
@@ -153,7 +198,7 @@ async function abrir() {
         name="consumo"
         inputmode="decimal"
         autocomplete="off"
-        placeholder="12,5"
+        placeholder="Ex.: 12,5"
       />
       <div class="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 min-[360px]:gap-3">
         <CampoTexto
@@ -163,7 +208,7 @@ async function abrir() {
           name="precoCombustivel"
           inputmode="decimal"
           autocomplete="off"
-          placeholder="6,29"
+          placeholder="Ex.: 6,29"
         />
         <CampoTexto
           v-model="campos.pedagios"
@@ -172,9 +217,19 @@ async function abrir() {
           name="pedagios"
           inputmode="decimal"
           autocomplete="off"
-          placeholder="0,00"
+          placeholder="Se houver"
         />
       </div>
+      <!-- O app não sabe os pedágios do caminho; o Google Maps mostra quais são e quanto custam -->
+      <a
+        v-if="origem && destino"
+        :href="linkDaRotaNoMaps(origem, destino)"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="link-de-texto -mt-2 self-start text-[0.9375rem]"
+      >
+        Ver rota e pedágios no Google Maps<span class="sr-only"> (abre o Google Maps)</span>
+      </a>
 
       <div aria-live="polite">
         <div v-if="conta" class="grid gap-3 rounded-placa bg-neblina p-4">

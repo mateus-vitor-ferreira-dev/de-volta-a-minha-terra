@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
@@ -40,6 +41,13 @@ class TratadorDeErros {
         ResponseEntity
             .badRequest()
             .body(ErroResposta("DADOS_INVALIDOS", "Valor inválido no parâmetro ${erro.name}"))
+
+    /** Parâmetro de consulta obrigatório que não veio, como `/api/cidades/distancia?origem=1`. */
+    @ExceptionHandler(MissingServletRequestParameterException::class)
+    fun tratarParametroAusente(erro: MissingServletRequestParameterException): ResponseEntity<ErroResposta> =
+        ResponseEntity
+            .badRequest()
+            .body(ErroResposta("DADOS_INVALIDOS", "Informe o parâmetro ${erro.parameterName}"))
 
     @ExceptionHandler(NoResourceFoundException::class)
     fun tratarRotaInexistente(): ResponseEntity<ErroResposta> =

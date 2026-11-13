@@ -25,6 +25,12 @@ Plataforma web de caronas intermunicipais para **estudantes universitários**. O
   <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17"/>
 </p>
 
+<p>
+  <a href="https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io"><img src="https://img.shields.io/badge/no_ar-abrir_o_app-0B6E3F?style=for-the-badge" alt="Abrir o app em produção"/></a>
+</p>
+
+<sub>🌐 <strong>No ar:</strong> <a href="https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io">elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io</a> (abre no Wi-Fi da UFLA; é a URL dos testes) · <a href="https://devolta.digitalcodexa.com">devolta.digitalcodexa.com</a> (fora da UFLA)</sub>
+
 <sub>🎯 <strong>13</strong> requisitos no MVP &nbsp;•&nbsp; ✅ <strong>17</strong> funcionais &nbsp;•&nbsp; ⚙️ <strong>8</strong> não funcionais &nbsp;•&nbsp; 📐 <strong>7</strong> regras de negócio &nbsp;•&nbsp; 🗓️ <strong>9</strong> semanas &nbsp;•&nbsp; 📦 <strong>1</strong> repositório, 2 projetos</sub>
 
 </div>
@@ -69,7 +75,7 @@ O MVP valida uma hipótese: **viagens recorrentes com preço transparente, entre
 
 ```mermaid
 flowchart LR
-  E["👩‍🎓 Estudante no celular"] -->|"HTTPS"| C["Caddy<br/>HTTPS automático"]
+  E["👩‍🎓 Estudante no celular"] -->|"HTTPS"| C["Coolify (Traefik)<br/>HTTPS automático"]
   C --> A["Imagem Docker única<br/>Spring Boot serve a SPA Vue 3 e a API /api"]
   A --> DB[("PostgreSQL 17")]
   A -->|"SMTP"| R["Resend<br/>e-mails"]
@@ -352,7 +358,7 @@ de-volta-a-minha-terra/
 │   ├── enunciado.pdf · uso-de-ia.md        o trabalho e o registro do uso de IA
 │   ├── entrega-01/ … entrega-05/           uma pasta por entrega: PDF enviado, texto e fontes/
 │   └── pesquisa/                           entrevistas e questionário (E2)
-├── deploy/                                 PRODUÇÃO: guia da AWS (script em aws/), plano B na Oracle, compose e .env.example
+├── deploy/                                 PRODUÇÃO: guia do Coolify, script de deploy (coolify/), planos B na AWS e na Oracle, compose e .env.example
 ├── .github/                                CI, modelo de PR e modelos de issue
 ├── Dockerfile                              imagem única: build do Vue dentro do jar do Spring Boot
 └── docker-compose.yml                      Postgres local na porta 5434
@@ -417,7 +423,7 @@ Quando o motorista cancela, todas as reservas daquela viagem caem e os passageir
     </tr>
     <tr>
       <td><strong>Deploy</strong></td>
-      <td><img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white"/> imagem única (front + API) · <img src="https://img.shields.io/badge/Caddy-1F88C0?style=flat-square&logo=caddy&logoColor=white"/> HTTPS · <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/> CI em todo PR</td>
+      <td><img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white"/> imagem única (front + API) · <img src="https://img.shields.io/badge/Coolify-6B16ED?style=flat-square&logo=coolify&logoColor=white"/> <img src="https://img.shields.io/badge/Hetzner-D50C2D?style=flat-square&logo=hetzner&logoColor=white"/> produção · <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/> CI em todo PR e deploy depois dos testes</td>
     </tr>
   </tbody>
 </table>
@@ -516,15 +522,16 @@ curl -i http://localhost:5173/api/viagens
 
 ### 8. Publicando
 
-Uma imagem Docker só leva o front e a API ([ADR 0005](docs/adr/0005-imagem-unica-sem-vercel.md)): o Spring Boot serve o build do Vue, então não há proxy nem plataforma específica. Em qualquer servidor com Docker:
+Uma imagem Docker só leva o front e a API ([ADR 0005](docs/adr/0005-imagem-unica-sem-vercel.md)): o Spring Boot serve o build do Vue, então não há proxy nem plataforma específica.
+
+**Produção roda no Coolify, num VPS da Hetzner** ([ADR 0006](docs/adr/0006-producao-no-coolify-da-hetzner.md)). Ninguém publica à mão: todo push na `develop` com o CI verde dispara o job `deploy`, que pede o deploy ao Coolify, espera o desfecho e confere que produção responde com o commit do push:
 
 ```bash
-cp deploy/.env.example deploy/.env      # DOMINIO e DATABASE_PASSWORD
-docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build
-curl https://SEU-DOMINIO/actuator/health
+curl https://SEU-DOMINIO/actuator/health   # {"status":"UP"}
+curl https://SEU-DOMINIO/actuator/info     # {"commit":"<sha no ar>"}
 ```
 
-O Caddy pede o certificado HTTPS sozinho. Sem domínio próprio, use `IP-COM-HIFENS.sslip.io`. Para atualizar, `git pull` e o mesmo `up -d --build`. A mesma imagem também sobe em plataformas que aceitam Dockerfile (Railway, Render, Fly), apontando `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD` para o Postgres delas.
+A configuração do painel, as variáveis e a migração dos dados estão em [`deploy/README.md`](deploy/README.md). Fora do Coolify, a mesma imagem sobe em qualquer servidor com Docker pelo [`deploy/compose.yml`](deploy/compose.yml) (app + Postgres + Caddy), como nos planos B da [AWS](deploy/aws.md) e da [Oracle](deploy/oracle.md).
 
 ---
 
@@ -532,7 +539,7 @@ O Caddy pede o certificado HTTPS sozinho. Sem domínio próprio, use `IP-COM-HIF
 
 A maior parte do esforço fica nos **testes de integração do backend contra um PostgreSQL real** (Testcontainers), porque as regras que mais podem errar dependem do banco: a trava da última vaga, a geração idempotente das recorrentes, as restrições únicas. No front, testes das funções com regra de apresentação e dos componentes com lógica. **O teste entra no mesmo PR da regra, não no fim.**
 
-**O CI roda tudo sozinho em todo PR** ([GitHub Actions](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/actions/workflows/ci.yml)): ktlint, testes e build do backend; Oxlint, ESLint, Prettier, tipos, testes e build do frontend. **Sem os dois verdes, o merge fica bloqueado.**
+**O CI roda tudo sozinho em todo PR** ([GitHub Actions](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/actions/workflows/ci.yml)): ktlint, testes e build do backend; Oxlint, ESLint, Prettier, tipos, testes e build do frontend. **Sem os dois verdes, o merge fica bloqueado.** Os jobs rodam no runner próprio, numa máquina da equipe, quando a variável `RUNNER=self-hosted` está definida no repositório; sem ela, nas máquinas do GitHub.
 
 **Já existem:**
 

@@ -29,7 +29,10 @@ As próximas viagens com vaga nos dois sentidos da rota, nos próximos 30 dias, 
       "vagasLivres": 1,
       "temDivisaoDeCustos": true,
       "precoCentavos": 2500,
+      "pontoDeEncontro": "Portaria principal da UFLA",
       "nomeDoMotorista": "Ana Souza",
+      "cursoDoMotorista": "Agronomia",
+      "cidadeNatalDoMotorista": { "id": 3128105, "nome": "Guapé", "uf": "MG" },
       "motoristaId": 7
     }
   ],

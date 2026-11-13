@@ -196,9 +196,10 @@ describe('PaginaDetalhesDaViagem', () => {
     const pagina = await abrir()
 
     expect(pagina.text()).toContain('Taxa de reserva')
-    expect(pagina.text()).toMatch(/Taxa de reserva\s*R\$\s2,00/)
+    // 10% de R$ 25,00 por vaga
+    expect(pagina.text()).toMatch(/Taxa de reserva\s*R\$\s2,50/)
     await pagina.get('button[aria-label="Uma vaga a mais"]').trigger('click')
-    expect(pagina.text()).toMatch(/Taxa de reserva\s*R\$\s4,00/)
+    expect(pagina.text()).toMatch(/Taxa de reserva\s*R\$\s5,00/)
 
     await pagina.get('form').trigger('submit')
     await flushPromises()

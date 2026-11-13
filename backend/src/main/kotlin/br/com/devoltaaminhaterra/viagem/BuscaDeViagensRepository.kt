@@ -26,15 +26,17 @@ class BuscaDeViagensRepository(
         jdbcClient
             .sql(
                 """
-                select v.id, v.partida_em, v.tem_divisao_de_custos, v.preco_centavos,
+                select v.id, v.partida_em, v.tem_divisao_de_custos, v.preco_centavos, v.ponto_de_encontro,
                        $VAGAS_LIVRES as vagas_livres,
                        o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
                        d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
-                       m.id as motorista_id, m.nome as motorista_nome
+                       m.id as motorista_id, m.nome as motorista_nome, m.curso as motorista_curso,
+                       n.id as natal_id, n.nome as natal_nome, n.uf as natal_uf
                 from viagens v
                 join cidades o on o.id = v.origem_cidade_id
                 join cidades d on d.id = v.destino_cidade_id
                 join usuarios m on m.id = v.motorista_id
+                left join cidades n on n.id = m.cidade_natal_id
                 where v.origem_cidade_id = :origemCidadeId
                   and v.destino_cidade_id = :destinoCidadeId
                   and v.status = 'PUBLICADA'
@@ -72,7 +74,17 @@ class BuscaDeViagensRepository(
             vagasLivres = linha.getInt("vagas_livres"),
             temDivisaoDeCustos = linha.getBoolean("tem_divisao_de_custos"),
             precoCentavos = linha.getInt("preco_centavos"),
+            pontoDeEncontro = linha.getString("ponto_de_encontro"),
             nomeDoMotorista = linha.getString("motorista_nome"),
+            cursoDoMotorista = linha.getString("motorista_curso"),
+            cidadeNatalDoMotorista =
+                linha.getObject("natal_id")?.let {
+                    CidadeResposta(
+                        linha.getLong("natal_id"),
+                        linha.getString("natal_nome"),
+                        linha.getString("natal_uf"),
+                    )
+                },
             motoristaId = linha.getLong("motorista_id"),
         )
 

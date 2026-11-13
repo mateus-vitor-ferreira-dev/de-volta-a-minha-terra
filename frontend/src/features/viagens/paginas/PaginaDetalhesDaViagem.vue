@@ -250,13 +250,15 @@ onMounted(async () => {
               Esta viagem é sua. Mande o link no grupo para encher o carro.
             </p>
 
-            <RouterLink
-              v-else-if="!sessao.usuario"
-              :to="{ name: 'entrar', query: { voltarPara: route.fullPath } }"
-              class="botao-principal"
-            >
-              Reservar vaga
-            </RouterLink>
+            <!-- Grudado no rodapé: quem chega pelo link do grupo vê o botão sem rolar a tela -->
+            <div v-else-if="!sessao.usuario" class="barra-de-acao">
+              <RouterLink
+                :to="{ name: 'entrar', query: { voltarPara: route.fullPath } }"
+                class="botao-principal w-full"
+              >
+                Reservar vaga
+              </RouterLink>
+            </div>
 
             <FormularioDeReserva v-else :viagem="viagem" @viagem-mudou="recarregar" />
           </template>

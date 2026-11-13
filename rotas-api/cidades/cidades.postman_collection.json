@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "De volta à minha terra · Cidades",
-    "description": "Autocompletar das cidades do IBGE. Público, sem cookie nem token. Guia: rotas-api/README.md",
+    "description": "Cidades do IBGE: autocompletar (público) e distância estimada entre duas cidades (pede sessão). Guia: rotas-api/README.md",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -105,6 +105,80 @@
             }
           ],
           "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Digite de 2 a 60 letras do nome da cidade\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Estimar distância",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cidades/distancia?origem=3138203&destino=3106200",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cidades",
+            "distancia"
+          ],
+          "query": [
+            {
+              "key": "origem",
+              "value": "3138203",
+              "description": "Código IBGE da origem (Lavras)"
+            },
+            {
+              "key": "destino",
+              "value": "3106200",
+              "description": "Código IBGE do destino (Belo Horizonte)"
+            }
+          ]
+        },
+        "description": "Distância de estrada estimada (linha reta × 1,3). Pede sessão: entre antes pela coleção de autenticação. Detalhes: rotas-api/cidades/README.md"
+      },
+      "response": [
+        {
+          "name": "200 · distância estimada",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cidades/distancia?origem=3138203&destino=3106200",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cidades",
+                "distancia"
+              ],
+              "query": [
+                {
+                  "key": "origem",
+                  "value": "3138203",
+                  "description": "Código IBGE da origem (Lavras)"
+                },
+                {
+                  "key": "destino",
+                  "value": "3106200",
+                  "description": "Código IBGE do destino (Belo Horizonte)"
+                }
+              ]
+            },
+            "description": "Distância de estrada estimada (linha reta × 1,3). Pede sessão: entre antes pela coleção de autenticação. Detalhes: rotas-api/cidades/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"km\": 242,\n  \"estimada\": true\n}"
         }
       ]
     }

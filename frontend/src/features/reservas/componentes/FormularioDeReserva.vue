@@ -9,7 +9,12 @@ import { ErroDaApi } from '@/lib/api'
 import { formatarCentavos } from '@/lib/utils/moeda'
 
 import { reservarVagas } from '../api'
-import { sessaoDeTesteAtiva, TAXA_DE_TESTE_CENTAVOS_POR_VAGA } from '../taxa-de-teste'
+import {
+  sessaoDeTesteAtiva,
+  TAXA_DE_TESTE_MINIMO_CENTAVOS,
+  TAXA_DE_TESTE_PERCENTUAL,
+  taxaPorVagaCentavos,
+} from '../taxa-de-teste'
 
 /**
  * Escolher quantas vagas e reservar (RF07, wireframe 05). A reserva é confirmada na hora (RN06) e
@@ -44,7 +49,8 @@ const valorTotal = computed(() => vagas.value * props.viagem.precoCentavos)
 
 // Só nas sessões de teste da Entrega 4 (taxa-de-teste.ts): lido uma vez, ao abrir a tela
 const mostrarTaxa = sessaoDeTesteAtiva()
-const taxaTotal = computed(() => vagas.value * TAXA_DE_TESTE_CENTAVOS_POR_VAGA)
+const taxaPorVaga = computed(() => taxaPorVagaCentavos(props.viagem.precoCentavos))
+const taxaTotal = computed(() => vagas.value * taxaPorVaga.value)
 
 function mudarVagas(passo: number) {
   vagas.value = Math.min(maximo.value, Math.max(1, vagas.value + passo))
@@ -87,7 +93,11 @@ async function reservar() {
 </script>
 
 <template>
-  <form class="grid gap-4" novalidate @submit.prevent="reservar">
+  <!--
+    Sem caixa própria (contents): os campos entram na grade da tela de detalhes, e assim a barra
+    do botão gruda no rodapé desde o topo da tela, não só quando o formulário aparece
+  -->
+  <form class="contents" novalidate @submit.prevent="reservar">
     <AvisoDoFormulario v-if="aviso" ref="caixaDeAviso" :mensagem="aviso" />
 
     <div
@@ -151,13 +161,21 @@ async function reservar() {
         <strong class="tabular-nums">{{ formatarCentavos(taxaTotal) }}</strong>
       </p>
       <p class="text-[0.9375rem] text-apoio">
-        Paga ao app para garantir a vaga, {{ formatarCentavos(TAXA_DE_TESTE_CENTAVOS_POR_VAGA) }}
-        por vaga. Não entra no valor da viagem. Volta se o motorista cancelar.
+        {{ formatarCentavos(taxaPorVaga) }} por vaga: {{ TAXA_DE_TESTE_PERCENTUAL }}% do valor, no
+        mínimo {{ formatarCentavos(TAXA_DE_TESTE_MINIMO_CENTAVOS) }}. Paga ao app para garantir a
+        vaga; não entra no valor da viagem e volta se o motorista cancelar.
       </p>
     </div>
 
-    <BotaoPrincipal type="submit" :carregando="reservando" texto-carregando="Reservando…">
-      {{ vagas > 1 ? `Reservar ${vagas} vagas` : 'Reservar vaga' }}
-    </BotaoPrincipal>
+    <div class="barra-de-acao">
+      <BotaoPrincipal
+        type="submit"
+        class="w-full"
+        :carregando="reservando"
+        texto-carregando="Reservando…"
+      >
+        {{ vagas > 1 ? `Reservar ${vagas} vagas` : 'Reservar vaga' }}
+      </BotaoPrincipal>
+    </div>
   </form>
 </template>

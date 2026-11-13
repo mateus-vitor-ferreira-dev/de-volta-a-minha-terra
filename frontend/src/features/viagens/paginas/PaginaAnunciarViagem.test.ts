@@ -37,6 +37,8 @@ async function abrir(consumoKmPorLitro: number | null = 12.5) {
     const url = String(entrada)
     if (url === '/api/usuarios/eu') return respostaJson(200, { id: 7, consumoKmPorLitro })
     if (url === '/api/viagens' && opcoes?.method === 'POST') return respostaJson(201, { id: 5 })
+    if (url === '/api/cidades/distancia?origem=3138203&destino=3128105')
+      return respostaJson(200, { km: 142, estimada: true })
     return respostaJson(200, {})
   })
   const router = createRouter({
@@ -161,5 +163,68 @@ describe('PaginaAnunciarViagem: calculadora do valor justo', () => {
     expect(pagina.text()).toContain(
       'Preencha distância, consumo e preço do litro para ver a conta.',
     )
+  })
+})
+
+describe('PaginaAnunciarViagem: erros dos campos', () => {
+  beforeEach(() => vi.stubGlobal('fetch', fetchFalso))
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    fetchFalso.mockReset()
+  })
+
+  it('o erro de um campo some quando a pessoa o preenche', async () => {
+    const pagina = await abrir()
+    await pagina.get('input[name="hora"]').setValue('')
+    await pagina.get('input[name="pontoDeEncontro"]').setValue('')
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(pagina.text()).toContain('Informe a hora')
+    expect(pagina.text()).toContain('Informe o ponto de encontro')
+
+    await pagina.get('input[name="hora"]').setValue('07:00')
+    await pagina.get('input[name="pontoDeEncontro"]').setValue('Praça Doutor Francisco Sales')
+
+    expect(pagina.text()).not.toContain('Informe a hora')
+    expect(pagina.text()).not.toContain('Informe o ponto de encontro')
+    expect(publicacoes()).toHaveLength(0)
+  })
+})
+
+describe('PaginaAnunciarViagem: distância e pedágios', () => {
+  beforeEach(() => vi.stubGlobal('fetch', fetchFalso))
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    fetchFalso.mockReset()
+  })
+
+  it('a distância já vem estimada pela origem e pelo destino', async () => {
+    const pagina = await abrir()
+
+    const distancia = pagina.get<HTMLInputElement>('input[name="distancia"]')
+    expect(distancia.element.value).toBe('142')
+    expect(pagina.text()).toContain('Estimada entre Lavras (MG) e Guapé (MG)')
+  })
+
+  it('a distância digitada pelo motorista vale sobre a estimativa', async () => {
+    const pagina = await abrir()
+
+    await pagina.get('input[name="distancia"]').setValue('155')
+
+    expect(pagina.text()).not.toContain('Estimada entre')
+  })
+
+  it('leva à rota no Google Maps para ver os pedágios', async () => {
+    const pagina = await abrir()
+
+    const link = pagina.findAll('a').find((a) => a.text().startsWith('Ver rota e pedágios'))
+    const endereco = new URL(link!.attributes('href')!)
+    expect(endereco.origin + endereco.pathname).toBe('https://www.google.com/maps/dir/')
+    expect(endereco.searchParams.get('origin')).toBe('Lavras, MG')
+    expect(endereco.searchParams.get('destination')).toBe('Guapé, MG')
+    expect(link!.attributes('rel')).toContain('noopener')
   })
 })

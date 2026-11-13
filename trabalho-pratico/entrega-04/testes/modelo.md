@@ -36,7 +36,8 @@ ser inventado ou gerado por IA (enunciado, seção 23). Use um número no lugar 
 
 | | |
 |---|---|
-| **O que fez ao ver "Taxa de reserva: R$ 2,00"** | continuou / hesitou / desistiu |
+| **Valor da vaga e taxa mostrada** | R$ ___ por vaga · taxa de R$ ___ (10%, mínimo R$ 2,00) |
+| **O que fez ao ver a taxa de reserva** | continuou / hesitou / desistiu |
 | **O que disse nesse momento** | |
 | **"Se fosse cobrada de verdade, reservaria por aqui ou voltaria para o grupo? Por quê?"** | |
 | **Paga alguma taxa hoje para achar carona ou passagem? Quanto?** | |

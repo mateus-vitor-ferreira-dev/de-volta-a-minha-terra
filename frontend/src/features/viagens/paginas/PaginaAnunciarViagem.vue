@@ -102,6 +102,27 @@ const OPCOES_DE_DIVISAO = [
   { valor: false, texto: 'Não' },
 ]
 
+/**
+ * Mexer num campo apaga o erro antigo dele. Sem isso, quem tocava em Publicar com o formulário
+ * vazio e depois preenchia continuava vendo "Informe a hora" até publicar de novo.
+ */
+const CAMPO_DO_ERRO: Record<keyof FormularioDeViagem, CampoDaViagem> = {
+  origem: 'origemCidadeId',
+  destino: 'destinoCidadeId',
+  data: 'data',
+  hora: 'hora',
+  pontoDeEncontro: 'pontoDeEncontro',
+  vagasTotal: 'vagasTotal',
+  temDivisaoDeCustos: 'precoCentavos',
+  valor: 'precoCentavos',
+}
+for (const chave of Object.keys(CAMPO_DO_ERRO) as (keyof FormularioDeViagem)[]) {
+  watch(
+    () => formulario[chave],
+    () => (erros[CAMPO_DO_ERRO[chave]] = undefined),
+  )
+}
+
 function mostrarErros(novos: ErrosDaViagem) {
   for (const campo of CAMPOS) erros[campo] = novos[campo]
 }
@@ -226,7 +247,14 @@ async function publicar() {
           :erro="erros.destinoCidadeId"
         />
 
-        <div class="grid grid-cols-1 gap-5 min-[360px]:grid-cols-2 min-[360px]:gap-3">
+        <!--
+          O campo de data do Chrome não fica mais estreito que "dd/mm/aaaa" mais o calendário
+          (~185px): com duas colunas iguais, a 360px ele invadia a hora. A hora cabe em menos.
+          Alinhadas pelo topo: com erro só num dos campos, o outro esticava e descia.
+        -->
+        <div
+          class="grid grid-cols-1 items-start gap-5 *:min-w-0 min-[360px]:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] min-[360px]:gap-3"
+        >
           <CampoTexto
             v-model="formulario.data"
             rotulo="Data"
@@ -345,6 +373,8 @@ async function publicar() {
           <CalculadoraDeDivisao
             :vagas="formulario.vagasTotal"
             :consumo-do-perfil="consumoDoPerfil"
+            :origem="formulario.origem"
+            :destino="formulario.destino"
             @sugestao="valorSugerido = $event"
             @usar="usarValorSugerido"
           />
