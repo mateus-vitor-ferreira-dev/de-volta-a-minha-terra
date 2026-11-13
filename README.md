@@ -540,7 +540,7 @@ A configuração do painel, as variáveis e a migração dos dados estão em [`d
 
 A maior parte do esforço fica nos **testes de integração do backend contra um PostgreSQL real** (Testcontainers), porque as regras que mais podem errar dependem do banco: a trava da última vaga, a geração idempotente das recorrentes, as restrições únicas. No front, testes das funções com regra de apresentação e dos componentes com lógica. **O teste entra no mesmo PR da regra, não no fim.**
 
-**O CI roda tudo sozinho em todo PR** ([GitHub Actions](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/actions/workflows/ci.yml)): ktlint, testes e build do backend; Oxlint, ESLint, Prettier, tipos, testes e build do frontend. **Sem os dois verdes, o merge fica bloqueado.**
+**O CI roda tudo sozinho em todo PR** ([GitHub Actions](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/actions/workflows/ci.yml)): ktlint, testes e build do backend; Oxlint, ESLint, Prettier, tipos, testes e build do frontend. **Sem os dois verdes, o merge fica bloqueado.** Os jobs rodam no runner próprio, numa máquina da equipe, quando a variável `RUNNER=self-hosted` está definida no repositório; sem ela, nas máquinas do GitHub.
 
 **Já existem:**
 
