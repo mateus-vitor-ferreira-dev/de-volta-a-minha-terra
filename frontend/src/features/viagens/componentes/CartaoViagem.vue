@@ -58,24 +58,6 @@ const ultimaVaga = computed(() => props.viagem.vagasLivres === 1)
           </p>
         </div>
       </div>
-      <p v-if="viagem.pontoDeEncontro" class="flex min-w-0 items-start gap-1.5 text-[0.9375rem]">
-        <svg
-          viewBox="0 0 24 24"
-          class="mt-0.5 size-4 shrink-0 text-terra"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.25"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-          <circle cx="12" cy="9.5" r="2.5" />
-        </svg>
-        <span class="min-w-0 font-semibold break-words">
-          <span class="sr-only">Ponto de encontro: </span>{{ viagem.pontoDeEncontro }}
-        </span>
-      </p>
     </div>
 
     <div class="flex items-center justify-between gap-3 border-t border-linha pt-3">
@@ -85,6 +67,24 @@ const ultimaVaga = computed(() => props.viagem.vagasLivres === 1)
         </p>
         <p v-if="afinidade" class="text-[0.9375rem] leading-snug break-words text-apoio">
           {{ afinidade }}
+        </p>
+        <p v-if="viagem.pontoDeEncontro" class="flex min-w-0 items-start gap-1.5 text-[0.9375rem]">
+          <svg
+            viewBox="0 0 24 24"
+            class="mt-0.5 size-4 shrink-0 text-terra"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+            <circle cx="12" cy="9.5" r="2.5" />
+          </svg>
+          <span class="min-w-0 font-semibold break-words">
+            <span class="sr-only">Ponto de encontro: </span>{{ viagem.pontoDeEncontro }}
+          </span>
         </p>
       </div>
       <svg

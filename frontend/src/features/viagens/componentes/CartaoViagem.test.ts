@@ -50,6 +50,20 @@ describe('CartaoViagem', () => {
     expect(texto).toContain('3 vagas livres')
   })
 
+  it('mostra o ponto de encontro abaixo do nome do motorista', () => {
+    const texto = montar().text()
+
+    expect(texto.indexOf('Ana Souza')).toBeLessThan(texto.indexOf('Portaria principal da UFLA'))
+  })
+
+  it('mostra o ponto de encontro inteiro, sem reticências', () => {
+    const ponto = 'a'.repeat(200)
+    const texto = montar({ pontoDeEncontro: ponto }).text()
+
+    expect(texto).toContain(ponto)
+    expect(texto).not.toContain('…')
+  })
+
   it('leva aos detalhes da viagem', () => {
     expect(montar().find('a').attributes('href')).toBe('/viagens/1')
   })
