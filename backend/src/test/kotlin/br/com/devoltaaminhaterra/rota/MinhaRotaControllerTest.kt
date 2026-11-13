@@ -32,9 +32,11 @@ class MinhaRotaControllerTest : TesteDeReserva() {
             jsonPath("$.paraCasa.length()") { value(2) }
             jsonPath("$.paraCasa[0].id") { value(paraCasa.toInt()) }
             jsonPath("$.paraCasa[1].id") { value(maisTarde.toInt()) }
+            jsonPath("$.paraCasa[0].pontoDeEncontro") { value("Portaria da UFLA") }
             jsonPath("$.deVolta.length()") { value(1) }
             jsonPath("$.deVolta[0].id") { value(deVolta.toInt()) }
             jsonPath("$.deVolta[0].origem.nome") { value("Guapé") }
+            jsonPath("$.deVolta[0].pontoDeEncontro") { value("Portaria da UFLA") }
         }
     }
 

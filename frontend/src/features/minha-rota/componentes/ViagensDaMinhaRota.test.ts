@@ -78,6 +78,7 @@ describe('ViagensDaMinhaRota', () => {
     ])
     // O dia só aparece quando muda: uma vez para as duas viagens da mesma sexta
     expect(pagina.text().match(/sexta, 23\/10/gi)).toHaveLength(1)
+    expect(pagina.text()).toContain('Portaria principal da UFLA')
   })
 
   it('sentido sem carona avisa e oferece buscar outra data na mesma rota', async () => {
