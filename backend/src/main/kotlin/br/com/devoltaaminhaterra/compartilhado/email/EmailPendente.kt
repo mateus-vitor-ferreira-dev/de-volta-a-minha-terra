@@ -19,6 +19,7 @@ class EmailPendente(
     val destinatario: String,
     val assunto: String,
     val corpoHtml: String,
+    val corpoTexto: String,
     var tentativas: Short = 0,
     var proximaTentativaEm: Instant,
     var criadoEm: Instant,

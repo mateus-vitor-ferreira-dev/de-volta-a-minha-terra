@@ -1,0 +1,13 @@
+Olá, {{motorista_nome}}!
+
+{{passageiro_nome}} reservou {{vagas}} na sua viagem.
+
+Rota: {{origem}} → {{destino}}
+Partida: {{partida}}
+Ponto de encontro: {{ponto_de_encontro}}
+
+Fale com o passageiro pelo WhatsApp para combinar o encontro e o pagamento.
+
+Ver a viagem: {{link}}
+
+De volta à minha terra

@@ -152,6 +152,7 @@ class AgendadorDeEmailsTest : TesteDeApi() {
                 destinatario = destinatario,
                 assunto = "Nova reserva",
                 corpoHtml = "<p>Olá</p>",
+                corpoTexto = "Olá",
                 proximaTentativaEm = criadoEm,
                 criadoEm = criadoEm,
                 atualizadoEm = atualizadoEm,

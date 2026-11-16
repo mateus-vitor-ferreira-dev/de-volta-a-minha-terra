@@ -1,0 +1,17 @@
+Olá, {{passageiro_nome}}!
+
+Sua vaga na viagem com {{motorista_nome}} está garantida.
+
+Rota: {{origem}} → {{destino}}
+Partida: {{partida}}
+Ponto de encontro: {{ponto_de_encontro}}
+Valor total: {{valor_total}}
+Chave Pix: {{chave_pix}}
+WhatsApp do motorista: {{whatsapp}}
+Conversa no WhatsApp: {{whatsapp_link}}
+
+Combine o ponto de encontro e faça o pagamento direto com o motorista, fora do app.
+
+Ver a reserva: {{link}}
+
+De volta à minha terra
