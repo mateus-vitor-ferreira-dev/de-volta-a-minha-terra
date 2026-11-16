@@ -18,10 +18,15 @@ Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documento
 
 | Documento | O que tem |
 |---|---|
-| [`simulacao-financeira.xlsx`](simulacao-financeira.xlsx) | Receita da taxa de reserva, custos, impostos, três cenários, os 12 meses da primeira operação e o ponto de equilíbrio |
-| [`fontes/montar-simulacao.py`](fontes/montar-simulacao.py) | Script que monta a planilha do zero (`python3 fontes/montar-simulacao.py simulacao-financeira.xlsx`, precisa do openpyxl) |
+| [`simulacao-financeira.md`](simulacao-financeira.md) | Documento completo da simulação: viabilidade inicial, pesquisa tributária, precificação da [ADR 0007](../../docs/adr/0007-taxa-de-reserva-de-10-por-cento.md), primeira operação mês a mês, go-to-market e métricas |
+| [`simulacao-financeira.xlsx`](simulacao-financeira.xlsx) | Planilha dinâmica com receitas, custos, impostos, 3 cenários e ponto de equilíbrio |
+| [`fontes/montar-simulacao.py`](fontes/montar-simulacao.py) | Script em Python com openpyxl que gera a planilha do zero (`python fontes/montar-simulacao.py simulacao-financeira.xlsx`) |
 
-- Tarefa: [#50](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/50) · Modelo de receita: [Entrega 3, seção 3.3](../entrega-03/entrega-03.md)
-- **Edite só as células azuis** da aba Suposições. Passageiros e crescimento são **suposições**, e os valores marcados como PROVISÓRIO (contador, abertura da empresa, consulta jurídica) ainda precisam de orçamento real.
-- A planilha não traz os resultados gravados: o Excel, o Google Sheets ou o LibreOffice calculam tudo ao abrir. A visualização do GitHub mostra as células vazias.
-- Falta para a #50: confirmar o regime tributário com um contador, os orçamentos provisórios, o tamanho do público na UFLA e a estratégia de entrada no mercado.
+- Tarefa: [#50](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/50) (Responsável: Gabriel Luis Moreira Cantanhede · [@gabrlcant](https://github.com/gabrlcant))
+- Modelo de receita: [ADR 0007](../../docs/adr/0007-taxa-de-reserva-de-10-por-cento.md) (10% do valor da vaga com piso mínimo de R$ 2,00 por vaga reservada).
+- A planilha calcula tudo ao abrir via Excel, LibreOffice ou Google Sheets.
+- Conclusão da tarefa #50:
+  - Regime tributário fundamentado no Simples Nacional (Anexo III a 6% sobre receita bruta de intermediação, com CNAE 6319-4/00 vedado ao MEI);
+  - Custos fixos e de abertura pesquisados (JUCEMG digital R$ 414, Certificado e-CNPJ A1 R$ 180, consulta jurídica preliminar R$ 1.200 e contabilidade digital R$ 189/mês);
+  - Tamanho de mercado estimado na UFLA (~4.000 alunos no raio de 300 km com retorno quinzenal);
+  - Estratégia de entrada no mercado focada na rota piloto Lavras ⇄ Guapé e ativação direta de motoristas.
