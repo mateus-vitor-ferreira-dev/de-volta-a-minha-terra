@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha do facilitador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Cores e fonte do app De volta à minha terra; uma coluna, pensada para o celular do facilitador */
+  --placa: #0a5c3c;
+  --placa-escura: #073f2a;
+  --placa-texto: #0a5c3c;
+  --ipe: #f2b51c;
+  --sobre-ipe: #231a15;
+  --terra: #8a4b2a;
+  --tinta: #231a15;
+  --apoio: #5c6b62;
+  --neblina: #eef1ec;
+  --superficie: #ffffff;
+  --linha: #d5dcd4;
+  --erro: #b3261e;
+  --bom: #0a5c3c;
+  --fonte: 'Overpass', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --placa: #0f7a50; --placa-escura: #0a5c3c; --placa-texto: #6fcf9b;
+    --terra: #d98a5f; --tinta: #e8ede8; --apoio: #9aa89f; --neblina: #101814;
+    --superficie: #18231d; --linha: #2a3830; --erro: #ff8a80; --bom: #6fcf9b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --placa: #0f7a50; --placa-escura: #0a5c3c; --placa-texto: #6fcf9b;
+  --terra: #d98a5f; --tinta: #e8ede8; --apoio: #9aa89f; --neblina: #101814;
+  --superficie: #18231d; --linha: #2a3830; --erro: #ff8a80; --bom: #6fcf9b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--neblina); color: var(--tinta); font-family: var(--fonte); font-size: 16px; line-height: 1.5; }
+main { max-width: 640px; margin: 0 auto; padding: 0 16px 120px; display: grid; gap: 16px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: 1.5rem; font-weight: 800; }
+h2 { font-size: 1.125rem; font-weight: 800; display: flex; gap: 10px; align-items: baseline; }
+h2 .n { color: var(--terra); font-variant-numeric: tabular-nums; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; }
+.topo { background: var(--placa); color: #fff; padding: 20px 16px 16px; }
+.topo .dentro { max-width: 640px; margin: 0 auto; display: grid; gap: 4px; }
+.topo p { opacity: .85; font-size: .9375rem; }
+.cartao { background: var(--superficie); border: 1px solid var(--linha); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+.apoio { color: var(--apoio); font-size: .9375rem; }
+.fala { border-left: 4px solid var(--ipe); background: color-mix(in srgb, var(--ipe) 12%, var(--superficie)); padding: 12px 14px; border-radius: 0 8px 8px 0; font-size: 1.0625rem; }
+.fala::before { content: "Leia em voz alta"; display: block; font-size: .75rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--terra); margin-bottom: 4px; }
+.alerta { border: 1px solid var(--terra); border-radius: 8px; padding: 10px 12px; font-size: .9375rem; }
+label { font-weight: 600; font-size: .9375rem; display: grid; gap: 4px; }
+input[type=text], input[type=number], input[type=date], select, textarea {
+  font: inherit; color: var(--tinta); background: var(--superficie); border: 1px solid var(--linha);
+  border-radius: 8px; padding: 10px 12px; width: 100%; min-height: 44px;
+}
+textarea { min-height: 72px; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--ipe); outline-offset: 2px; }
+.grade { display: grid; gap: 16px; }
+button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); }
+button.principal { background: var(--placa); color: #fff; border-color: var(--placa); }
+button.principal:hover { background: var(--placa-escura); }
+.alternar { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.alternar button[aria-pressed="true"] { background: var(--placa); color: #fff; border-color: var(--placa); }
+.alternar.taxa button[data-v="hesitou"][aria-pressed="true"] { background: var(--ipe); color: var(--sobre-ipe); border-color: var(--ipe); }
+.alternar.taxa button[data-v="desistiu"][aria-pressed="true"] { background: var(--erro); color: #fff; border-color: var(--erro); }
+.checks { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; min-height: 40px; padding: 6px 0; }
+.checks input { width: 22px; height: 22px; margin-top: 1px; flex: none; accent-color: var(--placa); }
+.etapa { border-top: 1px solid var(--linha); padding-top: 12px; display: grid; gap: 8px; }
+.etapa:first-of-type { border-top: 0; padding-top: 0; }
+.etapa .olhar { color: var(--apoio); font-size: .875rem; }
+.estado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.estado button { font-size: .875rem; padding: 6px 8px; min-height: 40px; }
+.estado button[data-v="ok"][aria-pressed="true"] { background: var(--bom); color: #fff; border-color: var(--bom); }
+.estado button[data-v="dificuldade"][aria-pressed="true"] { background: var(--ipe); color: var(--sobre-ipe); border-color: var(--ipe); }
+.estado button[data-v="nao"][aria-pressed="true"] { background: var(--erro); color: #fff; border-color: var(--erro); }
+.campo { display: grid; gap: 4px; }
+.campo label { font-size: 1rem; }
+.dica { color: var(--apoio); font-size: .875rem; line-height: 1.45; }
+.dica b { color: var(--tinta); }
+.legenda { margin: 0; display: grid; gap: 6px; font-size: .9375rem; }
+.legenda div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; align-items: baseline; }
+.legenda dt { font-weight: 800; }
+.legenda dd { margin: 0; color: var(--apoio); }
+@media (max-width: 400px) { .legenda div { grid-template-columns: 1fr; gap: 0; } }
+code { font-size: .875rem; background: var(--neblina); padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+/* barra fixa com o cronômetro e os contadores */
+.barra { position: sticky; top: 0; z-index: 5; background: var(--superficie); border-bottom: 1px solid var(--linha); box-shadow: 0 2px 8px rgb(0 0 0 / .06); }
+.barra .dentro { max-width: 640px; margin: 0 auto; padding: 8px 16px; display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
+.relogio { font-size: 1.75rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4.2ch; }
+.relogio.passou { color: var(--erro); }
+.relogio-botoes { display: flex; gap: 6px; justify-content: flex-end; }
+.contadores { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.contador { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.contador button { border: 0; border-radius: 0; min-height: 40px; padding: 0; font-size: 1.125rem; }
+.contador span { text-align: center; font-size: .75rem; line-height: 1.1; color: var(--apoio); }
+.contador b { display: block; font-size: 1.125rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.contador.oculto { visibility: hidden; }
+.so-passageiro[hidden], .so-motorista[hidden] { display: none !important; }
+pre { white-space: pre-wrap; word-break: break-word; background: var(--neblina); border: 1px solid var(--linha); border-radius: 8px; padding: 12px; font-size: .8125rem; max-height: 360px; overflow: auto; margin: 0; }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.aviso-copia { color: var(--bom); font-weight: 600; font-size: .9375rem; min-height: 1.5em; }
+.dialogo { position: fixed; inset: 0; background: rgb(0 0 0 / .45); display: grid; place-items: center; padding: 16px; z-index: 10; }
+.dialogo[hidden] { display: none; }
+.dialogo .cartao { max-width: 420px; }
+.salvas { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.salvas li { display: flex; justify-content: space-between; gap: 8px; align-items: center; border-top: 1px solid var(--linha); padding-top: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="dentro">
+    <h1>Ficha do facilitador</h1>
+    <p>Teste do MVP com o público-alvo · De volta à minha terra · Entrega 4</p>
+  </div>
+</header>
+
+<div class="barra" role="region" aria-label="Cronômetro e contadores">
+  <div class="dentro">
+    <div class="relogio" id="relogio" aria-live="off">0:00</div>
+    <div class="relogio-botoes">
+      <button class="principal" id="btn-relogio" type="button">Iniciar tarefa</button>
+      <button id="btn-zerar" type="button">Zerar</button>
+    </div>
+    <div class="contadores">
+      <div class="contador"><button type="button" data-cont="erros" data-d="-1" aria-label="Um erro a menos">−</button><span>Erros<b id="c-erros">0</b></span><button type="button" data-cont="erros" data-d="1" aria-label="Um erro a mais">+</button></div>
+      <div class="contador"><button type="button" data-cont="ajudas" data-d="-1" aria-label="Um pedido de ajuda a menos">−</button><span>Ajudas<b id="c-ajudas">0</b></span><button type="button" data-cont="ajudas" data-d="1" aria-label="Um pedido de ajuda a mais">+</button></div>
+      <div class="contador" id="contador-toques"><button type="button" data-cont="toques" data-d="-1" aria-label="Um toque a menos">−</button><span>Toques<b id="c-toques">0</b></span><button type="button" data-cont="toques" data-d="1" aria-label="Um toque a mais">+</button></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="cartao" aria-labelledby="t-sessao" style="margin-top:16px">
+    <h2 id="t-sessao"><span class="n">1</span> Sessão</h2>
+    <div class="alternar" id="papel" role="group" aria-label="Papel do participante">
+      <button type="button" data-v="passageiro" aria-pressed="true">Passageiro</button>
+      <button type="button" data-v="motorista" aria-pressed="false">Motorista</button>
+    </div>
+    <p class="dica"><b>Passageiro</b> procura e reserva uma carona. <b>Motorista</b> anuncia a própria viagem. A escolha muda a tarefa, as etapas e as perguntas da ficha.</p>
+    <div class="grade">
+      <div class="campo"><label for="numero">Nº do participante</label><p class="dica" id="d-numero">Número da pessoa na contagem do grupo todo (1, 2, 3…), nunca o nome. Vira o nome do arquivo, teste-01.md: combine no grupo para dois facilitadores não usarem o mesmo número.</p><input type="number" id="numero" aria-describedby="d-numero" min="1" max="99" inputmode="numeric"></div>
+      <div class="campo"><label for="facilitador">Facilitador</label><p class="dica" id="d-facilitador">O seu nome: quem está conduzindo este teste.</p><input type="text" id="facilitador" aria-describedby="d-facilitador" autocomplete="name"></div>
+      <div class="campo"><label for="curso">Curso do participante</label><p class="dica" id="d-curso">Ex.: Agronomia.</p><input type="text" id="curso" aria-describedby="d-curso"></div>
+      <div class="campo"><label for="cidade">Cidade de origem</label><p class="dica" id="d-cidade">A cidade natal, para onde a pessoa viaja quando vai para casa. Ex.: Guapé.</p><input type="text" id="cidade" aria-describedby="d-cidade"></div>
+      <div class="campo"><label for="frequencia">Frequência de viagem (dias)</label><p class="dica" id="d-frequencia">De quantos em quantos dias a pessoa vai para casa. Ex.: 7 para toda semana, 15 para a cada duas semanas.</p><input type="text" id="frequencia" aria-describedby="d-frequencia" inputmode="numeric"></div>
+      <div class="campo"><label for="data">Data do teste</label><p class="dica" id="d-data">O dia em que o teste está acontecendo. Já vem com a data de hoje.</p><input type="date" id="data" aria-describedby="d-data"></div>
+      <div class="campo"><label for="formato">Formato</label><p class="dica" id="d-formato">Presencial, ou por chamada de vídeo com a pessoa usando o próprio celular.</p><select id="formato" aria-describedby="d-formato"><option>presencial</option><option>chamada</option></select></div>
+      <div class="campo"><label for="aparelho">Aparelho</label><p class="dica" id="d-aparelho">Em que celular a pessoa fez o teste. Ex.: celular do participante, Android.</p><input type="text" id="aparelho" aria-describedby="d-aparelho" value="celular do participante"></div>
+    </div>
+    <p class="apoio">Nada aqui pode ser inventado: anote só o que aconteceu de verdade.</p>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-prep">
+    <h2 id="t-prep"><span class="n">2</span> Antes de começar</h2>
+    <ul class="checks" id="prep">
+      <li><label><input type="checkbox" id="k-consent"> Expliquei que é um trabalho da faculdade e a pessoa aceitou participar</label></li>
+      <li><label><input type="checkbox" id="k-audio"> Ela autorizou gravar o áudio (deixe desmarcado se não)</label></li>
+      <li><label><input type="checkbox" id="k-url"> O celular está no endereço que abre na UFLA: <code>elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io</code></label></li>
+      <li class="so-passageiro"><label><input type="checkbox" id="k-taxa"> Abri o app com <code>?sessao=teste-da-taxa</code> no fim do endereço, para a taxa aparecer</label></li>
+      <li class="so-passageiro"><label><input type="checkbox" id="k-perfil"> A pessoa ainda não tem cidade de estudo no perfil (ou não tem conta)</label></li>
+      <li><label><input type="checkbox" id="k-viagem"> Existe viagem publicada na data que vou pedir</label></li>
+    </ul>
+    <div class="acoes so-passageiro">
+      <button type="button" data-copiar="https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io/?sessao=teste-da-taxa">Copiar link com a taxa</button>
+    </div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-abertura">
+    <h2 id="t-abertura"><span class="n">3</span> Abertura · 2 min</h2>
+    <p class="fala">Obrigado por topar. Estamos testando um app de caronas que fizemos para a faculdade. Quem está sendo testado é o app, não você: se algo ficar difícil, a culpa é nossa. Pense em voz alta enquanto usa, falando o que procura e o que estranha. Eu não vou poder te ajudar durante a tarefa, mas depois a gente conversa.</p>
+    <p class="apoio">Pergunte curso, cidade natal e de quanto em quanto tempo viaja, e preencha a seção 1.</p>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-tarefa">
+    <h2 id="t-tarefa"><span class="n">4</span> Tarefa</h2>
+    <div class="campo so-passageiro"><label for="data-pedida">Data da viagem a pedir</label><p class="dica" id="d-data-pedida">Uma data em que já existe viagem publicada de Lavras para Guapé. Ela entra sozinha na frase da tarefa. Ex.: 14/11.</p><input type="text" id="data-pedida" aria-describedby="d-data-pedida" placeholder="Ex.: 14/11"></div>
+    <p class="fala" id="frase-tarefa"></p>
+    <p class="apoio">Toque em <b>Iniciar tarefa</b> quando a pessoa tocar na tela pela primeira vez e em <b>Parar</b> quando <span id="fim-tarefa">a reserva aparecer confirmada</span>. O cronômetro fica vermelho ao passar de 2 minutos. Durante a tarefa, use os contadores da barra de cima:</p>
+    <dl class="legenda">
+      <div><dt>Erros</dt><dd>Some 1 a cada caminho errado: tocou no lugar errado, voltou de tela, escolheu a cidade errada.</dd></div>
+      <div><dt>Ajudas</dt><dd>Some 1 a cada vez que você falou ou mostrou algo para a pessoa conseguir seguir.</dd></div>
+      <div class="so-passageiro"><dt>Toques</dt><dd>Só do passageiro: some 1 a cada toque desde o resultado da busca até a reserva confirmada. A meta é até 3.</dd></div>
+    </dl>
+    <p class="alerta"><b>Se travar:</b> espere uns 30 s em silêncio. Depois pergunte "O que você está procurando agora?". Só ajude se ela não conseguir seguir, e conte uma ajuda. Nunca toque no celular dela.</p>
+    <h3>Como foi cada etapa</h3>
+    <p class="dica">Marque uma opção por etapa enquanto a pessoa usa o app. <b>Fez sozinha:</b> passou sem travar. <b>Com dificuldade:</b> errou, voltou ou demorou, mas seguiu sem ajuda. <b>Não fez:</b> pulou a etapa, desistiu ou só seguiu com a sua ajuda. O campo abaixo de cada etapa é para anotar o que aconteceu ali.</p>
+    <div id="etapas"></div>
+    <div class="campo"><label for="concluiu">Resultado da tarefa</label><p class="dica" id="d-concluiu"><b>Sem ajuda:</b> chegou ao fim sem você intervir. <b>Com ajuda:</b> chegou ao fim, mas você ajudou pelo menos uma vez. <b>Não concluiu:</b> desistiu ou não chegou à reserva confirmada (ou à viagem publicada).</p><select id="concluiu" aria-describedby="d-concluiu">
+        <option value="">Escolha…</option>
+        <option value="sim">Concluiu sem ajuda</option>
+        <option value="ajuda">Concluiu com ajuda</option>
+        <option value="nao">Não concluiu</option>
+      </select></div>
+    <div class="campo"><label for="tempo">Tempo da tarefa</label><p class="dica" id="d-tempo">Preenchido sozinho quando você toca em <b>Parar</b>: do primeiro toque na tela até o fim da tarefa. Só corrija se esqueceu de parar o cronômetro.</p><input type="text" id="tempo" aria-describedby="d-tempo" placeholder="Preenchido pelo cronômetro"></div>
+  </section>
+
+  <section class="cartao so-passageiro" aria-labelledby="t-taxa">
+    <h2 id="t-taxa"><span class="n">5</span> Taxa de reserva</h2>
+    <p class="apoio">Não explique a taxa antes. Se perguntarem, diga só: "faça como faria se fosse de verdade".</p>
+    <div class="grade">
+      <div class="campo"><label for="valor-vaga">Valor da vaga (R$)</label><p class="dica" id="d-valor-vaga">O preço por pessoa que aparece na viagem escolhida. Ex.: 30,00. A taxa ao lado é calculada sozinha.</p><input type="text" id="valor-vaga" aria-describedby="d-valor-vaga" inputmode="decimal" placeholder="30,00"></div>
+      <div class="campo"><label for="valor-taxa">Taxa mostrada (R$)</label><p class="dica" id="d-valor-taxa">Confira se bate com a taxa que apareceu na tela: 10% da vaga, no mínimo R$ 2,00.</p><input type="text" id="valor-taxa" aria-describedby="d-valor-taxa" inputmode="decimal" placeholder="Calculada"></div>
+    </div>
+    <h3>Ao ver a taxa, a pessoa…</h3>
+    <dl class="legenda">
+      <div><dt>Continuou</dt><dd>Confirmou a reserva sem parar.</dd></div>
+      <div><dt>Hesitou</dt><dd>Parou, releu, perguntou ou comentou, mas confirmou.</dd></div>
+      <div><dt>Desistiu</dt><dd>Voltou ou não confirmou por causa da taxa.</dd></div>
+    </dl>
+    <div class="alternar taxa" id="reacao" role="group" aria-label="Reação à taxa">
+      <button type="button" data-v="continuou" aria-pressed="false">Continuou</button>
+      <button type="button" data-v="hesitou" aria-pressed="false">Hesitou</button>
+      <button type="button" data-v="desistiu" aria-pressed="false">Desistiu</button>
+    </div>
+    <div class="campo"><label for="disse-taxa">O que a pessoa disse ao ver a taxa</label><p class="dica" id="d-disse-taxa">A frase exata, entre aspas. Ex.: "Ué, três reais por quê?". Se não falou nada, escreva "não comentou".</p><textarea id="disse-taxa" aria-describedby="d-disse-taxa"></textarea></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-perguntas">
+    <h2 id="t-perguntas"><span class="n" id="n-perguntas">6</span> Perguntas depois da tarefa · 5 min</h2>
+    <p class="apoio">Faça uma pergunta de cada vez, na ordem, sem sugerir respostas. Em cada campo, escreva a resposta com as palavras da pessoa, não um resumo seu. Se ela não quis responder, escreva "não respondeu".</p>
+    <div id="perguntas" style="display:grid;gap:12px"></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-fim">
+    <h2 id="t-fim"><span class="n" id="n-fim">7</span> Encerramento</h2>
+    <ul class="checks">
+      <li class="so-passageiro"><label><input type="checkbox" id="k-verdade"> Contei que a taxa era parte do teste e que nada foi cobrado</label></li>
+      <li class="so-passageiro"><label><input type="checkbox" id="k-desligar"> Abri <code>?sessao=fim-do-teste</code> (ou fechei a aba) e conferi que a taxa sumiu</label></li>
+      <li><label><input type="checkbox" id="k-obrigado"> Agradeci e perguntei se a pessoa quer manter a conta (a exclusão fica no perfil)</label></li>
+    </ul>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-campos">
+    <h2 id="t-campos"><span class="n" id="n-campos">8</span> Os 8 campos do enunciado</h2>
+    <p class="apoio">São os campos que o enunciado pede em cada teste (seção 17.6). Preencha logo depois da sessão, enquanto lembra. Objetivo e tarefa já vêm preenchidos, e a observação pode ser montada a partir das etapas.</p>
+    <div class="campo"><label for="f-objetivo">Objetivo</label><p class="dica" id="d-f-objetivo">O que este teste queria descobrir. Já vem preenchido conforme o papel; mude só se o teste teve outro foco.</p><textarea id="f-objetivo" aria-describedby="d-f-objetivo"></textarea></div>
+    <div class="campo"><label for="f-tarefa">Tarefa</label><p class="dica" id="d-f-tarefa">A frase exata que você leu para a pessoa. Já vem da seção da tarefa.</p><textarea id="f-tarefa" aria-describedby="d-f-tarefa"></textarea></div>
+    <div class="campo"><label for="f-observacao">Observação</label><p class="dica" id="d-f-observacao">O que a pessoa fez, na ordem, como um relato. Toque no botão abaixo para montar a partir das etapas marcadas e complete. Ex.: "1. Criou a conta sem travar. 2. Na busca, escolheu Lavras do Sul e voltou."</p><textarea id="f-observacao" aria-describedby="d-f-observacao" rows="5"></textarea></div>
+    <button type="button" id="btn-observacao">Montar observação a partir das etapas</button>
+    <div class="campo"><label for="f-dificuldade">Dificuldade</label><p class="dica" id="d-f-dificuldade">Onde a pessoa travou, errou ou pediu ajuda, e o porquê. Ex.: "Não achou onde mudar a data; procurou no topo da tela." Se não teve, escreva "nenhuma".</p><textarea id="f-dificuldade" aria-describedby="d-f-dificuldade"></textarea></div>
+    <div class="campo"><label for="f-comentario">Comentário</label><p class="dica" id="d-f-comentario">Frases que a pessoa disse durante o teste, entre aspas, com as palavras dela, não um resumo seu.</p><textarea id="f-comentario" aria-describedby="d-f-comentario"></textarea></div>
+    <div class="campo"><label for="f-valor">Percepção de valor</label><p class="dica" id="d-f-valor">Vantagem ou desvantagem que a pessoa viu em relação a procurar carona no grupo de WhatsApp, com as palavras dela. Costuma sair da primeira pergunta. Não sugira opções.</p><textarea id="f-valor" aria-describedby="d-f-valor"></textarea></div>
+    <div class="campo"><label for="f-sugestao">Sugestão</label><p class="dica" id="d-f-sugestao">O que a pessoa pediu ou sugeriu mudar no app. Ex.: "Avisar quando abrir vaga."</p><textarea id="f-sugestao" aria-describedby="d-f-sugestao"></textarea></div>
+    <div class="campo"><label for="f-decisao">Decisão do grupo</label><p class="dica" id="d-f-decisao">O que o grupo vai mudar por causa deste teste, e a issue criada, se houver. Pode ficar em branco e ser preenchido na consolidação.</p><textarea id="f-decisao" aria-describedby="d-f-decisao"></textarea></div>
+    <div class="campo"><label for="f-erros">Quais foram os erros</label><p class="dica" id="d-f-erros">Descreva cada erro somado no contador. Ex.: "Tocou em Anunciar achando que era buscar."</p><textarea id="f-erros" aria-describedby="d-f-erros"></textarea></div>
+    <div class="campo"><label for="f-ajudas">Quais foram as ajudas</label><p class="dica" id="d-f-ajudas">O que você disse ou fez em cada ajuda somada no contador. Ex.: "Mostrei que a data ficava abaixo das cidades."</p><textarea id="f-ajudas" aria-describedby="d-f-ajudas"></textarea></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-arquivo">
+    <h2 id="t-arquivo"><span class="n" id="n-arquivo">9</span> Arquivo do teste</h2>
+    <p class="apoio">Copie e salve como <code id="nome-arquivo">teste-01.md</code> em <code>trabalho-pratico/entrega-04/testes/</code>, ou mande para quem vai consolidar. A ficha fica guardada neste navegador enquanto você não começar outra.</p>
+    <div class="acoes">
+      <button class="principal" type="button" id="btn-copiar">Copiar o arquivo</button>
+      <button type="button" id="btn-guardar">Guardar e começar outra sessão</button>
+    </div>
+    <p class="aviso-copia" id="aviso-copia" aria-live="polite"></p>
+    <pre id="previa" aria-label="Prévia do arquivo"></pre>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-salvas" id="bloco-salvas" hidden>
+    <h2 id="t-salvas">Sessões guardadas neste aparelho</h2>
+    <ul class="salvas" id="salvas"></ul>
+  </section>
+</main>
+
+<div class="dialogo" id="dialogo" hidden role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
+  <div class="cartao">
+    <h3 id="dialogo-titulo">Começar outra sessão?</h3>
+    <p class="apoio">Esta ficha vai para a lista de sessões guardadas e o formulário fica em branco.</p>
+    <div class="acoes">
+      <button class="principal" type="button" id="dialogo-sim">Guardar e começar</button>
+      <button type="button" id="dialogo-nao">Voltar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const ROTEIRO = {
+    passageiro: {
+      objetivo: 'Ver se a pessoa acha e reserva uma carona para a data pedida em menos de 2 minutos, sem ajuda, e como reage à taxa de reserva.',
+      tarefa: d => `Você precisa ir de Lavras para Guapé ${d ? 'em ' + d : 'em [data combinada]'}. Encontre uma carona e reserve uma vaga. Avise quando tiver terminado.`,
+      fim: 'a reserva aparecer confirmada',
+      etapas: [
+        ['Criar conta ou entrar', 'Trava no cadastro? Entende os termos?'],
+        ['Buscar por origem, destino e data', 'Acha a busca sozinha? Digita as cidades sem erro?'],
+        ['Escolher nos resultados', 'Entende horário, vagas e valor? Percebe as datas próximas?'],
+        ['Conferir os detalhes', 'Procura WhatsApp ou Pix antes de reservar?'],
+        ['Cadastrar o WhatsApp quando o app pedir', 'Entende o aviso? Volta para a viagem sozinha?'],
+        ['Confirmar a reserva', 'Conte os toques do resultado até a confirmação (meta: até 3).'],
+        ['Achar valor, Pix e WhatsApp do motorista', 'Acha o botão de copiar o Pix e o "Chamar no WhatsApp"?']
+      ],
+      perguntas: [
+        'Da última vez que você foi para casa, como achou a carona? Comparando com hoje, o que foi diferente?',
+        'Teve algum momento em que você ficou em dúvida? Onde?',
+        'O que faltou para você usar isso na próxima viagem?',
+        'Você paga alguma taxa hoje para achar carona ou passagem? Quanto?',
+        'Se essa taxa de reserva fosse cobrada de verdade, você reservaria por aqui ou voltaria para o grupo? Por quê?',
+        'Você mudaria alguma coisa no app?'
+      ]
+    },
+    motorista: {
+      objetivo: 'Ver se um motorista real consegue publicar a próxima viagem e compartilhar o anúncio no WhatsApp sem ajuda.',
+      tarefa: () => 'Anuncie a sua próxima viagem para casa e mande o link no grupo de WhatsApp que você costuma usar.',
+      fim: 'a viagem aparecer publicada',
+      etapas: [
+        ['Criar conta ou entrar', 'Trava no cadastro? Entende os termos?'],
+        ['Completar o perfil', 'Entende por que pede WhatsApp e chave Pix?'],
+        ['Preencher o anúncio', 'Origem, destino, data, hora, ponto de encontro, vagas e valor. Onde erra? As mensagens de erro ajudam?'],
+        ['Definir o valor', 'Usa a calculadora? Acha o valor sugerido justo?'],
+        ['Publicar', 'A viagem aparece publicada?'],
+        ['Compartilhar no WhatsApp', 'Acha o botão? A mensagem tem rota, data, vagas, valor e link?']
+      ],
+      perguntas: [
+        'Hoje, como você divulga que vai viajar e acha quem vai junto?',
+        'Você prefere escolher quem vai ou aceitar por ordem de reserva?',
+        'Você anunciaria a mesma viagem toda semana por aqui? Já ouviu falar de fiscalização de carona?',
+        'Teve algum momento em que você ficou em dúvida? Onde?',
+        'O que faltou para você usar isso na próxima viagem?',
+        'Você mudaria alguma coisa no app?'
+      ]
+    }
+  };
+  const CHAVE = 'ficha-facilitador-rascunho';
+  const CHAVE_SALVAS = 'ficha-facilitador-salvas';
+  const $ = id => document.getElementById(id);
+  const hoje = () => new Date().toISOString().slice(0, 10);
+
+  function novoEstado() {
+    return { papel: 'passageiro', campos: { data: hoje(), aparelho: 'celular do participante', formato: 'presencial', numero: '' },
+      checks: {}, etapas: {}, notasEtapas: {}, respostas: {}, reacao: '', cont: { erros: 0, ajudas: 0, toques: 0 },
+      relogio: { inicio: null, acumulado: 0 } };
+  }
+  function ler(chave, padrao) { try { const v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; } catch { return padrao; } }
+  function gravar(chave, v) { try { localStorage.setItem(chave, JSON.stringify(v)); } catch {} }
+  let E = Object.assign(novoEstado(), ler(CHAVE, {}));
+
+  const CAMPOS = ['numero', 'facilitador', 'curso', 'cidade', 'frequencia', 'data', 'formato', 'aparelho', 'data-pedida',
+    'concluiu', 'tempo', 'valor-vaga', 'valor-taxa', 'disse-taxa', 'f-objetivo', 'f-tarefa', 'f-observacao', 'f-dificuldade',
+    'f-comentario', 'f-valor', 'f-sugestao', 'f-decisao', 'f-erros', 'f-ajudas'];
+  const CHECKS = ['k-consent', 'k-audio', 'k-url', 'k-taxa', 'k-perfil', 'k-viagem', 'k-verdade', 'k-desligar', 'k-obrigado'];
+
+  function salvar() { gravar(CHAVE, E); previa(); }
+
+  // ---------- montagem conforme o papel ----------
+  function montar() {
+    const R = ROTEIRO[E.papel];
+    const passageiro = E.papel === 'passageiro';
+    document.querySelectorAll('#papel button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === E.papel)));
+    document.querySelectorAll('.so-passageiro').forEach(el => el.hidden = !passageiro);
+    $('contador-toques').classList.toggle('oculto', !passageiro);
+    $('fim-tarefa').textContent = R.fim;
+    const off = passageiro ? 0 : -1;
+    $('n-perguntas').textContent = 6 + off; $('n-fim').textContent = 7 + off;
+    $('n-campos').textContent = 8 + off; $('n-arquivo').textContent = 9 + off;
+
+    $('etapas').innerHTML = '';
+    R.etapas.forEach(([nome, olhar], i) => {
+      const d = document.createElement('div'); d.className = 'etapa';
+      d.innerHTML = `<h3>${i + 1}. ${nome}</h3><p class="olhar">${olhar}</p>
+        <div class="estado" role="group" aria-label="Como foi: ${nome}">
+          <button type="button" data-v="ok">Fez sozinha</button>
+          <button type="button" data-v="dificuldade">Com dificuldade</button>
+          <button type="button" data-v="nao">Não fez</button>
+        </div>
+        <input type="text" id="nota-etapa-${i}" aria-label="Anotação: ${nome}" placeholder="Ex.: procurou a data no topo da tela">`;
+      const chave = E.papel + i;
+      d.querySelectorAll('.estado button').forEach(b => {
+        b.setAttribute('aria-pressed', String(E.etapas[chave] === b.dataset.v));
+        b.addEventListener('click', () => {
+          E.etapas[chave] = E.etapas[chave] === b.dataset.v ? '' : b.dataset.v;
+          d.querySelectorAll('.estado button').forEach(x => x.setAttribute('aria-pressed', String(E.etapas[chave] === x.dataset.v)));
+          salvar();
+        });
+      });
+      const nota = d.querySelector('input');
+      nota.value = E.notasEtapas[chave] || '';
+      nota.addEventListener('input', () => { E.notasEtapas[chave] = nota.value; salvar(); });
+      $('etapas').appendChild(d);
+    });
+
+    $('perguntas').innerHTML = '';
+    R.perguntas.forEach((q, i) => {
+      const id = `resp-${i}`;
+      const l = document.createElement('label'); l.setAttribute('for', id);
+      l.innerHTML = `<span>“${q}”</span><textarea id="${id}"></textarea>`;
+      const t = l.querySelector('textarea');
+      t.value = E.respostas[E.papel + i] || '';
+      t.addEventListener('input', () => { E.respostas[E.papel + i] = t.value; salvar(); });
+      $('perguntas').appendChild(l);
+    });
+
+    if (!E.campos['f-objetivo']) E.campos['f-objetivo'] = R.objetivo;
+    atualizarTarefa();
+    $('f-objetivo').value = E.campos['f-objetivo'];
+    previa();
+  }
+  function atualizarTarefa() {
+    const frase = ROTEIRO[E.papel].tarefa(E.campos['data-pedida']);
+    $('frase-tarefa').textContent = frase;
+    if (!E.campos['f-tarefa'] || E.campos['f-tarefa-auto']) {
+      E.campos['f-tarefa'] = frase; E.campos['f-tarefa-auto'] = true; $('f-tarefa').value = frase;
+    }
+  }
+
+  // ---------- campos ----------
+  CAMPOS.forEach(id => {
+    const el = $(id);
+    if (E.campos[id] !== undefined) el.value = E.campos[id];
+    el.addEventListener('input', () => {
+      E.campos[id] = el.value;
+      if (id === 'f-tarefa') E.campos['f-tarefa-auto'] = false;
+      if (id === 'data-pedida') atualizarTarefa();
+      if (id === 'valor-vaga') calcularTaxa();
+      salvar();
+    });
+  });
+  CHECKS.forEach(id => {
+    const el = $(id); el.checked = !!E.checks[id];
+    el.addEventListener('change', () => { E.checks[id] = el.checked; salvar(); });
+  });
+  document.querySelectorAll('#papel button').forEach(b => b.addEventListener('click', () => {
+    if (E.papel === b.dataset.v) return;
+    E.papel = b.dataset.v;
+    if (E.campos['f-objetivo'] === ROTEIRO[b.dataset.v === 'passageiro' ? 'motorista' : 'passageiro'].objetivo) E.campos['f-objetivo'] = '';
+    E.campos['f-tarefa-auto'] = true;
+    montar(); salvar();
+  }));
+  document.querySelectorAll('#reacao button').forEach(b => {
+    b.setAttribute('aria-pressed', String(E.reacao === b.dataset.v));
+    b.addEventListener('click', () => {
+      E.reacao = E.reacao === b.dataset.v ? '' : b.dataset.v;
+      document.querySelectorAll('#reacao button').forEach(x => x.setAttribute('aria-pressed', String(E.reacao === x.dataset.v)));
+      salvar();
+    });
+  });
+  function paraCentavos(t) { const n = parseFloat(String(t || '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : Math.round(n * 100); }
+  function reais(c) { return (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function calcularTaxa() {
+    const c = paraCentavos(E.campos['valor-vaga']);
+    if (c === null) return;
+    const taxa = Math.max(200, Math.round(c * 0.1));
+    E.campos['valor-taxa'] = reais(taxa); $('valor-taxa').value = E.campos['valor-taxa'];
+  }
+
+  // ---------- cronômetro e contadores ----------
+  function decorrido() { return E.relogio.acumulado + (E.relogio.inicio ? Date.now() - E.relogio.inicio : 0); }
+  function fmt(ms) { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  function tique() {
+    const ms = decorrido();
+    $('relogio').textContent = fmt(ms);
+    $('relogio').classList.toggle('passou', E.papel === 'passageiro' && ms >= 120000);
+    $('btn-relogio').textContent = E.relogio.inicio ? 'Parar' : (E.relogio.acumulado ? 'Continuar' : 'Iniciar tarefa');
+  }
+  $('btn-relogio').addEventListener('click', () => {
+    if (E.relogio.inicio) {
+      E.relogio.acumulado = decorrido(); E.relogio.inicio = null;
+      const s = Math.floor(E.relogio.acumulado / 1000);
+      E.campos.tempo = `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; $('tempo').value = E.campos.tempo;
+    } else { E.relogio.inicio = Date.now(); }
+    tique(); salvar();
+  });
+  $('btn-zerar').addEventListener('click', () => { E.relogio = { inicio: null, acumulado: 0 }; tique(); salvar(); });
+  setInterval(tique, 250);
+  function mostrarCont() { ['erros', 'ajudas', 'toques'].forEach(k => $('c-' + k).textContent = E.cont[k]); }
+  document.querySelectorAll('[data-cont]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.cont; E.cont[k] = Math.max(0, E.cont[k] + Number(b.dataset.d)); mostrarCont(); salvar();
+  }));
+
+  // ---------- observação montada das etapas ----------
+  $('btn-observacao').addEventListener('click', () => {
+    const rot = { ok: 'fez sozinha', dificuldade: 'fez com dificuldade', nao: 'não fez' };
+    const linhas = ROTEIRO[E.papel].etapas.map(([nome], i) => {
+      const k = E.papel + i, st = E.etapas[k], nota = (E.notasEtapas[k] || '').trim();
+      if (!st && !nota) return null;
+      return `${i + 1}. ${nome}: ${st ? rot[st] : 'sem registro'}${nota ? ' (' + nota + ')' : ''}.`;
+    }).filter(Boolean);
+    E.campos['f-observacao'] = linhas.join('\n'); $('f-observacao').value = E.campos['f-observacao']; salvar();
+  });
+
+  // ---------- arquivo ----------
+  const cel = t => (String(t || '').trim() || '—').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+  function dataBr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || '—'); }
+  function markdown() {
+    const c = E.campos, R = ROTEIRO[E.papel], p = E.papel === 'passageiro';
+    const nn = String(c.numero || '').padStart(2, '0') || 'NN';
+    const conclusao = { sim: 'sim', ajuda: 'não: concluiu com ajuda', nao: 'não: não concluiu' }[c.concluiu] || '—';
+    const freq = c.frequencia ? `viaja a cada ${c.frequencia} dias` : 'frequência não informada';
+    let md = `# Teste ${nn} — ${E.papel}\n\n| | |\n|---|---|\n`;
+    md += `| **Participante** | Nº ${nn} · ${cel(c.curso)} · ${cel(c.cidade)} · ${freq} |\n`;
+    md += `| **Facilitador** | ${cel(c.facilitador)} |\n`;
+    md += `| **Data, local e aparelho** | ${dataBr(c.data)} · ${cel(c.formato)} · ${cel(c.aparelho)} |\n`;
+    md += `| **Consentimento** | ${E.checks['k-consent'] ? 'Pedido no início' : 'NÃO REGISTRADO'}; áudio gravado: ${E.checks['k-audio'] ? 'sim' : 'não'} |\n\n`;
+    md += `## Os 8 campos (enunciado, 17.6)\n\n| Campo | Registro |\n|---|---|\n`;
+    [['Objetivo', 'f-objetivo'], ['Tarefa', 'f-tarefa'], ['Observação', 'f-observacao'], ['Dificuldade', 'f-dificuldade'],
+     ['Comentário', 'f-comentario'], ['Percepção de valor', 'f-valor'], ['Sugestão', 'f-sugestao'], ['Decisão do grupo', 'f-decisao']]
+      .forEach(([n, id]) => { md += `| **${n}** | ${cel(c[id])} |\n`; });
+    md += `\n## Métricas\n\n| Métrica | Valor |\n|---|---|\n`;
+    md += `| Concluiu a tarefa sem ajuda? | ${conclusao} |\n`;
+    md += `| Tempo até ${p ? 'a reserva' : 'publicar'} | ${cel(c.tempo)} |\n`;
+    md += `| Erros | ${E.cont.erros}${c['f-erros'] ? ': ' + cel(c['f-erros']) : ''} |\n`;
+    md += `| Pedidos de ajuda | ${E.cont.ajudas}${c['f-ajudas'] ? ': ' + cel(c['f-ajudas']) : ''} |\n`;
+    if (p) md += `| Toques do resultado da busca até a confirmação | ${E.cont.toques} |\n`;
+    if (p) {
+      md += `\n## Taxa de reserva (só na tarefa do passageiro)\n\n| | |\n|---|---|\n`;
+      md += `| **Valor da vaga e taxa mostrada** | R$ ${cel(c['valor-vaga'])} por vaga · taxa de R$ ${cel(c['valor-taxa'])} (10%, mínimo R$ 2,00) |\n`;
+      md += `| **O que fez ao ver a taxa de reserva** | ${E.reacao || '—'} |\n`;
+      md += `| **O que disse nesse momento** | ${cel(c['disse-taxa'])} |\n`;
+      md += `| **"Se fosse cobrada de verdade, reservaria por aqui ou voltaria para o grupo? Por quê?"** | ${cel(E.respostas.passageiro4)} |\n`;
+      md += `| **Paga alguma taxa hoje para achar carona ou passagem? Quanto?** | ${cel(E.respostas.passageiro3)} |\n`;
+      md += `| **Avisado no fim de que nada foi cobrado** | ${E.checks['k-verdade'] ? 'sim' : 'não'} |\n`;
+    }
+    md += `\n## Perguntas depois da tarefa\n\n| Pergunta | Resposta |\n|---|---|\n`;
+    R.perguntas.forEach((q, i) => { md += `| ${cel(q)} | ${cel(E.respostas[E.papel + i])} |\n`; });
+    return { md, nome: `teste-${nn}.md` };
+  }
+  function previa() { const { md, nome } = markdown(); $('previa').textContent = md; $('nome-arquivo').textContent = nome; }
+
+  async function copiar(texto, msg) {
+    try { await navigator.clipboard.writeText(texto); $('aviso-copia').textContent = msg; }
+    catch { $('aviso-copia').textContent = 'O navegador não deixou copiar. Selecione o texto da prévia e copie à mão.'; }
+    setTimeout(() => $('aviso-copia').textContent = '', 4000);
+  }
+  $('btn-copiar').addEventListener('click', () => { const { md, nome } = markdown(); copiar(md, `Copiado. Salve como ${nome}.`); });
+  document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', () => {
+    navigator.clipboard.writeText(b.dataset.copiar).then(() => { b.textContent = 'Link copiado'; setTimeout(() => b.textContent = 'Copiar link com a taxa', 2500); }, () => {});
+  }));
+
+  // ---------- sessões guardadas ----------
+  function listarSalvas() {
+    const salvas = ler(CHAVE_SALVAS, []);
+    $('bloco-salvas').hidden = !salvas.length;
+    $('salvas').innerHTML = '';
+    salvas.forEach((s, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${s.nome} · ${s.papel}</span>`;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copiar';
+      b.addEventListener('click', () => copiar(s.md, `Copiado. Salve como ${s.nome}.`));
+      li.appendChild(b); $('salvas').appendChild(li);
+    });
+  }
+  $('btn-guardar').addEventListener('click', () => { $('dialogo').hidden = false; $('dialogo-sim').focus(); });
+  $('dialogo-nao').addEventListener('click', () => { $('dialogo').hidden = true; $('btn-guardar').focus(); });
+  $('dialogo-sim').addEventListener('click', () => {
+    const { md, nome } = markdown();
+    const salvas = ler(CHAVE_SALVAS, []); salvas.push({ nome, papel: E.papel, md }); gravar(CHAVE_SALVAS, salvas);
+    const proximo = (parseInt(E.campos.numero, 10) || 0) + 1;
+    const fac = E.campos.facilitador, papel = E.papel;
+    E = novoEstado(); E.papel = papel; E.campos.facilitador = fac; E.campos.numero = String(proximo);
+    CAMPOS.forEach(id => $(id).value = E.campos[id] || '');
+    $('aparelho').value = E.campos.aparelho; $('data').value = E.campos.data; $('formato').value = 'presencial';
+    CHECKS.forEach(id => $(id).checked = false);
+    document.querySelectorAll('#reacao button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    mostrarCont(); montar(); salvar(); listarSalvas();
+    $('dialogo').hidden = true; window.scrollTo(0, 0);
+  });
+
+  if (!E.campos.numero) { E.campos.numero = String(ler(CHAVE_SALVAS, []).length + 1); $('numero').value = E.campos.numero; }
+  mostrarCont(); montar(); tique(); listarSalvas();
+})();
+</script>
+</body>
+</html>
