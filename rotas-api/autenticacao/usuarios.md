@@ -123,7 +123,7 @@ Nenhum. Cookies: `SESSION`.
 }
 ```
 
-Campo opcional que a pessoa ainda não preencheu vem como `null` (`fotoUrl`, `whatsapp`, `curso`, `cidadeNatal`, `cidadeEstudo`, `chavePix`, `tipoChavePix` e `consumoKmPorLitro`). `tipoChavePix` também vem `null` em chave gravada antes de o perfil pedir o tipo..
+Campo opcional que a pessoa ainda não preencheu vem como `null` (`fotoUrl`, `whatsapp`, `curso`, `cidadeNatal`, `cidadeEstudo`, `chavePix`, `tipoChavePix` e `consumoKmPorLitro`). `tipoChavePix` também vem `null` em chave gravada antes de o perfil pedir o tipo.
 
 | Status | `codigo` | Quando |
 |---|---|---|
