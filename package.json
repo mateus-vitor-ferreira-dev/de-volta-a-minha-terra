@@ -1,0 +1,5 @@
+{
+  "devDependencies": {
+    "generate-license-file": "^4.2.5"
+  }
+}

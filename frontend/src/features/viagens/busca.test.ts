@@ -32,11 +32,42 @@ describe('buscarViagens', () => {
       '/api/viagens?origem=3138203&destino=3128105&data=2026-10-16',
     )
   })
+
+  it('inclui o filtro de faculdade quando solicitado', async () => {
+    fetchFalso.mockResolvedValue(
+      new Response(JSON.stringify({ noDia: [], datasProximas: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+
+    await buscarViagens({
+      origem: LAVRAS.id,
+      destino: GUAPE.id,
+      data: '2026-10-16',
+      soDaMinhaFaculdade: true,
+    })
+
+    expect(fetchFalso.mock.calls[0]?.[0]).toBe(
+      '/api/viagens?origem=3138203&destino=3128105&data=2026-10-16&soDaMinhaFaculdade=true',
+    )
+  })
 })
 
 describe('lerBuscaDaQuery', () => {
   it('lê a busca que paraQuery escreveu', () => {
     const busca = { origem: LAVRAS.id, destino: GUAPE.id, data: '2026-10-16' }
+
+    expect(lerBuscaDaQuery(paraQuery(busca))).toEqual(busca)
+  })
+
+  it('preserva o filtro de faculdade no link compartilhável', () => {
+    const busca = {
+      origem: LAVRAS.id,
+      destino: GUAPE.id,
+      data: '2026-10-16',
+      soDaMinhaFaculdade: true,
+    }
 
     expect(lerBuscaDaQuery(paraQuery(busca))).toEqual(busca)
   })

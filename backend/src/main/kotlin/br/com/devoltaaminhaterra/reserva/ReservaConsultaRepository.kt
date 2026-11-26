@@ -1,5 +1,6 @@
 package br.com.devoltaaminhaterra.reserva
 
+import br.com.devoltaaminhaterra.verificacao.SeloUniversitario
 import br.com.devoltaaminhaterra.viagem.VagasLivres
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
@@ -160,12 +161,16 @@ class ReservaConsultaRepository(
                        p.email as passageiro_email,
                        nullif(trim(p.foto_url), '') as passageiro_foto_url,
                        nullif(trim(p.whatsapp), '') as passageiro_whatsapp,
+                       pf.id as passageiro_faculdade_id, pf.nome as passageiro_faculdade_nome,
+                       pf.sigla as passageiro_faculdade_sigla, pv.curso as passageiro_verificacao_curso,
                        m.nome as motorista_nome, m.email as motorista_email,
                        nullif(trim(m.whatsapp), '') as motorista_whatsapp,
                        case when v.tem_divisao_de_custos then nullif(trim(m.chave_pix), '') end as motorista_chave_pix
                 from reservas r
                 join viagens v on v.id = r.viagem_id
                 join usuarios p on p.id = r.passageiro_id
+                left join verificacoes_universitarias pv on pv.usuario_id = p.id and pv.status = 'VERIFICADO'
+                left join faculdades pf on pf.id = pv.faculdade_id
                 join usuarios m on m.id = v.motorista_id
                 where r.id = :id
                 """.trimIndent(),
@@ -179,6 +184,15 @@ class ReservaConsultaRepository(
                     passageiroEmail = linha.getString("passageiro_email"),
                     passageiroFotoUrl = linha.getString("passageiro_foto_url"),
                     passageiroWhatsapp = linha.getString("passageiro_whatsapp"),
+                    passageiroVerificacaoUniversitaria =
+                        linha.getObject("passageiro_faculdade_id")?.let {
+                            SeloUniversitario(
+                                faculdadeId = linha.getLong("passageiro_faculdade_id"),
+                                faculdadeNome = linha.getString("passageiro_faculdade_nome"),
+                                faculdadeSigla = linha.getString("passageiro_faculdade_sigla"),
+                                curso = linha.getString("passageiro_verificacao_curso"),
+                            )
+                        },
                     motoristaNome = linha.getString("motorista_nome"),
                     motoristaEmail = linha.getString("motorista_email"),
                     motoristaWhatsapp = linha.getString("motorista_whatsapp"),
@@ -193,9 +207,13 @@ class ReservaConsultaRepository(
                 """
                 select r.id as reserva_id, r.vagas, p.id, p.nome,
                        nullif(trim(p.foto_url), '') as foto_url,
-                       nullif(trim(p.whatsapp), '') as whatsapp
+                       nullif(trim(p.whatsapp), '') as whatsapp,
+                       f.id as faculdade_id, f.nome as faculdade_nome, f.sigla as faculdade_sigla,
+                       v.curso as verificacao_curso
                 from reservas r
                 join usuarios p on p.id = r.passageiro_id
+                left join verificacoes_universitarias v on v.usuario_id = p.id and v.status = 'VERIFICADO'
+                left join faculdades f on f.id = v.faculdade_id
                 where r.viagem_id = :viagemId and r.status = 'CONFIRMADA'
                 order by r.criado_em, r.id
                 """.trimIndent(),
@@ -210,6 +228,15 @@ class ReservaConsultaRepository(
                             nome = linha.getString("nome"),
                             fotoUrl = linha.getString("foto_url"),
                             whatsapp = linha.getString("whatsapp"),
+                            verificacaoUniversitaria =
+                                linha.getObject("faculdade_id")?.let {
+                                    SeloUniversitario(
+                                        faculdadeId = linha.getLong("faculdade_id"),
+                                        faculdadeNome = linha.getString("faculdade_nome"),
+                                        faculdadeSigla = linha.getString("faculdade_sigla"),
+                                        curso = linha.getString("verificacao_curso"),
+                                    )
+                                },
                         ),
                 )
             }.list()
@@ -245,6 +272,7 @@ data class ContatosDaReserva(
     val passageiroEmail: String,
     val passageiroFotoUrl: String?,
     val passageiroWhatsapp: String?,
+    val passageiroVerificacaoUniversitaria: SeloUniversitario?,
     val motoristaNome: String,
     val motoristaEmail: String,
     val motoristaWhatsapp: String?,

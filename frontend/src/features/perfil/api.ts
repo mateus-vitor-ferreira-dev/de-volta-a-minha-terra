@@ -1,5 +1,6 @@
 import { api } from '@/lib/api'
 import type { CidadeResumo } from '@/lib/cidades'
+import type { SeloUniversitario } from '@/features/verificacao/api'
 
 /** Perfil do próprio usuário (RF02). Detalhes em rotas-api/autenticacao/usuarios.md. */
 export interface Perfil {
@@ -15,6 +16,7 @@ export interface Perfil {
   chavePix: string | null
   /** Km por litro do carro; preenche a calculadora de divisão de custos */
   consumoKmPorLitro: number | null
+  verificacaoUniversitaria: SeloUniversitario | null
 }
 
 /** Campo ausente não muda; `null` ou texto vazio apaga. */

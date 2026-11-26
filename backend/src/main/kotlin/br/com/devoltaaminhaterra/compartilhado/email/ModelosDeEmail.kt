@@ -50,4 +50,5 @@ enum class ModeloDeEmail(
     NOVA_RESERVA("nova-reserva.html", "nova-reserva.txt"),
     RESERVA_CONFIRMADA("reserva-confirmada.html", "reserva-confirmada.txt"),
     CANCELAMENTO("cancelamento.html", "cancelamento.txt"),
+    VERIFICACAO_UNIVERSITARIA("verificacao-universitaria.html", "verificacao-universitaria.txt"),
 }

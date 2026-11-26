@@ -24,6 +24,7 @@ function viagem(id: number, partidaEm: string, de = LAVRAS, para = GUAPE): Viage
     cursoDoMotorista: 'Agronomia',
     cidadeNatalDoMotorista: GUAPE,
     motoristaId: 7,
+    verificacaoUniversitariaDoMotorista: null,
   }
 }
 

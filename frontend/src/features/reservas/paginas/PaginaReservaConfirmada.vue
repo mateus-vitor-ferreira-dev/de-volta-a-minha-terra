@@ -18,6 +18,7 @@ import ChamarNoWhatsApp from '../componentes/ChamarNoWhatsApp.vue'
 import ChavePix from '../componentes/ChavePix.vue'
 import { mensagemParaOMotorista, mensagemParaOPassageiro } from '../mensagens'
 import { descreverSituacao, podeCancelar } from '../situacao'
+import SeloUniversitarioBadge from '@/features/verificacao/componentes/SeloUniversitario.vue'
 
 /**
  * A reserva (wireframe 06). Para o passageiro: valor total, chave Pix com "copiar" e o
@@ -113,6 +114,16 @@ onMounted(async () => {
             {{ descricaoDasVagas }}
             <template v-if="!ehMotorista">com {{ reserva.viagem.motorista.nome }}</template>
           </p>
+          <SeloUniversitarioBadge
+            v-if="ehMotorista"
+            class="mx-auto"
+            :selo="reserva.passageiro.verificacaoUniversitaria"
+          />
+          <SeloUniversitarioBadge
+            v-else
+            class="mx-auto"
+            :selo="reserva.viagem.motorista.verificacaoUniversitaria"
+          />
         </div>
 
         <!-- Sem as vagas do carro (o ResumoDaViagem é do motorista): aqui só importam as reservadas -->

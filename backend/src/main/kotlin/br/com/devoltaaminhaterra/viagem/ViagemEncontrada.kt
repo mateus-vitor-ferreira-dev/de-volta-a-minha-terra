@@ -1,6 +1,7 @@
 package br.com.devoltaaminhaterra.viagem
 
 import br.com.devoltaaminhaterra.cidade.CidadeResposta
+import br.com.devoltaaminhaterra.verificacao.SeloUniversitario
 import java.time.Instant
 
 /**
@@ -22,6 +23,7 @@ data class ViagemEncontrada(
     /** Curso e cidade natal ajudam a escolher por afinidade sem abrir cada viagem */
     val cursoDoMotorista: String?,
     val cidadeNatalDoMotorista: CidadeResposta?,
+    val verificacaoUniversitariaDoMotorista: SeloUniversitario?,
     /** Para a pessoa não ver a própria viagem entre as que pode reservar */
     val motoristaId: Long,
 )

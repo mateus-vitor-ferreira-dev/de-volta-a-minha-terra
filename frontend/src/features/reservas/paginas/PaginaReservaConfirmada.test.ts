@@ -14,7 +14,13 @@ const RESERVA: Reserva = {
   status: 'CONFIRMADA',
   valorTotalCentavos: 5000,
   criadoEm: '2026-10-01T12:00:00Z',
-  passageiro: { id: 9, nome: 'Bruno Lima', fotoUrl: null, whatsapp: '35988887777' },
+  passageiro: {
+    id: 9,
+    nome: 'Bruno Lima',
+    fotoUrl: null,
+    whatsapp: '35988887777',
+    verificacaoUniversitaria: null,
+  },
   contatoDoMotorista: { whatsapp: '35999990000', chavePix: 'ana-pix-ficticia' },
   viagem: {
     id: 42,
@@ -27,7 +33,14 @@ const RESERVA: Reserva = {
     precoCentavos: 2500,
     pontoDeEncontro: 'Portaria da UFLA',
     status: 'PUBLICADA',
-    motorista: { id: 7, nome: 'Ana Souza', fotoUrl: null, curso: null, cidadeNatal: null },
+    motorista: {
+      id: 7,
+      nome: 'Ana Souza',
+      fotoUrl: null,
+      curso: null,
+      cidadeNatal: null,
+      verificacaoUniversitaria: null,
+    },
   },
 }
 

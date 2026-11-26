@@ -1,6 +1,7 @@
 package br.com.devoltaaminhaterra.usuario
 
 import br.com.devoltaaminhaterra.cidade.CidadeResposta
+import br.com.devoltaaminhaterra.verificacao.SeloUniversitario
 import java.math.BigDecimal
 
 /**
@@ -20,12 +21,14 @@ data class PerfilResposta(
     val chavePix: String?,
     /** Km por litro do carro; preenche a calculadora de divisão de custos ao anunciar */
     val consumoKmPorLitro: BigDecimal?,
+    val verificacaoUniversitaria: SeloUniversitario?,
 ) {
     companion object {
         fun de(
             usuario: Usuario,
             cidadeNatal: CidadeResposta?,
             cidadeEstudo: CidadeResposta?,
+            verificacaoUniversitaria: SeloUniversitario?,
         ) = PerfilResposta(
             id = usuario.id!!,
             nome = usuario.nome,
@@ -37,6 +40,7 @@ data class PerfilResposta(
             cidadeEstudo = cidadeEstudo,
             chavePix = usuario.chavePix,
             consumoKmPorLitro = usuario.consumoKmPorLitro,
+            verificacaoUniversitaria = verificacaoUniversitaria,
         )
     }
 }

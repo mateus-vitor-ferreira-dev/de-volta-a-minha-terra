@@ -38,8 +38,21 @@ class SegurancaConfig(
         http
             .authorizeHttpRequests {
                 it.requestMatchers("/actuator/health", "/actuator/info").permitAll()
-                it.requestMatchers(HttpMethod.GET, "/api/csrf", "/api/cidades", "/api/faculdades").permitAll()
-                it.requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/sessoes").permitAll()
+                it
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/csrf",
+                        "/api/cidades",
+                        "/api/faculdades",
+                        "/api/verificacoes-universitarias/faculdades",
+                    ).permitAll()
+                it
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/usuarios",
+                        "/api/sessoes",
+                        "/api/verificacoes-universitarias/confirmacao",
+                    ).permitAll()
                 // Busca e resumo da viagem são públicos (link compartilhado no grupo); "minhas" vem
                 // antes porque exige login
                 it.requestMatchers(HttpMethod.GET, "/api/viagens/minhas").authenticated()

@@ -21,6 +21,7 @@ import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import PontoDeEncontro from '../componentes/PontoDeEncontro.vue'
 import { verificarDisponibilidade, type Disponibilidade } from '../disponibilidade'
 import { descreverVagas } from '../formatacao'
+import SeloUniversitarioBadge from '@/features/verificacao/componentes/SeloUniversitario.vue'
 
 /**
  * Detalhes da viagem (wireframe 05), a reserva e, para o motorista, os passageiros. Pública: é o
@@ -175,6 +176,7 @@ onMounted(async () => {
             <p class="text-[1.125rem] leading-snug font-extrabold break-words">
               {{ viagem.motorista.nome }}
             </p>
+            <SeloUniversitarioBadge :selo="viagem.motorista.verificacaoUniversitaria" />
             <p v-if="viagem.motorista.curso" class="break-words text-apoio">
               {{ viagem.motorista.curso }}
             </p>

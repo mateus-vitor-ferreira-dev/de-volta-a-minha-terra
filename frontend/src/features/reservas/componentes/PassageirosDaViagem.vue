@@ -11,6 +11,7 @@ import { ErroDaApi } from '@/lib/api'
 import { listarPassageiros, removerPassageiro, type PassageiroDaViagem } from '../api'
 import { mensagemParaOPassageiro } from '../mensagens'
 import ChamarNoWhatsApp from './ChamarNoWhatsApp.vue'
+import SeloUniversitarioBadge from '@/features/verificacao/componentes/SeloUniversitario.vue'
 
 /**
  * Passageiros confirmados que o motorista vê na própria viagem: nome, foto, vagas e o WhatsApp de
@@ -102,6 +103,7 @@ onMounted(async () => {
           />
           <div class="grid min-w-0">
             <p class="font-extrabold break-words">{{ item.passageiro.nome }}</p>
+            <SeloUniversitarioBadge :selo="item.passageiro.verificacaoUniversitaria" />
             <p class="text-apoio">{{ descreverVagas(item.vagas) }}</p>
           </div>
         </div>

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import SeloUniversitarioBadge from '@/features/verificacao/componentes/SeloUniversitario.vue'
 import { formatarDia, formatarHora } from '@/lib/utils/data'
 
 import type { ViagemEncontrada } from '../busca'
@@ -68,6 +69,7 @@ const ultimaVaga = computed(() => props.viagem.vagasLivres === 1)
         <p v-if="afinidade" class="text-[0.9375rem] leading-snug break-words text-apoio">
           {{ afinidade }}
         </p>
+        <SeloUniversitarioBadge :selo="viagem.verificacaoUniversitariaDoMotorista" />
         <p v-if="viagem.pontoDeEncontro" class="flex min-w-0 items-start gap-1.5 text-[0.9375rem]">
           <svg
             viewBox="0 0 24 24"

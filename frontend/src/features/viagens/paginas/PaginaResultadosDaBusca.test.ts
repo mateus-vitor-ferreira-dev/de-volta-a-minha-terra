@@ -26,6 +26,7 @@ function viagem(id: number, partidaEm: string, alteracoes: Partial<ViagemEncontr
     nomeDoMotorista: 'Ana Souza',
     cursoDoMotorista: 'Agronomia',
     cidadeNatalDoMotorista: GUAPE,
+    verificacaoUniversitariaDoMotorista: null,
     motoristaId: 7,
     ...alteracoes,
   }
@@ -36,6 +37,7 @@ function resultado(alteracoes: Partial<ResultadoDaBusca>): ResultadoDaBusca {
     origem: LAVRAS,
     destino: GUAPE,
     data: '2026-10-16',
+    soDaMinhaFaculdade: false,
     noDia: [],
     datasProximas: [],
     ...alteracoes,
@@ -109,8 +111,8 @@ describe('PaginaResultadosDaBusca', () => {
 
     const pagina = await montar()
 
-    expect(pagina.text()).toContain('Nenhuma viagem na sexta.')
-    expect(pagina.text()).toContain('Veja as datas próximas na mesma rota')
+    expect(pagina.text()).toContain('Não encontramos viagens na sexta.')
+    expect(pagina.text()).toContain('Confira as opções em datas próximas na mesma rota')
     const cartoes = pagina.findAll('li')
     expect(cartoes[0]?.text()).toContain('Quinta, 15/10')
     expect(cartoes[1]?.text()).toContain('Sábado, 17/10')

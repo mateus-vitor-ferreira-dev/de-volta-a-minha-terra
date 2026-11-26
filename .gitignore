@@ -15,3 +15,6 @@ Thumbs.db
 *.sql.gz
 
 urls.md
+
+# Dependências locais do Node.js
+node_modules/

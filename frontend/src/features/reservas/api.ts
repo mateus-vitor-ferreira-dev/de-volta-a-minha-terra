@@ -1,5 +1,6 @@
 import type { Viagem } from '@/features/viagens/api'
 import { api } from '@/lib/api'
+import type { SeloUniversitario } from '@/features/verificacao/api'
 
 export type StatusReserva = 'CONFIRMADA' | 'CANCELADA' | 'REMOVIDA'
 
@@ -9,6 +10,7 @@ export interface Passageiro {
   nome: string
   fotoUrl: string | null
   whatsapp: string | null
+  verificacaoUniversitaria: SeloUniversitario | null
 }
 
 /**
