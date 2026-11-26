@@ -46,7 +46,7 @@ class ViagemRecorrenteTest {
                 diaDaSemana = DayOfWeek.FRIDAY.value,
                 horarioSaida = LocalTime.of(17, 0),
                 frequencia = FrequenciaRecorrencia.SEMANAL,
-                criadoEm = agora,
+                dataInicio = HorarioDeBrasilia.hoje(agora),
                 agora = agora,
             )
 
@@ -72,7 +72,7 @@ class ViagemRecorrenteTest {
                 diaDaSemana = DayOfWeek.FRIDAY.value,
                 horarioSaida = LocalTime.of(10, 0),
                 frequencia = FrequenciaRecorrencia.SEMANAL,
-                criadoEm = agora,
+                dataInicio = HorarioDeBrasilia.hoje(agora),
                 agora = agora,
             )
 
@@ -91,7 +91,7 @@ class ViagemRecorrenteTest {
                 diaDaSemana = DayOfWeek.FRIDAY.value,
                 horarioSaida = LocalTime.of(17, 0),
                 frequencia = FrequenciaRecorrencia.QUINZENAL,
-                criadoEm = agora,
+                dataInicio = HorarioDeBrasilia.hoje(agora),
                 agora = agora,
             )
 
@@ -102,5 +102,31 @@ class ViagemRecorrenteTest {
 
         assertEquals(LocalDate.of(2026, 11, 6), primeiraData)
         assertEquals(LocalDate.of(2026, 11, 20), segundaData)
+    }
+
+    @Test
+    fun `comeca na data de inicio escolhida e conta a quinzena a partir dela`() {
+        val agora = Instant.now(relogio)
+        val semanal =
+            service
+                .calcularProximasDatas(
+                    diaDaSemana = DayOfWeek.FRIDAY.value,
+                    horarioSaida = LocalTime.of(17, 30),
+                    frequencia = FrequenciaRecorrencia.SEMANAL,
+                    dataInicio = LocalDate.of(2026, 11, 20),
+                    agora = agora,
+                ).map { HorarioDeBrasilia.hoje(it) }
+        assertEquals(listOf(LocalDate.of(2026, 11, 20), LocalDate.of(2026, 11, 27)), semanal)
+
+        val quinzenal =
+            service
+                .calcularProximasDatas(
+                    diaDaSemana = DayOfWeek.FRIDAY.value,
+                    horarioSaida = LocalTime.of(17, 30),
+                    frequencia = FrequenciaRecorrencia.QUINZENAL,
+                    dataInicio = LocalDate.of(2026, 11, 13),
+                    agora = agora,
+                ).map { HorarioDeBrasilia.hoje(it) }
+        assertEquals(listOf(LocalDate.of(2026, 11, 13), LocalDate.of(2026, 11, 27)), quinzenal)
     }
 }

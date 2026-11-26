@@ -2,6 +2,7 @@ package br.com.devoltaaminhaterra.viagem
 
 import br.com.devoltaaminhaterra.cidade.CidadeResposta
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 
 data class ViagemRecorrenteResposta(
@@ -10,6 +11,7 @@ data class ViagemRecorrenteResposta(
     val origem: CidadeResposta,
     val destino: CidadeResposta,
     val diaDaSemana: Int,
+    val dataInicio: LocalDate,
     val horarioSaida: LocalTime,
     val frequencia: FrequenciaRecorrencia,
     val vagasTotal: Short,

@@ -94,7 +94,7 @@ onMounted(carregar)
           </p>
           <p class="text-[0.875rem] text-apoio font-medium">
             {{ NOMES_DIAS[cativa.diaDaSemana] ?? `Dia ${cativa.diaDaSemana}` }} às
-            {{ cativa.horarioSaida }} • {{ descreverVagas(cativa.vagas) }}
+            {{ cativa.horarioSaida.slice(0, 5) }} • {{ descreverVagas(cativa.vagas) }}
           </p>
           <p v-if="cativa.pontoDeEncontro" class="text-xs text-apoio">
             Encontro: {{ cativa.pontoDeEncontro }}
