@@ -17,6 +17,16 @@ spring:
       initialize-schema: never # tabelas da sessão vêm da migration V003
   jackson:
     time-zone: UTC
+  # Servidor, porta, usuário e senha vêm de SPRING_MAIL_*. Na porta 587 (Gmail, Resend), o login
+  # só é aceito depois de cifrar a conexão: sem o STARTTLS, o provedor recusa o envio.
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 app:
   url-publica: ${URL_PUBLICA:http://localhost:5173}
