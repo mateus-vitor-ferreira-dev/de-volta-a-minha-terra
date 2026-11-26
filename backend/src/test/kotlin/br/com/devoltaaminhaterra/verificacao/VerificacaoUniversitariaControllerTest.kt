@@ -19,15 +19,16 @@ class VerificacaoUniversitariaControllerTest : TesteDeApi() {
     fun `recusa dominio nao cadastrado e nao cria verificacao nem email`() {
         val sessao = cadastrar(email = "aluna@email.com").cookieDeSessao()
 
-        mockMvc.post("/api/verificacoes-universitarias") {
-            comCsrf()
-            cookie(sessao)
-            contentType = MediaType.APPLICATION_JSON
-            content = solicitacao("aluna@nao-aceito.edu.br")
-        }.andExpect {
-            status { isUnprocessableContent() }
-            jsonPath("$.codigo") { value("DOMINIO_INSTITUCIONAL_NAO_ACEITO") }
-        }
+        mockMvc
+            .post("/api/verificacoes-universitarias") {
+                comCsrf()
+                cookie(sessao)
+                contentType = MediaType.APPLICATION_JSON
+                content = solicitacao("aluna@nao-aceito.edu.br")
+            }.andExpect {
+                status { isUnprocessableContent() }
+                jsonPath("$.codigo") { value("DOMINIO_INSTITUCIONAL_NAO_ACEITO") }
+            }
 
         val totalVerificacoes =
             jdbcTemplate.queryForObject("select count(*) from verificacoes_universitarias", Int::class.java)
@@ -41,15 +42,16 @@ class VerificacaoUniversitariaControllerTest : TesteDeApi() {
         val sessao = cadastrar(email = "aluna@email.com").cookieDeSessao()
         val faculdadeId = faculdadeUflaId()
 
-        mockMvc.post("/api/verificacoes-universitarias") {
-            comCsrf()
-            cookie(sessao)
-            contentType = MediaType.APPLICATION_JSON
-            content = solicitacao("aluna@ufla.br", faculdadeId)
-        }.andExpect {
-            status { isAccepted() }
-            jsonPath("$.mensagem") { exists() }
-        }
+        mockMvc
+            .post("/api/verificacoes-universitarias") {
+                comCsrf()
+                cookie(sessao)
+                contentType = MediaType.APPLICATION_JSON
+                content = solicitacao("aluna@ufla.br", faculdadeId)
+            }.andExpect {
+                status { isAccepted() }
+                jsonPath("$.mensagem") { exists() }
+            }
 
         val corpoDoEmail =
             jdbcTemplate.queryForObject(
@@ -62,32 +64,36 @@ class VerificacaoUniversitariaControllerTest : TesteDeApi() {
                 .find(corpoDoEmail)!!
                 .groupValues[1]
         val hashPersistido =
-            jdbcTemplate.queryForObject(
-                "select token_hash from verificacoes_universitarias where email_institucional = ?",
-                String::class.java,
-                "aluna@ufla.br",
-            )!!.trim()
+            jdbcTemplate
+                .queryForObject(
+                    "select token_hash from verificacoes_universitarias where email_institucional = ?",
+                    String::class.java,
+                    "aluna@ufla.br",
+                )!!
+                .trim()
         assertEquals(hashToken(token), hashPersistido)
         assertEquals(false, corpoDoEmail.contains(hashPersistido))
 
-        mockMvc.post("/api/verificacoes-universitarias/confirmacao") {
-            comCsrf()
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"token":"$token"}"""
-        }.andExpect {
-            status { isOk() }
-            jsonPath("$.faculdadeId") { value(faculdadeId) }
-            jsonPath("$.faculdadeNome") { exists() }
-            jsonPath("$.curso") { value("Agronomia") }
-        }
-        mockMvc.post("/api/verificacoes-universitarias/confirmacao") {
-            comCsrf()
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"token":"$token"}"""
-        }.andExpect {
-            status { isBadRequest() }
-            jsonPath("$.codigo") { value("TOKEN_DE_VERIFICACAO_INVALIDO") }
-        }
+        mockMvc
+            .post("/api/verificacoes-universitarias/confirmacao") {
+                comCsrf()
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"token":"$token"}"""
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.faculdadeId") { value(faculdadeId) }
+                jsonPath("$.faculdadeNome") { exists() }
+                jsonPath("$.curso") { value("Agronomia") }
+            }
+        mockMvc
+            .post("/api/verificacoes-universitarias/confirmacao") {
+                comCsrf()
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"token":"$token"}"""
+            }.andExpect {
+                status { isBadRequest() }
+                jsonPath("$.codigo") { value("TOKEN_DE_VERIFICACAO_INVALIDO") }
+            }
 
         mockMvc.get("/api/usuarios/eu") { cookie(sessao) }.andExpect {
             status { isOk() }
@@ -132,14 +138,15 @@ class VerificacaoUniversitariaControllerTest : TesteDeApi() {
             Timestamp.from(relogio.instant().minusSeconds(3600)),
         )
 
-        mockMvc.post("/api/verificacoes-universitarias/confirmacao") {
-            comCsrf()
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"token":"$token"}"""
-        }.andExpect {
-            status { isGone() }
-            jsonPath("$.codigo") { value("TOKEN_DE_VERIFICACAO_EXPIRADO") }
-        }
+        mockMvc
+            .post("/api/verificacoes-universitarias/confirmacao") {
+                comCsrf()
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"token":"$token"}"""
+            }.andExpect {
+                status { isGone() }
+                jsonPath("$.codigo") { value("TOKEN_DE_VERIFICACAO_EXPIRADO") }
+            }
 
         assertEquals(
             "EXPIRADO",
@@ -169,8 +176,10 @@ class VerificacaoUniversitariaControllerTest : TesteDeApi() {
             Long::class.java,
         )!!
 
-    private fun solicitacao(email: String, faculdadeId: Long = faculdadeUflaId()) =
-        """{"emailInstitucional":"$email","faculdadeId":$faculdadeId,"curso":"Agronomia"}"""
+    private fun solicitacao(
+        email: String,
+        faculdadeId: Long = faculdadeUflaId(),
+    ) = """{"emailInstitucional":"$email","faculdadeId":$faculdadeId,"curso":"Agronomia"}"""
 
     private fun hashToken(token: String): String =
         MessageDigest

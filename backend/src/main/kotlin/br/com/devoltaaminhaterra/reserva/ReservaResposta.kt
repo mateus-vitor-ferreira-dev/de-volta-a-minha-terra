@@ -1,7 +1,7 @@
 package br.com.devoltaaminhaterra.reserva
 
-import br.com.devoltaaminhaterra.viagem.ViagemResposta
 import br.com.devoltaaminhaterra.verificacao.SeloUniversitario
+import br.com.devoltaaminhaterra.viagem.ViagemResposta
 import java.time.Instant
 
 /**

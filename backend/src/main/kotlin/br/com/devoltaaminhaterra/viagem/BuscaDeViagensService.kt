@@ -50,11 +50,12 @@ class BuscaDeViagensService(
         val agora = Instant.now(relogio)
         val dominioInstitucional =
             if (soDaMinhaFaculdade) {
-                val id = usuarioId ?: throw ErroDeNegocio(
-                    HttpStatus.UNAUTHORIZED,
-                    "NAO_AUTENTICADO",
-                    "Entre na sua conta para filtrar pela faculdade",
-                )
+                val id =
+                    usuarioId ?: throw ErroDeNegocio(
+                        HttpStatus.UNAUTHORIZED,
+                        "NAO_AUTENTICADO",
+                        "Entre na sua conta para filtrar pela faculdade",
+                    )
                 verificacaoUniversitariaRepository.buscarDominioVerificado(id)
                     ?: throw ErroDeNegocio(
                         HttpStatus.FORBIDDEN,

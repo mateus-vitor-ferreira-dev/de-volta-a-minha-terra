@@ -198,19 +198,20 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
         val viagemDaUfla = inserirViagem("2026-10-16T20:00:00Z")
         inserirViagem("2026-10-16T21:00:00Z", motoristaId = motoristaDaUsp)
 
-        mockMvc.get("/api/viagens") {
-            cookie(sessaoPassageiro)
-            param("origem", "$LAVRAS")
-            param("destino", "$GUAPE")
-            param("data", "2026-10-16")
-            param("soDaMinhaFaculdade", "true")
-        }.andExpect {
-            status { isOk() }
-            jsonPath("$.soDaMinhaFaculdade") { value(true) }
-            jsonPath("$.noDia.length()") { value(1) }
-            jsonPath("$.noDia[0].id") { value(viagemDaUfla) }
-            jsonPath("$.noDia[0].verificacaoUniversitariaDoMotorista.faculdadeNome") { exists() }
-        }
+        mockMvc
+            .get("/api/viagens") {
+                cookie(sessaoPassageiro)
+                param("origem", "$LAVRAS")
+                param("destino", "$GUAPE")
+                param("data", "2026-10-16")
+                param("soDaMinhaFaculdade", "true")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.soDaMinhaFaculdade") { value(true) }
+                jsonPath("$.noDia.length()") { value(1) }
+                jsonPath("$.noDia[0].id") { value(viagemDaUfla) }
+                jsonPath("$.noDia[0].verificacaoUniversitariaDoMotorista.faculdadeNome") { exists() }
+            }
     }
 
     @Test
@@ -230,34 +231,36 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
         val viagemDaUfla = inserirViagem("2026-10-15T20:00:00Z", motoristaId = motoristaDaUfla)
         inserirViagem("2026-10-17T20:00:00Z", motoristaId = motoristaDaUsp)
 
-        mockMvc.get("/api/viagens") {
-            cookie(sessao)
-            param("origem", "$LAVRAS")
-            param("destino", "$GUAPE")
-            param("data", "2026-10-16")
-            param("soDaMinhaFaculdade", "true")
-        }.andExpect {
-            status { isOk() }
-            jsonPath("$.noDia.length()") { value(0) }
-            jsonPath("$.datasProximas.length()") { value(1) }
-            jsonPath("$.datasProximas[0].id") { value(viagemDaUfla) }
-        }
+        mockMvc
+            .get("/api/viagens") {
+                cookie(sessao)
+                param("origem", "$LAVRAS")
+                param("destino", "$GUAPE")
+                param("data", "2026-10-16")
+                param("soDaMinhaFaculdade", "true")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.noDia.length()") { value(0) }
+                jsonPath("$.datasProximas.length()") { value(1) }
+                jsonPath("$.datasProximas[0].id") { value(viagemDaUfla) }
+            }
     }
 
     @Test
     fun `filtro de faculdade exige passageiro com selo confirmado`() {
         val sessao = cadastrar(email = "sem-selo@email.com").cookieDeSessao()
 
-        mockMvc.get("/api/viagens") {
-            cookie(sessao)
-            param("origem", "$LAVRAS")
-            param("destino", "$GUAPE")
-            param("data", "2026-10-16")
-            param("soDaMinhaFaculdade", "true")
-        }.andExpect {
-            status { isForbidden() }
-            jsonPath("$.codigo") { value("FACULDADE_NAO_VERIFICADA") }
-        }
+        mockMvc
+            .get("/api/viagens") {
+                cookie(sessao)
+                param("origem", "$LAVRAS")
+                param("destino", "$GUAPE")
+                param("data", "2026-10-16")
+                param("soDaMinhaFaculdade", "true")
+            }.andExpect {
+                status { isForbidden() }
+                jsonPath("$.codigo") { value("FACULDADE_NAO_VERIFICADA") }
+            }
     }
 
     @Test
@@ -326,7 +329,10 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
             param("data", data)
         }
 
-    private fun inserirMotorista(nome: String, email: String = "ana@email.com"): Long =
+    private fun inserirMotorista(
+        nome: String,
+        email: String = "ana@email.com",
+    ): Long =
         jdbcTemplate.queryForObject(
             """
             insert into usuarios (nome, email, senha_hash, termos_aceitos_em)
@@ -393,7 +399,11 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
             email,
             dominio,
             faculdadeId,
-            MessageDigest.getInstance("SHA-256").digest(sufixoHash.toByteArray()).joinToString("") { "%02x".format(it) },
+            MessageDigest
+                .getInstance(
+                    "SHA-256",
+                ).digest(sufixoHash.toByteArray())
+                .joinToString("") { "%02x".format(it) },
             Timestamp.from(relogio.instant().plusSeconds(86_400)),
             Timestamp.from(relogio.instant()),
             Timestamp.from(relogio.instant()),

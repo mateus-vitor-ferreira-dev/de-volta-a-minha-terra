@@ -27,8 +27,7 @@ class VerificacaoUniversitariaService(
     @Value("\${app.url-publica}") private val urlPublica: String,
 ) {
     @Transactional(readOnly = true)
-    fun listarFaculdades(): List<FaculdadeResposta> =
-        verificacaoRepository.listarFaculdadesComDominio()
+    fun listarFaculdades(): List<FaculdadeResposta> = verificacaoRepository.listarFaculdadesComDominio()
 
     @Transactional
     fun solicitar(
@@ -38,13 +37,14 @@ class VerificacaoUniversitariaService(
         val email = entrada.emailInstitucional.trim().lowercase()
         val dominio = email.substringAfterLast('@', "")
         val faculdadeId = requireNotNull(entrada.faculdadeId)
-        val faculdadeDoDominio = verificacaoRepository.buscarFaculdadeDoDominio(dominio)
-            ?: throw ErroDeNegocio(
-                HttpStatus.UNPROCESSABLE_CONTENT,
-                "DOMINIO_INSTITUCIONAL_NAO_ACEITO",
-                "Esse domínio de e-mail não está habilitado para verificação universitária",
-                mapOf("emailInstitucional" to "Use um e-mail de uma instituição aceita"),
-            )
+        val faculdadeDoDominio =
+            verificacaoRepository.buscarFaculdadeDoDominio(dominio)
+                ?: throw ErroDeNegocio(
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    "DOMINIO_INSTITUCIONAL_NAO_ACEITO",
+                    "Esse domínio de e-mail não está habilitado para verificação universitária",
+                    mapOf("emailInstitucional" to "Use um e-mail de uma instituição aceita"),
+                )
         if (faculdadeDoDominio != faculdadeId) {
             throw ErroDeNegocio(
                 HttpStatus.BAD_REQUEST,
