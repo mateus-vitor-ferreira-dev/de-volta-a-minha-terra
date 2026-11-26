@@ -27,7 +27,8 @@ class VerificacaoUniversitariaService(
     @Value("\${app.url-publica}") private val urlPublica: String,
 ) {
     @Transactional(readOnly = true)
-    fun listarFaculdades(): List<FaculdadeResposta> = verificacaoRepository.listarFaculdadesComDominio()
+    fun buscarFaculdades(busca: String): List<FaculdadeResposta> =
+        verificacaoRepository.buscarFaculdades(busca, LIMITE_DE_FACULDADES)
 
     @Transactional
     fun solicitar(
@@ -37,21 +38,27 @@ class VerificacaoUniversitariaService(
         val email = entrada.emailInstitucional.trim().lowercase()
         val dominio = email.substringAfterLast('@', "")
         val faculdadeId = requireNotNull(entrada.faculdadeId)
-        val faculdadeDoDominio =
-            verificacaoRepository.buscarFaculdadeDoDominio(dominio)
-                ?: throw ErroDeNegocio(
+        val faculdadeDoDominio = verificacaoRepository.buscarFaculdadeDoDominio(dominio)
+        if (faculdadeDoDominio != null) {
+            if (faculdadeDoDominio != faculdadeId) throw faculdadeNaoCorresponde()
+        } else {
+            if (!verificacaoRepository.faculdadeExiste(faculdadeId)) {
+                throw ErroDeNegocio(
+                    HttpStatus.BAD_REQUEST,
+                    "DADOS_INVALIDOS",
+                    "Faculdade não encontrada",
+                    mapOf("faculdadeId" to "Escolha sua faculdade na lista"),
+                )
+            }
+            if (verificacaoRepository.faculdadeTemDominioCadastrado(faculdadeId)) throw faculdadeNaoCorresponde()
+            if (!dominioInstitucional(dominio)) {
+                throw ErroDeNegocio(
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     "DOMINIO_INSTITUCIONAL_NAO_ACEITO",
-                    "Esse domínio de e-mail não está habilitado para verificação universitária",
-                    mapOf("emailInstitucional" to "Use um e-mail de uma instituição aceita"),
+                    "Use o e-mail da sua instituição, terminado em .br. E-mails pessoais não valem",
+                    mapOf("emailInstitucional" to "Use o e-mail da sua instituição"),
                 )
-        if (faculdadeDoDominio != faculdadeId) {
-            throw ErroDeNegocio(
-                HttpStatus.BAD_REQUEST,
-                "FACULDADE_NAO_CORRESPONDE_AO_DOMINIO",
-                "A faculdade selecionada não corresponde ao domínio do e-mail",
-                mapOf("faculdadeId" to "Escolha a faculdade correspondente ao seu e-mail"),
-            )
+            }
         }
         if (verificacaoRepository.buscarSelo(usuarioId) != null) {
             throw ErroDeNegocio(
@@ -148,6 +155,21 @@ class VerificacaoUniversitariaService(
             .digest(token.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
 
+    private fun faculdadeNaoCorresponde() =
+        ErroDeNegocio(
+            HttpStatus.BAD_REQUEST,
+            "FACULDADE_NAO_CORRESPONDE_AO_DOMINIO",
+            "A faculdade selecionada não corresponde ao domínio do e-mail",
+            mapOf("faculdadeId" to "Escolha a faculdade correspondente ao seu e-mail"),
+        )
+
+    /** E-mail de instituição brasileira: domínio .br que não seja de um provedor de e-mail pessoal. */
+    private fun dominioInstitucional(dominio: String): Boolean =
+        dominio.endsWith(".br") &&
+            !dominio.startsWith(".") &&
+            dominio.length > ".br".length &&
+            PROVEDORES_PESSOAIS.none { dominio == it || dominio.endsWith(".$it") }
+
     private fun tokenInvalido() =
         ErroDeNegocio(
             HttpStatus.BAD_REQUEST,
@@ -161,5 +183,33 @@ class VerificacaoUniversitariaService(
         const val TAMANHO_MAXIMO_DO_TOKEN = 128
         val VALIDADE_DO_TOKEN: Duration = Duration.ofHours(24)
         val GERADOR_DE_TOKEN = SecureRandom()
+        const val LIMITE_DE_FACULDADES = 50
+
+        /** Provedores brasileiros de e-mail pessoal: o domínio deles não identifica uma instituição. */
+        val PROVEDORES_PESSOAIS =
+            setOf(
+                "bol.com.br",
+                "uol.com.br",
+                "terra.com.br",
+                "ig.com.br",
+                "yahoo.com.br",
+                "hotmail.com.br",
+                "outlook.com.br",
+                "live.com.br",
+                "msn.com.br",
+                "gmail.com.br",
+                "oi.com.br",
+                "zipmail.com.br",
+                "r7.com.br",
+                "globo.com.br",
+                "globomail.com.br",
+                "superig.com.br",
+                "pop.com.br",
+                "click21.com.br",
+                "itelefonica.com.br",
+                "veloxmail.com.br",
+                "email.com.br",
+                "mail.com.br",
+            )
     }
 }

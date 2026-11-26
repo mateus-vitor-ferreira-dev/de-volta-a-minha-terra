@@ -16,7 +16,7 @@ class VerificacaoUniversitariaControllerTest : TesteDeApi() {
     private lateinit var jdbcTemplate: JdbcTemplate
 
     @Test
-    fun `recusa dominio nao cadastrado e nao cria verificacao nem email`() {
+    fun `recusa e-mail pessoal e nao cria verificacao nem email`() {
         val sessao = cadastrar(email = "aluna@email.com").cookieDeSessao()
 
         mockMvc
@@ -24,7 +24,7 @@ class VerificacaoUniversitariaControllerTest : TesteDeApi() {
                 comCsrf()
                 cookie(sessao)
                 contentType = MediaType.APPLICATION_JSON
-                content = solicitacao("aluna@nao-aceito.edu.br")
+                content = solicitacao("aluna@bol.com.br", OUTRA_FACULDADE)
             }.andExpect {
                 status { isUnprocessableContent() }
                 jsonPath("$.codigo") { value("DOMINIO_INSTITUCIONAL_NAO_ACEITO") }
@@ -159,6 +159,78 @@ class VerificacaoUniversitariaControllerTest : TesteDeApi() {
     }
 
     @Test
+    fun `aceita subdominio da faculdade cadastrada`() {
+        val sessao = cadastrar(email = "aluna@email.com").cookieDeSessao()
+
+        mockMvc
+            .post("/api/verificacoes-universitarias") {
+                comCsrf()
+                cookie(sessao)
+                contentType = MediaType.APPLICATION_JSON
+                content = solicitacao("aluna@estudante.ufla.br")
+            }.andExpect { status { isAccepted() } }
+    }
+
+    @Test
+    fun `recusa dominio de outra instituicao para faculdade com dominio cadastrado`() {
+        val sessao = cadastrar(email = "aluna@email.com").cookieDeSessao()
+
+        mockMvc
+            .post("/api/verificacoes-universitarias") {
+                comCsrf()
+                cookie(sessao)
+                contentType = MediaType.APPLICATION_JSON
+                content = solicitacao("aluna@outra.edu.br")
+            }.andExpect {
+                status { isBadRequest() }
+                jsonPath("$.codigo") { value("FACULDADE_NAO_CORRESPONDE_AO_DOMINIO") }
+            }
+    }
+
+    @Test
+    fun `faculdade sem dominio cadastrado aceita e-mail br e liga o dominio na confirmacao`() {
+        val sessao = cadastrar(email = "aluna@email.com").cookieDeSessao()
+
+        mockMvc
+            .post("/api/verificacoes-universitarias") {
+                comCsrf()
+                cookie(sessao)
+                contentType = MediaType.APPLICATION_JSON
+                content = solicitacao("aluna@ufmt.br", OUTRA_FACULDADE)
+            }.andExpect { status { isAccepted() } }
+
+        val corpo = jdbcTemplate.queryForObject("select corpo_texto from emails_pendentes", String::class.java)!!
+        val token = Regex("token=([A-Za-z0-9_-]+)").find(corpo)!!.groupValues[1]
+        mockMvc
+            .post("/api/verificacoes-universitarias/confirmacao") {
+                comCsrf()
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"token":"$token"}"""
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.faculdadeId") { value(OUTRA_FACULDADE) }
+            }
+
+        assertEquals(
+            OUTRA_FACULDADE,
+            jdbcTemplate.queryForObject(
+                "select faculdade_id from dominios_institucionais where dominio = 'ufmt.br'",
+                Long::class.java,
+            ),
+        )
+    }
+
+    @Test
+    fun `busca entre todas as faculdades pelo nome ou sigla`() {
+        mockMvc
+            .get("/api/verificacoes-universitarias/faculdades?busca=ufmt")
+            .andExpect {
+                status { isOk() }
+                jsonPath("$[0].id") { value(OUTRA_FACULDADE) }
+            }
+    }
+
+    @Test
     fun `lista publicamente faculdades com dominios habilitados`() {
         val resposta =
             mockMvc
@@ -168,6 +240,11 @@ class VerificacaoUniversitariaControllerTest : TesteDeApi() {
                 .response.contentAsString
 
         assertEquals(true, Regex("\"id\"\\s*:\\s*${faculdadeUflaId()}").containsMatchIn(resposta))
+    }
+
+    private companion object {
+        /** Universidade Federal de Mato Grosso, sem domínio cadastrado. */
+        const val OUTRA_FACULDADE = 1L
     }
 
     private fun faculdadeUflaId(): Long =
