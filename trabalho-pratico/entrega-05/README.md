@@ -2,6 +2,14 @@
 
 Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documentos da E5 conforme ficam prontos.
 
+## Análise de viabilidade (item 11 do pacote · seções 21 a 24 do relatório)
+
+| Documento | O que tem |
+|---|---|
+| [`analise-de-viabilidade.md`](analise-de-viabilidade.md) | Viabilidade mercadológica (TAM/SAM/SOM, concorrência e adoção), técnica (arquitetura e release `v1.0.0`), operacional (autoatendimento, papéis da equipe, suporte e moderação) e financeira inicial (custos, break-even de 27 passageiros e cenários) |
+
+- Tarefa: [#46](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/46) (Responsável: Gabriel Luis Moreira Cantanhede · [@gabrlcant](https://github.com/gabrlcant))
+
 ## Privacidade e LGPD (item 17 do pacote · seções 33 e 40 do relatório)
 
 | Documento | O que tem |
