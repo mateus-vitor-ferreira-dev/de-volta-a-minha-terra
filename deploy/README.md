@@ -50,7 +50,7 @@ jdbc:postgresql://<host-interno>:5432/<banco>
 
 | Campo | Valor |
 |---|---|
-| Branch | `main` (desde a release `v1.0.0`) |
+| Branch | `develop` até a release `v1.0.1`; depois, `main` (troque junto a condição do job `deploy` no CI) |
 | Build Pack | **Dockerfile**, com o `Dockerfile` da raiz (`/`) |
 | Ports Exposes | `8080` |
 | Domains | `https://<subdomínio>`, de um domínio que a rede da UFLA não bloqueie (veja o aviso acima) |
@@ -126,7 +126,7 @@ Sem essas variáveis o app funciona normalmente e só deixa a fila parada; nenhu
 
 ## 4. Ligar o deploy pelo CI
 
-O job `deploy` do [`ci.yml`](../.github/workflows/ci.yml) roda em todo push na `main` com os três jobs verdes. Ele chama [`coolify/sobe-para-coolify.sh`](coolify/sobe-para-coolify.sh), que pede o deploy pela API do Coolify e espera o desfecho, e depois confere de fora que produção responde com **este** commit.
+O job `deploy` do [`ci.yml`](../.github/workflows/ci.yml) roda em todo push na `develop` com os três jobs verdes (na `main`, a partir da release v1.0.1). Ele chama [`coolify/sobe-para-coolify.sh`](coolify/sobe-para-coolify.sh), que pede o deploy pela API do Coolify e espera o desfecho, e depois confere de fora que produção responde com **este** commit.
 
 No GitHub, em **Settings → Secrets and variables → Actions**:
 

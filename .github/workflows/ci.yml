@@ -75,14 +75,15 @@ jobs:
   # acima passam. O auto-deploy do Coolify fica desligado de propósito: ele
   # subiria todo push sem esperar os testes.
   #
-  # Publica a partir da `main`, que só recebe releases vindas da `develop`.
+  # Publica a partir da `develop` até a release v1.0.1, que sai depois do vídeo do pitch;
+  # depois, da `main`: troque aqui e o branch da aplicação no Coolify, juntos.
   # Enquanto a variável COOLIFY_APP_UUID não estiver definida no repositório,
   # o job é pulado.
   deploy:
     name: Deploy no Coolify
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     needs: [backend, frontend, imagem]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.COOLIFY_APP_UUID != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.COOLIFY_APP_UUID != ''
 
     # Teto do job inteiro. O script tem o próprio limite, menor, para falhar
     # com mensagem em vez de ser cortado pelo runner.
