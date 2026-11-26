@@ -2,6 +2,29 @@
 
 Mudanças do De volta à minha terra por versão. As versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] — 26/11/2026
+
+Ajustes do teste manual em produção. A partir desta versão, produção é publicada a partir da `main`.
+
+### Corrigido
+
+- Verificação universitária aceita subdomínios, como `estudante.ufla.br`, e qualquer faculdade do e-MEC: a de domínio cadastrado só aceita os domínios dela, e as outras aceitam e-mail `.br` que não seja de provedor pessoal. O filtro "Só da minha faculdade" compara a faculdade, e não o domínio.
+- Viagem recorrente começa na data da 1ª viagem escolhida, e a quinzenal conta as semanas a partir dela.
+- E-mails saem por SMTP com STARTTLS, e o remetente aceita "Nome <endereço>". A falha de envio registra o código SMTP.
+
+### Alterado
+
+- Chave Pix com o tipo escolhido antes (CPF, CNPJ, celular, e-mail ou chave aleatória), máscara de cada tipo e conferência no servidor, inclusive dos dígitos verificadores.
+- WhatsApp com máscara enquanto a pessoa digita.
+- Cidade natal e cidade de estudo podem ser a mesma; nesse caso, a Minha rota leva para a busca.
+- A busca de faculdade diz quantas encontrou, ou que não encontrou nenhuma.
+- Horário da viagem recorrente sem os segundos.
+
+### Adicionado
+
+- Scripts para criar e apagar dados de demonstração em produção (`deploy/demonstracao/`).
+- Slides e roteiro do pitch (`trabalho-pratico/entrega-05/pitch/`).
+
 ## [1.0.0] — 26/11/2026
 
 Primeira versão estável do MVP, entregue na Entrega 5 da disciplina. Produção: <https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io>.
@@ -33,4 +56,5 @@ Primeira versão estável do MVP, entregue na Entrega 5 da disciplina. Produçã
 - CI com lint, testes e build do backend e do frontend, e deploy automático no Coolify depois que tudo passa, conferindo que produção serve o commit publicado.
 - Banco PostgreSQL com backup diário.
 
+[1.0.1]: https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/releases/tag/v1.0.1
 [1.0.0]: https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/releases/tag/v1.0.0

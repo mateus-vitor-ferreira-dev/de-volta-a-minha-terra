@@ -526,7 +526,7 @@ curl -i http://localhost:5173/api/viagens
 
 Uma imagem Docker só leva o front e a API ([ADR 0005](docs/adr/0005-imagem-unica-sem-vercel.md)): o Spring Boot serve o build do Vue, então não há proxy nem plataforma específica.
 
-**Produção roda no Coolify, num VPS da Hetzner** ([ADR 0006](docs/adr/0006-producao-no-coolify-da-hetzner.md)). Ninguém publica à mão: todo push na `develop` com o CI verde dispara o job `deploy`, que pede o deploy ao Coolify, espera o desfecho e confere que produção responde com o commit do push:
+**Produção roda no Coolify, num VPS da Hetzner** ([ADR 0006](docs/adr/0006-producao-no-coolify-da-hetzner.md)). Ninguém publica à mão: todo push na `main` com o CI verde dispara o job `deploy`, que pede o deploy ao Coolify, espera o desfecho e confere que produção responde com o commit do push:
 
 ```bash
 curl https://SEU-DOMINIO/actuator/health   # {"status":"UP"}

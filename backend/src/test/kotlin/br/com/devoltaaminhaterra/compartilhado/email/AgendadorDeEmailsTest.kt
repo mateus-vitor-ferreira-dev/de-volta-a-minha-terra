@@ -40,6 +40,21 @@ class AgendadorDeEmailsTest : TesteDeApi() {
     }
 
     @Test
+    fun `remetente com nome, como Nome mais endereco, vale como endereco e nome`() {
+        enfileirar("bruno@email.com")
+
+        agendador(remetente = "Carona da UFLA <avisos@devolta.app>").enviarPendentes()
+
+        assertEquals(
+            InternetAddress("avisos@devolta.app", "Carona da UFLA"),
+            provedor.enviados
+                .single()
+                .from
+                .single(),
+        )
+    }
+
+    @Test
     fun `falha do provedor deixa o e-mail na fila para tentar de novo, sem guardar a mensagem do servidor`() {
         provedor.falhar = true
         enfileirar("bruno@email.com")

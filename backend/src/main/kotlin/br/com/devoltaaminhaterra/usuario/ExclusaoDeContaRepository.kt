@@ -86,7 +86,7 @@ class ExclusaoDeContaRepository(
                     nome = 'Conta excluída',
                     email = 'excluida-' || id || '@conta-excluida.invalid',
                     senha_hash = 'conta-excluida',
-                    whatsapp = null, foto_url = null, chave_pix = null, curso = null,
+                    whatsapp = null, foto_url = null, chave_pix = null, tipo_chave_pix = null, curso = null,
                     consumo_km_por_litro = null, cidade_natal_id = null, cidade_estudo_id = null,
                     removido_em = :agora, atualizado_em = :agora
                 where id = :id

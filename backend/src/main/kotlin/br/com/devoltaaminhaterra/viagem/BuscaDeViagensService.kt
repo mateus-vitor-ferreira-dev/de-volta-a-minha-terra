@@ -48,7 +48,7 @@ class BuscaDeViagensService(
         }
 
         val agora = Instant.now(relogio)
-        val dominioInstitucional =
+        val faculdadeVerificada =
             if (soDaMinhaFaculdade) {
                 val id =
                     usuarioId ?: throw ErroDeNegocio(
@@ -56,7 +56,7 @@ class BuscaDeViagensService(
                         "NAO_AUTENTICADO",
                         "Entre na sua conta para filtrar pela faculdade",
                     )
-                verificacaoUniversitariaRepository.buscarDominioVerificado(id)
+                verificacaoUniversitariaRepository.buscarFaculdadeVerificada(id)
                     ?: throw ErroDeNegocio(
                         HttpStatus.FORBIDDEN,
                         "FACULDADE_NAO_VERIFICADA",
@@ -72,7 +72,7 @@ class BuscaDeViagensService(
                 dia,
                 dia,
                 agora,
-                dominioInstitucional = dominioInstitucional,
+                faculdadeVerificada = faculdadeVerificada,
             )
         // Só procura nas datas próximas quando o dia está vazio; o repositório exclui o dia pedido.
         val datasProximas =
@@ -84,7 +84,7 @@ class BuscaDeViagensService(
                     dia.plusDays(DIAS_PROXIMOS),
                     agora,
                     excluirDia = dia,
-                    dominioInstitucional = dominioInstitucional,
+                    faculdadeVerificada = faculdadeVerificada,
                 )
             } else {
                 emptyList()
@@ -107,7 +107,7 @@ class BuscaDeViagensService(
         ultimoDia: LocalDate,
         agora: Instant,
         excluirDia: LocalDate? = null,
-        dominioInstitucional: String? = null,
+        faculdadeVerificada: Long? = null,
     ): List<ViagemEncontrada> =
         buscaDeViagensRepository.buscarComVagas(
             origemCidadeId,
@@ -116,7 +116,7 @@ class BuscaDeViagensService(
             fim = HorarioDeBrasilia.paraInstante(ultimoDia.plusDays(1), LocalTime.MIDNIGHT),
             agora = agora,
             excluirDia = excluirDia,
-            dominioInstitucional = dominioInstitucional,
+            faculdadeVerificada = faculdadeVerificada,
         )
 
     /** `campo` é "origem" ou "destino", o nome do parâmetro e da chave em `campos`. */

@@ -59,6 +59,8 @@ export interface ViagemRecorrente {
   origem: CidadeResumo
   destino: CidadeResumo
   diaDaSemana: number
+  /** Primeira data das ocorrências, "AAAA-MM-DD" */
+  dataInicio: string
   horarioSaida: string
   frequencia: FrequenciaRecorrencia
   vagasTotal: number
@@ -73,6 +75,8 @@ export interface AnunciarViagemRecorrenteEntrada {
   origemCidadeId: number
   destinoCidadeId: number
   diaDaSemana: number
+  /** Primeira viagem, "AAAA-MM-DD": as ocorrências começam nela */
+  dataInicio: string
   horarioSaida: string
   frequencia: FrequenciaRecorrencia
   vagasTotal: number

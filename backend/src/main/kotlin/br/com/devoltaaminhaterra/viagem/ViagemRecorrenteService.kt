@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
@@ -60,6 +61,11 @@ class ViagemRecorrenteService(
         if (destinoCidadeId !in cidadesExistentes) erros["destinoCidadeId"] = "Cidade de destino não encontrada"
         if (origemCidadeId == destinoCidadeId) erros["destinoCidadeId"] = "O destino precisa ser diferente da origem"
 
+        val hoje = HorarioDeBrasilia.hoje(agora)
+        val dataInicio = entrada.dataInicio ?: hoje
+        if (dataInicio.isBefore(hoje)) erros["dataInicio"] = "A primeira viagem não pode ser no passado"
+        val diaDaSemana = entrada.dataInicio?.dayOfWeek?.value ?: entrada.diaDaSemana!!
+
         if (temDivisaoDeCustos && precoCentavos <= 0) {
             erros["precoCentavos"] = "Informe o valor por passageiro"
         }
@@ -92,7 +98,8 @@ class ViagemRecorrenteService(
                     motoristaId = motoristaId,
                     origemCidadeId = origemCidadeId,
                     destinoCidadeId = destinoCidadeId,
-                    diaDaSemana = entrada.diaDaSemana!!,
+                    diaDaSemana = diaDaSemana,
+                    dataInicio = dataInicio,
                     horarioSaida = entrada.horarioSaida!!,
                     frequencia = entrada.frequencia!!,
                     vagasTotal = entrada.vagasTotal!!.toShort(),
@@ -302,7 +309,7 @@ class ViagemRecorrenteService(
                 diaDaSemana = recorrente.diaDaSemana,
                 horarioSaida = recorrente.horarioSaida,
                 frequencia = recorrente.frequencia,
-                criadoEm = recorrente.criadoEm,
+                dataInicio = recorrente.dataInicio,
                 agora = agora,
             )
 
@@ -351,21 +358,21 @@ class ViagemRecorrenteService(
         diaDaSemana: Int,
         horarioSaida: LocalTime,
         frequencia: FrequenciaRecorrencia,
-        criadoEm: Instant,
+        dataInicio: LocalDate,
         agora: Instant,
     ): List<Instant> {
         val hojeBrasilia = HorarioDeBrasilia.hoje(agora)
         val horaBrasilia = agora.atZone(HorarioDeBrasilia.FUSO).toLocalTime()
-        val dataCriacao = HorarioDeBrasilia.hoje(criadoEm)
 
         val datas = mutableListOf<Instant>()
         for (offset in 0L..27L) {
             val dataCandidata = hojeBrasilia.plusDays(offset)
             if (dataCandidata.dayOfWeek.value != diaDaSemana) continue
+            if (dataCandidata.isBefore(dataInicio)) continue
             if (dataCandidata.isEqual(hojeBrasilia) && !horarioSaida.isAfter(horaBrasilia)) continue
 
             if (frequencia == FrequenciaRecorrencia.QUINZENAL) {
-                val semanas = ChronoUnit.WEEKS.between(dataCriacao, dataCandidata)
+                val semanas = ChronoUnit.WEEKS.between(dataInicio, dataCandidata)
                 if (semanas % 2 != 0L) continue
             }
 
@@ -424,6 +431,7 @@ class ViagemRecorrenteService(
             origem = origem,
             destino = destino,
             diaDaSemana = recorrente.diaDaSemana,
+            dataInicio = recorrente.dataInicio,
             horarioSaida = recorrente.horarioSaida,
             frequencia = recorrente.frequencia,
             vagasTotal = recorrente.vagasTotal,

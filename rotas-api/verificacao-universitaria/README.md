@@ -2,14 +2,17 @@
 
 Solicitação por e-mail institucional, confirmação por link de uso único e selo público de estudante
 (RF09). O estado fica nas tabelas `dominios_institucionais` e `verificacoes_universitarias`,
-criadas pelas migrations V015 e V016. Os domínios habilitados atualmente são `ufla.br` e `usp.br`.
+criadas pelas migrations V015, V016 e V018. A equipe cadastrou os domínios `ufla.br` e `usp.br`; as
+demais faculdades do e-MEC também podem ser verificadas, pela regra descrita abaixo.
 
 O token tem validade de 24 horas e é armazenado somente como hash. A confirmação não exige sessão:
 o link enviado ao e-mail é a prova de acesso à caixa institucional.
 
 ## GET `/api/verificacoes-universitarias/faculdades`
 
-Lista as faculdades com pelo menos um domínio habilitado. Pública.
+Pública. Sem `busca`, sugere as faculdades com domínio cadastrado pela equipe. Com `?busca=` (até 60
+letras), procura pelo nome ou pela sigla entre todas as faculdades do e-MEC, sem diferenciar acento,
+e devolve até 50.
 
 ```json
 [
@@ -29,8 +32,16 @@ Solicita confirmação. Exige sessão e CSRF.
 }
 ```
 
-O domínio deve estar habilitado e corresponder à faculdade selecionada. Se válido, a API grava a
-solicitação pendente e coloca o e-mail na fila de saída.
+Regra do domínio do e-mail:
+
+- **Domínio cadastrado, inclusive subdomínio** (`estudante.ufla.br` vale como `ufla.br`): precisa
+  corresponder à faculdade escolhida (`FACULDADE_NAO_CORRESPONDE_AO_DOMINIO`).
+- **Faculdade com domínio cadastrado pela equipe:** só os domínios dela valem.
+- **Demais faculdades:** vale qualquer domínio `.br` que não seja de provedor de e-mail pessoal (BOL,
+  UOL, Terra, Yahoo, Hotmail…); senão, `DOMINIO_INSTITUCIONAL_NAO_ACEITO`. Na confirmação, o domínio
+  fica ligado à faculdade, e os próximos e-mails dele só valem para ela.
+
+Se válido, a API grava a solicitação pendente e coloca o e-mail na fila de saída.
 
 **202 Accepted**
 

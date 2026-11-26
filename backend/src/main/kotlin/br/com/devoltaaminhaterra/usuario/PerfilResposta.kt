@@ -19,6 +19,8 @@ data class PerfilResposta(
     /** Com a cidade natal, forma a rota que o início mostra */
     val cidadeEstudo: CidadeResposta?,
     val chavePix: String?,
+    /** `null` em chave antiga, gravada antes de o perfil pedir o tipo */
+    val tipoChavePix: TipoChavePix?,
     /** Km por litro do carro; preenche a calculadora de divisão de custos ao anunciar */
     val consumoKmPorLitro: BigDecimal?,
     val verificacaoUniversitaria: SeloUniversitario?,
@@ -39,6 +41,7 @@ data class PerfilResposta(
             cidadeNatal = cidadeNatal,
             cidadeEstudo = cidadeEstudo,
             chavePix = usuario.chavePix,
+            tipoChavePix = usuario.tipoChavePix,
             consumoKmPorLitro = usuario.consumoKmPorLitro,
             verificacaoUniversitaria = verificacaoUniversitaria,
         )

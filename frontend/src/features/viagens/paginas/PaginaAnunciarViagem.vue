@@ -185,6 +185,7 @@ async function publicar() {
         origemCidadeId: formulario.origem!.id,
         destinoCidadeId: formulario.destino!.id,
         diaDaSemana,
+        dataInicio: formulario.data,
         horarioSaida: formulario.hora,
         frequencia: formulario.frequencia,
         vagasTotal: formulario.vagasTotal,

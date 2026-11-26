@@ -100,7 +100,10 @@ onMounted(carregar)
           <p class="font-extrabold text-[1rem]">{{ rec.origem.nome }} → {{ rec.destino.nome }}</p>
           <p class="text-[0.875rem] text-apoio font-medium">
             {{ NOMES_DIAS[rec.diaDaSemana] ?? `Dia ${rec.diaDaSemana}` }} às
-            {{ rec.horarioSaida }} • {{ rec.vagasTotal }} vagas
+            {{ rec.horarioSaida.slice(0, 5) }} • {{ rec.vagasTotal }} vagas
+            <template v-if="rec.dataInicio">
+              • a partir de {{ rec.dataInicio.split('-').reverse().slice(0, 2).join('/') }}
+            </template>
           </p>
           <p v-if="rec.pontoDeEncontro" class="text-xs text-apoio">
             Encontro: {{ rec.pontoDeEncontro }}

@@ -92,7 +92,19 @@ class UsuarioService(
         if (entrada.foiInformado("fotoUrl")) usuario.fotoUrl = textoOuNulo(entrada.fotoUrl)
         if (entrada.foiInformado("whatsapp")) usuario.whatsapp = textoOuNulo(entrada.whatsapp)
         if (entrada.foiInformado("curso")) usuario.curso = textoOuNulo(entrada.curso)
-        if (entrada.foiInformado("chavePix")) usuario.chavePix = textoOuNulo(entrada.chavePix)
+        if (entrada.foiInformado("chavePix")) {
+            val chave = textoOuNulo(entrada.chavePix)
+            if (chave == null) {
+                usuario.chavePix = null
+                usuario.tipoChavePix = null
+            } else {
+                val tipo =
+                    entrada.tipoChavePix ?: throw campoInvalido("tipoChavePix", "Escolha o tipo da chave Pix")
+                usuario.chavePix =
+                    ChavePix.normalizar(tipo, chave) ?: throw campoInvalido("chavePix", ChavePix.mensagemDeErro(tipo))
+                usuario.tipoChavePix = tipo
+            }
+        }
         if (entrada.foiInformado("consumoKmPorLitro")) usuario.consumoKmPorLitro = entrada.consumoKmPorLitro
         if (entrada.foiInformado("cidadeNatalId")) {
             val cidadeNatalId = entrada.cidadeNatalId
@@ -111,10 +123,6 @@ class UsuarioService(
                 throw campoInvalido("cidadeEstudoId", "Cidade não encontrada. Escolha uma cidade da lista")
             }
             usuario.cidadeEstudoId = cidadeEstudoId
-        }
-        // A rota liga duas cidades: a mesma nas duas pontas não mostraria viagem nenhuma
-        if (usuario.cidadeEstudoId != null && usuario.cidadeEstudoId == usuario.cidadeNatalId) {
-            throw campoInvalido("cidadeEstudoId", "A cidade onde você estuda precisa ser diferente da natal")
         }
         usuario.atualizadoEm = Instant.now(relogio)
 

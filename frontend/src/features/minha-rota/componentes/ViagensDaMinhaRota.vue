@@ -17,6 +17,10 @@ const rota = ref<MinhaRota | null>(null)
 const falhou = ref(false)
 
 const rotaCompleta = computed(() => Boolean(rota.value?.cidadeNatal && rota.value?.cidadeEstudo))
+/** Mora e estuda na mesma cidade: não há rota entre as duas, as caronas dela ficam na busca */
+const mesmaCidade = computed(
+  () => rotaCompleta.value && rota.value?.cidadeNatal?.id === rota.value?.cidadeEstudo?.id,
+)
 
 const sentidos = computed(() => {
   const r = rota.value
@@ -92,6 +96,15 @@ onMounted(async () => {
         duas cidades, nos dois sentidos.
       </p>
       <RouterLink :to="{ name: 'perfil' }" class="link-de-texto">Cadastrar minha rota</RouterLink>
+    </div>
+
+    <div
+      v-else-if="mesmaCidade"
+      class="grid gap-2 rounded-cartao border-2 border-dashed border-linha bg-superficie p-5"
+    >
+      <p class="font-extrabold">Você mora e estuda em {{ rota.cidadeNatal?.nome }}</p>
+      <p class="text-apoio">Para achar carona para outra cidade, use a busca.</p>
+      <RouterLink :to="{ name: 'buscar' }" class="link-de-texto">Buscar carona</RouterLink>
     </div>
 
     <template v-else>

@@ -50,7 +50,7 @@ jdbc:postgresql://<host-interno>:5432/<banco>
 
 | Campo | Valor |
 |---|---|
-| Branch | `develop` até a release `v1.0.0`; depois, `main` |
+| Branch | `main` (desde a release `v1.0.0`) |
 | Build Pack | **Dockerfile**, com o `Dockerfile` da raiz (`/`) |
 | Ports Exposes | `8080` |
 | Domains | `https://<subdomínio>`, de um domínio que a rede da UFLA não bloqueie (veja o aviso acima) |
@@ -70,7 +70,7 @@ jdbc:postgresql://<host-interno>:5432/<banco>
 
 O Flyway aplica as migrations na subida, então não há comando de pré-deploy.
 
-**E-mails (opcional):** `EMAIL_REMETENTE`, `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` e `SPRING_MAIL_PASSWORD` (na Resend: `smtp.resend.com`, `587`, `resend` e a chave da API). Com subdomínio próprio, dá para verificar o domínio na Resend com SPF e DKIM, o que o `sslip.io` não permitia. Sem essas variáveis, o app funciona e não envia nada.
+**E-mails (opcional):** `EMAIL_REMETENTE`, `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` e `SPRING_MAIL_PASSWORD`, de qualquer provedor SMTP na porta 587 (o app liga o STARTTLS). Hoje o envio sai por uma conta do Gmail; a Resend é a alternativa com domínio próprio. As duas estão na seção [E-mail](#e-mail). Sem essas variáveis, o app funciona e não envia nada.
 
 ## 3. Domínio
 
@@ -78,7 +78,32 @@ No Cloudflare da `digitalcodexa.com`, o registro `A` de `devolta` aponta para `4
 
 Na aplicação, **Domains** é uma lista, um domínio por linha: o protocolo fica num seletor à parte, e o campo **Domain** leva só o nome, sem `https://` e sem vírgula. Use **+ Add Domain** com `https`, `devolta.digitalcodexa.com` e a porta `8080`, e mantenha a linha do `sslip.io`. Se o painel criar sozinho uma linha `www.`, apague: esse nome não existe no DNS. O domínio novo só passa a responder depois de um **Redeploy**, quando o Traefik pede o certificado.
 
-### E-mail (Resend)
+### E-mail
+
+O app envia por SMTP na porta 587, com STARTTLS (ligado no `application.yml`). Qualquer provedor serve: só as variáveis mudam.
+
+#### Gmail (o que está em uso)
+
+Não precisa de domínio nem de DNS. O remetente é a própria conta do Gmail, e o limite de cerca de 500 e-mails por dia sobra para o MVP.
+
+1. Na conta Google que vai enviar, em [Segurança](https://myaccount.google.com/security), ative a **Verificação em duas etapas**.
+2. Em [Senhas de app](https://myaccount.google.com/apppasswords), crie uma com o nome `devolta`. O Google mostra 16 letras **uma vez só**: copie sem os espaços.
+3. Na aplicação do Coolify, em **Environment Variables** (os valores não vão para o Git):
+
+   ```bash
+   EMAIL_REMETENTE=De volta à minha terra <conta@gmail.com>
+   SPRING_MAIL_HOST=smtp.gmail.com
+   SPRING_MAIL_PORT=587
+   SPRING_MAIL_USERNAME=conta@gmail.com
+   SPRING_MAIL_PASSWORD=<as 16 letras da senha de app>
+   ```
+
+   `EMAIL_REMETENTE` aceita só o endereço ou `Nome <endereço>`; o endereço precisa ser o mesmo de `SPRING_MAIL_USERNAME`, porque o Gmail troca qualquer outro pelo da conta. Marque `SPRING_MAIL_PASSWORD` como segredo e deixe as cinco como **Runtime**.
+4. Faça **Redeploy** da aplicação e o teste de ponta a ponta do passo 5 da Resend, abaixo.
+
+Se o Google bloquear o login (`535 Username and Password not accepted`), confira se a senha é a de app, e não a da conta, e se a verificação em duas etapas continua ativa. Trocar a senha da conta Google invalida as senhas de app.
+
+#### Resend (com domínio próprio)
 
 O envio de verdade depende de um **domínio verificado na Resend**: o `sslip.io` não permite criar os registros de DNS (SPF e DKIM) que o Gmail usa para confiar no remetente. O `devolta.digitalcodexa.com` permite, pelo Cloudflare.
 
@@ -101,7 +126,7 @@ Sem essas variáveis o app funciona normalmente e só deixa a fila parada; nenhu
 
 ## 4. Ligar o deploy pelo CI
 
-O job `deploy` do [`ci.yml`](../.github/workflows/ci.yml) roda em todo push na `develop` com os três jobs verdes. Ele chama [`coolify/sobe-para-coolify.sh`](coolify/sobe-para-coolify.sh), que pede o deploy pela API do Coolify e espera o desfecho, e depois confere de fora que produção responde com **este** commit.
+O job `deploy` do [`ci.yml`](../.github/workflows/ci.yml) roda em todo push na `main` com os três jobs verdes. Ele chama [`coolify/sobe-para-coolify.sh`](coolify/sobe-para-coolify.sh), que pede o deploy pela API do Coolify e espera o desfecho, e depois confere de fora que produção responde com **este** commit.
 
 No GitHub, em **Settings → Secrets and variables → Actions**:
 
