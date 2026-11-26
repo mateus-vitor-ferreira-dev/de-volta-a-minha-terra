@@ -27,7 +27,7 @@ class BuscaDeViagensRepository(
         fim: Instant,
         agora: Instant,
         excluirDia: LocalDate? = null,
-        dominioInstitucional: String? = null,
+        faculdadeVerificada: Long? = null,
     ): List<ViagemEncontrada> {
         val filtroDeExclusao =
             if (excluirDia != null) {
@@ -35,13 +35,13 @@ class BuscaDeViagensRepository(
             } else {
                 ""
             }
-        val filtroDeDominio =
-            if (dominioInstitucional != null) {
+        val filtroDeFaculdade =
+            if (faculdadeVerificada != null) {
                 """
                 and exists (
                     select 1 from verificacoes_universitarias filtro
                     where filtro.usuario_id = m.id and filtro.status = 'VERIFICADO'
-                      and filtro.dominio = :dominioInstitucional
+                      and filtro.faculdade_id = :faculdadeVerificada
                 )
                 """.trimIndent()
             } else {
@@ -75,7 +75,7 @@ class BuscaDeViagensRepository(
                       and $VAGAS_LIVRES > 0
                       and m.removido_em is null
                       $filtroDeExclusao
-                      $filtroDeDominio
+                      $filtroDeFaculdade
                     order by v.partida_em, v.id
                     """.trimIndent(),
                 ).param("origemCidadeId", origemCidadeId)
@@ -83,8 +83,8 @@ class BuscaDeViagensRepository(
                 .param("inicio", Timestamp.from(inicio))
                 .param("fim", Timestamp.from(fim))
                 .param("agora", Timestamp.from(agora))
-        if (dominioInstitucional != null) {
-            consulta.param("dominioInstitucional", dominioInstitucional)
+        if (faculdadeVerificada != null) {
+            consulta.param("faculdadeVerificada", faculdadeVerificada)
         }
         if (excluirDia != null) {
             consulta

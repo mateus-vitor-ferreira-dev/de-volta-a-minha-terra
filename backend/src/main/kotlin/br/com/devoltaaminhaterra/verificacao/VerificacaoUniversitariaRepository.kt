@@ -1,5 +1,7 @@
 package br.com.devoltaaminhaterra.verificacao
 
+import br.com.devoltaaminhaterra.compartilhado.texto.BuscaSemAcento
+import br.com.devoltaaminhaterra.compartilhado.texto.BuscaSemAcento.escaparLike
 import br.com.devoltaaminhaterra.faculdade.FaculdadeResposta
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
@@ -10,36 +12,89 @@ import java.time.Instant
 class VerificacaoUniversitariaRepository(
     private val jdbcClient: JdbcClient,
 ) {
-    fun listarFaculdadesComDominio(): List<FaculdadeResposta> =
-        jdbcClient
-            .sql(
+    /** Sem busca, sugere as faculdades com domínio cadastrado; com busca, procura entre todas do e-MEC. */
+    fun buscarFaculdades(
+        trecho: String,
+        limite: Int,
+    ): List<FaculdadeResposta> {
+        val sql =
+            if (trecho.isBlank()) {
                 """
                 select distinct f.id, f.nome, f.sigla
                 from dominios_institucionais d
                 join faculdades f on f.id = d.faculdade_id
+                where not d.confirmado_por_usuario
                 order by f.nome
-                """.trimIndent(),
-            ).query { linha, _ ->
+                limit :limite
+                """.trimIndent()
+            } else {
+                """
+                select f.id, f.nome, f.sigla
+                from faculdades f
+                where ${BuscaSemAcento.normalizarNoBanco("f.nome")} like :contem
+                   or ${BuscaSemAcento.normalizarNoBanco("coalesce(f.sigla, '')")} like :contem
+                order by
+                    ${BuscaSemAcento.normalizarNoBanco("coalesce(f.sigla, '')")} = :exato desc,
+                    f.nome
+                limit :limite
+                """.trimIndent()
+            }
+        val normalizado = BuscaSemAcento.normalizar(trecho.trim())
+        return jdbcClient
+            .sql(sql)
+            .param("contem", "%" + escaparLike(normalizado) + "%")
+            .param("exato", normalizado)
+            .param("limite", limite)
+            .query { linha, _ ->
                 FaculdadeResposta(linha.getLong("id"), linha.getString("nome"), linha.getString("sigla"))
             }.list()
+    }
 
+    /** A faculdade do domínio do e-mail, aceitando subdomínios: estudante.ufla.br cai em ufla.br. */
     fun buscarFaculdadeDoDominio(dominio: String): Long? =
         jdbcClient
-            .sql("select faculdade_id from dominios_institucionais where dominio = :dominio")
-            .param("dominio", dominio)
+            .sql(
+                """
+                select faculdade_id from dominios_institucionais
+                where :dominio = dominio or :dominio like '%.' || dominio
+                order by length(dominio) desc
+                limit 1
+                """.trimIndent(),
+            ).param("dominio", dominio)
             .query(Long::class.java)
             .optional()
             .orElse(null)
 
-    fun buscarDominioVerificado(usuarioId: Long): String? =
+    fun faculdadeExiste(faculdadeId: Long): Boolean =
+        jdbcClient
+            .sql("select exists(select 1 from faculdades where id = :id)")
+            .param("id", faculdadeId)
+            .query(Boolean::class.java)
+            .single()
+
+    /** Se a equipe cadastrou domínios para a faculdade, só eles valem para ela. */
+    fun faculdadeTemDominioCadastrado(faculdadeId: Long): Boolean =
         jdbcClient
             .sql(
                 """
-                select dominio from verificacoes_universitarias
+                select exists(
+                    select 1 from dominios_institucionais
+                    where faculdade_id = :id and not confirmado_por_usuario
+                )
+                """.trimIndent(),
+            ).param("id", faculdadeId)
+            .query(Boolean::class.java)
+            .single()
+
+    fun buscarFaculdadeVerificada(usuarioId: Long): Long? =
+        jdbcClient
+            .sql(
+                """
+                select faculdade_id from verificacoes_universitarias
                 where usuario_id = :usuarioId and status = 'VERIFICADO'
                 """.trimIndent(),
             ).param("usuarioId", usuarioId)
-            .query(String::class.java)
+            .query(Long::class.java)
             .optional()
             .orElse(null)
 
@@ -185,6 +240,22 @@ class VerificacaoUniversitariaRepository(
             ).param("id", id)
             .param("usuarioId", usuarioId)
             .param("agora", Timestamp.from(agora))
+            .update()
+        // Faculdade sem domínio cadastrado: o primeiro e-mail confirmado liga o domínio a ela
+        jdbcClient
+            .sql(
+                """
+                insert into dominios_institucionais (dominio, faculdade_id, confirmado_por_usuario)
+                select v.dominio, v.faculdade_id, true
+                from verificacoes_universitarias v
+                where v.id = :id
+                  and not exists (
+                      select 1 from dominios_institucionais d
+                      where v.dominio = d.dominio or v.dominio like '%.' || d.dominio
+                  )
+                on conflict (dominio) do nothing
+                """.trimIndent(),
+            ).param("id", id)
             .update()
         jdbcClient
             .sql("update usuarios set curso = :curso, atualizado_em = :agora where id = :usuarioId")

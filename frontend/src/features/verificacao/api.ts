@@ -7,7 +7,7 @@ export interface SeloUniversitario {
   curso: string
 }
 
-export interface FaculdadeComDominio {
+export interface FaculdadeResumo {
   id: number
   nome: string
   sigla: string | null
@@ -19,8 +19,10 @@ export interface SolicitacaoVerificacao {
   curso: string
 }
 
-export function listarFaculdadesComDominio(): Promise<FaculdadeComDominio[]> {
-  return api<FaculdadeComDominio[]>('/verificacoes-universitarias/faculdades')
+/** Sem busca, sugere as faculdades com domínio cadastrado; com busca, procura entre todas. */
+export function buscarFaculdades(busca = ''): Promise<FaculdadeResumo[]> {
+  const parametros = busca.trim() ? `?${new URLSearchParams({ busca: busca.trim() })}` : ''
+  return api<FaculdadeResumo[]>(`/verificacoes-universitarias/faculdades${parametros}`)
 }
 
 export function solicitarVerificacao(

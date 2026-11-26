@@ -138,7 +138,7 @@ Busca viagens por rota e data. Se não houver viagem com vaga na data pedida, tr
 - `noDia`: as viagens da data pedida, por horário.
 - `datasProximas`: só quando `noDia` vem vazia; as viagens de 2 dias antes até 2 dias depois, excluindo a data solicitada, por data e horário, sem as que já partiram. Com viagem no dia, vem vazia.
 - As duas vazias: nenhuma viagem encontrada.
-- `soDaMinhaFaculdade=true`: exige passageiro logado e verificado; limita tanto `noDia` quanto `datasProximas` a motoristas verificados no mesmo domínio institucional. O padrão é `false`.
+- `soDaMinhaFaculdade=true`: exige passageiro logado e verificado; limita tanto `noDia` quanto `datasProximas` a motoristas verificados na mesma faculdade. O padrão é `false`.
 - Vagas livres = vagas totais menos as reservas confirmadas. Enquanto a reserva (RF07) não existe, são as vagas totais.
 - Do motorista, só o que já é público nos detalhes: nome, curso, cidade natal e selo universitário confirmado. **Nunca** WhatsApp, Pix ou e-mail (RN07).
 
