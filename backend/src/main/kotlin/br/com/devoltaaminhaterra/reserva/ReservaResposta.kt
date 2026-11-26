@@ -1,5 +1,6 @@
 package br.com.devoltaaminhaterra.reserva
 
+import br.com.devoltaaminhaterra.verificacao.SeloUniversitario
 import br.com.devoltaaminhaterra.viagem.ViagemResposta
 import java.time.Instant
 
@@ -30,6 +31,7 @@ data class PassageiroResposta(
     val nome: String,
     val fotoUrl: String?,
     val whatsapp: String?,
+    val verificacaoUniversitaria: SeloUniversitario?,
 )
 
 /**

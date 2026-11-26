@@ -1,5 +1,6 @@
 package br.com.devoltaaminhaterra.viagem
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -21,5 +22,7 @@ class BuscaDeViagensController(
         @RequestParam(required = false) origem: String?,
         @RequestParam(required = false) destino: String?,
         @RequestParam(required = false) data: String?,
-    ): ResultadoDaBusca = buscaDeViagensService.buscar(origem, destino, data)
+        @RequestParam(defaultValue = "false") soDaMinhaFaculdade: Boolean,
+        @AuthenticationPrincipal usuarioId: Long?,
+    ): ResultadoDaBusca = buscaDeViagensService.buscar(origem, destino, data, soDaMinhaFaculdade, usuarioId)
 }

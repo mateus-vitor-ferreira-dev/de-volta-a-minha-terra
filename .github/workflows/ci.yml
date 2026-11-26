@@ -41,7 +41,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          # No runner próprio, o ~/.npm da máquina já persiste entre os runs. O cache
+          # do GitHub, lá, baixava gigabytes a cada run pela internet da máquina.
+          cache: ${{ vars.RUNNER != 'self-hosted' && 'npm' || '' }}
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint:check
@@ -55,14 +57,19 @@ jobs:
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
+      # No runner próprio, o build usa o Docker da máquina, que guarda as camadas
+      # entre um run e outro. Subir essas camadas para o cache do GitHub levava
+      # mais tempo que o build inteiro.
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver: ${{ vars.RUNNER == 'self-hosted' && 'docker' || 'docker-container' }}
       - name: Build da imagem única
         uses: docker/build-push-action@v6
         with:
           context: .
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: ${{ vars.RUNNER != 'self-hosted' && 'type=gha' || '' }}
+          cache-to: ${{ vars.RUNNER != 'self-hosted' && 'type=gha,mode=max' || '' }}
 
   # Publica em produção (Coolify, no VPS da Hetzner) depois que os três jobs
   # acima passam. O auto-deploy do Coolify fica desligado de propósito: ele

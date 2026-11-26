@@ -144,6 +144,7 @@ class NotificacaoService(
                 destinatario = destinatario,
                 assunto = assunto.take(TAMANHO_MAXIMO_ASSUNTO),
                 corpoHtml = modelosDeEmail.renderizar(modelo, variaveis),
+                corpoTexto = modelosDeEmail.renderizarTexto(modelo, variaveis),
                 proximaTentativaEm = agora,
                 criadoEm = agora,
                 atualizadoEm = agora,

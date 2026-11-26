@@ -8,7 +8,7 @@ create table viagens_recorrentes (
     motorista_id           bigint       not null references usuarios(id),
     origem_cidade_id       bigint       not null references cidades(id),
     destino_cidade_id      bigint       not null references cidades(id),
-    dia_da_semana          smallint     not null check (dia_da_semana between 1 and 7), -- 1 = Segunda, 7 = Domingo (ISO-8601)
+    dia_da_semana          integer      not null check (dia_da_semana between 1 and 7), -- 1 = Segunda, 7 = Domingo (ISO-8601)
     horario_saida          time         not null,
     frequencia             varchar(20)  not null check (frequencia in ('SEMANAL', 'QUINZENAL')),
     vagas_total            smallint     not null check (vagas_total between 1 and 6),

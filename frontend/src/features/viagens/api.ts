@@ -1,5 +1,6 @@
 import { api } from '@/lib/api'
 import type { CidadeResumo } from '@/lib/cidades'
+import type { SeloUniversitario } from '@/features/verificacao/api'
 
 export type StatusViagem = 'PUBLICADA' | 'CANCELADA' | 'CONCLUIDA'
 export type FrequenciaRecorrencia = 'SEMANAL' | 'QUINZENAL'
@@ -16,6 +17,7 @@ export interface Motorista {
   fotoUrl: string | null
   curso: string | null
   cidadeNatal: CidadeResumo | null
+  verificacaoUniversitaria: SeloUniversitario | null
 }
 
 /** Chamadas de viagens. Detalhes em rotas-api/viagens/. */
@@ -118,8 +120,13 @@ export function cancelarViagem(id: number): Promise<Viagem> {
 
 /* --- Viagem Recorrente (RF04) e Vaga Cativa (RF14) --- */
 
-export function anunciarViagemRecorrente(entrada: AnunciarViagemRecorrenteEntrada): Promise<ViagemRecorrente> {
-  return api<ViagemRecorrente>('/viagens-recorrentes', { method: 'POST', body: JSON.stringify(entrada) })
+export function anunciarViagemRecorrente(
+  entrada: AnunciarViagemRecorrenteEntrada,
+): Promise<ViagemRecorrente> {
+  return api<ViagemRecorrente>('/viagens-recorrentes', {
+    method: 'POST',
+    body: JSON.stringify(entrada),
+  })
 }
 
 export function listarMinhasViagensRecorrentes(): Promise<ViagemRecorrente[]> {
@@ -131,14 +138,22 @@ export function buscarViagemRecorrente(id: number | string): Promise<ViagemRecor
 }
 
 export function encerrarViagemRecorrente(id: number | string): Promise<ViagemRecorrente> {
-  return api<ViagemRecorrente>(`/viagens-recorrentes/${encodeURIComponent(id)}/encerramento`, { method: 'POST' })
+  return api<ViagemRecorrente>(`/viagens-recorrentes/${encodeURIComponent(id)}/encerramento`, {
+    method: 'POST',
+  })
 }
 
-export function fixarVagaCativa(viagemRecorrenteId: number | string, vagas = 1): Promise<VagaCativa> {
-  return api<VagaCativa>(`/viagens-recorrentes/${encodeURIComponent(viagemRecorrenteId)}/vagas-cativas`, {
-    method: 'POST',
-    body: JSON.stringify({ vagas }),
-  })
+export function fixarVagaCativa(
+  viagemRecorrenteId: number | string,
+  vagas = 1,
+): Promise<VagaCativa> {
+  return api<VagaCativa>(
+    `/viagens-recorrentes/${encodeURIComponent(viagemRecorrenteId)}/vagas-cativas`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ vagas }),
+    },
+  )
 }
 
 export function listarMinhasVagasCativas(): Promise<VagaCativa[]> {
@@ -146,5 +161,8 @@ export function listarMinhasVagasCativas(): Promise<VagaCativa[]> {
 }
 
 export function cancelarVagaCativa(id: number | string): Promise<VagaCativa> {
-  return api<VagaCativa>(`/viagens-recorrentes/vagas-cativas/${encodeURIComponent(id)}/cancelamento`, { method: 'POST' })
+  return api<VagaCativa>(
+    `/viagens-recorrentes/vagas-cativas/${encodeURIComponent(id)}/cancelamento`,
+    { method: 'POST' },
+  )
 }

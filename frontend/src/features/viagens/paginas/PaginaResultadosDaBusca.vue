@@ -49,13 +49,19 @@ async function carregar() {
       origem: encontrado.origem,
       destino: encontrado.destino,
       data: encontrado.data,
+      soDaMinhaFaculdade: encontrado.soDaMinhaFaculdade,
     }
   } catch (falha) {
     if (numero !== numeroDaBusca) return
-    erro.value =
-      falha instanceof ErroDaApi && falha.codigo === 'DADOS_INVALIDOS'
-        ? (Object.values(falha.campos)[0] ?? falha.message)
-        : 'Não foi possível buscar as viagens agora. Confira sua conexão e tente de novo.'
+    if (falha instanceof ErroDaApi && falha.codigo === 'DADOS_INVALIDOS') {
+      erro.value = Object.values(falha.campos)[0] ?? falha.message
+    } else if (falha instanceof ErroDaApi && falha.codigo === 'FACULDADE_NAO_VERIFICADA') {
+      erro.value = 'Confirme seu e-mail universitário no perfil para usar este filtro.'
+    } else if (falha instanceof ErroDaApi && falha.codigo === 'NAO_AUTENTICADO') {
+      erro.value = 'Entre na sua conta para usar o filtro de faculdade.'
+    } else {
+      erro.value = 'Não foi possível buscar as viagens agora. Confira sua conexão e tente de novo.'
+    }
   }
 }
 </script>
@@ -92,8 +98,10 @@ async function carregar() {
             class="rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem]"
             role="status"
           >
-            <p class="font-bold">Nenhuma viagem {{ descreverDiaDaSemana(resultado.data) }}.</p>
-            <p>Veja as datas próximas na mesma rota:</p>
+            <p class="font-bold">
+              Não encontramos viagens {{ descreverDiaDaSemana(resultado.data) }}.
+            </p>
+            <p>Confira as opções em datas próximas na mesma rota:</p>
           </div>
           <ul class="grid gap-3" aria-label="Viagens nas datas próximas">
             <li v-for="viagem in resultado.datasProximas" :key="viagem.id">

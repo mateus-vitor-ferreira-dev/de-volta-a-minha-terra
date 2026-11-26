@@ -1,6 +1,7 @@
 package br.com.devoltaaminhaterra.viagem
 
 import br.com.devoltaaminhaterra.cidade.CidadeResposta
+import br.com.devoltaaminhaterra.verificacao.SeloUniversitario
 import java.time.Instant
 
 /**
@@ -34,4 +35,5 @@ data class MotoristaResposta(
     val fotoUrl: String?,
     val curso: String?,
     val cidadeNatal: CidadeResposta?,
+    val verificacaoUniversitaria: SeloUniversitario?,
 )

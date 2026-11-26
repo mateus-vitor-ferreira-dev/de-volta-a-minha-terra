@@ -23,6 +23,7 @@ const VIAGEM: Viagem = {
     fotoUrl: null,
     curso: 'Engenharia Agrícola',
     cidadeNatal: { id: 3128105, nome: 'Guapé', uf: 'MG' },
+    verificacaoUniversitaria: null,
   },
 }
 

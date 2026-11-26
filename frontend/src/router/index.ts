@@ -35,6 +35,13 @@ const router = createRouter({
       meta: { titulo: 'Meu perfil', exigeLogin: true, navegacao: true },
     },
     {
+      path: '/verificacao-universitaria/confirmar',
+      name: 'confirmar-verificacao-universitaria',
+      component: () =>
+        import('@/features/verificacao/paginas/PaginaConfirmarVerificacaoUniversitaria.vue'),
+      meta: { titulo: 'Verificação universitária' },
+    },
+    {
       path: '/viagens/nova',
       name: 'anunciar-viagem',
       component: () => import('@/features/viagens/paginas/PaginaAnunciarViagem.vue'),

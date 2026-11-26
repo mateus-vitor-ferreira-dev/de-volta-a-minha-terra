@@ -90,16 +90,17 @@ onMounted(carregar)
           class="grid gap-2 rounded-cartao border border-ipe/50 bg-ipe/10 p-4"
         >
           <div class="flex items-center justify-between">
-            <span class="rounded bg-ipe/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-ipe-escuro">
+            <span
+              class="rounded bg-ipe/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-ipe-escuro"
+            >
               {{ rec.frequencia === 'SEMANAL' ? 'Semanal' : 'Quinzenal' }}
             </span>
             <span class="text-xs text-apoio font-semibold">Regra de recorrência</span>
           </div>
-          <p class="font-extrabold text-[1rem]">
-            {{ rec.origem.nome }} → {{ rec.destino.nome }}
-          </p>
+          <p class="font-extrabold text-[1rem]">{{ rec.origem.nome }} → {{ rec.destino.nome }}</p>
           <p class="text-[0.875rem] text-apoio font-medium">
-            {{ NOMES_DIAS[rec.diaDaSemana] ?? `Dia ${rec.diaDaSemana}` }} às {{ rec.horarioSaida }} • {{ rec.vagasTotal }} vagas
+            {{ NOMES_DIAS[rec.diaDaSemana] ?? `Dia ${rec.diaDaSemana}` }} às
+            {{ rec.horarioSaida }} • {{ rec.vagasTotal }} vagas
           </p>
           <p v-if="rec.pontoDeEncontro" class="text-xs text-apoio">
             Encontro: {{ rec.pontoDeEncontro }}
@@ -110,7 +111,11 @@ onMounted(carregar)
             :disabled="encerrandoId === rec.id"
             @click="encerrar(rec.id)"
           >
-            {{ encerrandoId === rec.id ? 'Encerrando…' : 'Encerrar recorrência (não gera novas viagens)' }}
+            {{
+              encerrandoId === rec.id
+                ? 'Encerrando…'
+                : 'Encerrar recorrência (não gera novas viagens)'
+            }}
           </button>
         </div>
       </section>
@@ -119,7 +124,10 @@ onMounted(carregar)
         Carregando suas viagens…
       </p>
 
-      <div v-else-if="viagens.length === 0 && recorrentes.length === 0" class="grid gap-4 text-center">
+      <div
+        v-else-if="viagens.length === 0 && recorrentes.length === 0"
+        class="grid gap-4 text-center"
+      >
         <p class="text-apoio">Você não tem viagens anunciadas para os próximos dias.</p>
         <RouterLink :to="{ name: 'anunciar-viagem' }" class="botao-principal">
           Anunciar viagem
@@ -127,7 +135,9 @@ onMounted(carregar)
       </div>
 
       <div v-else class="grid gap-3">
-        <h2 v-if="recorrentes.length > 0" class="text-[1.125rem] font-extrabold text-tinta">Próximas saídas</h2>
+        <h2 v-if="recorrentes.length > 0" class="text-[1.125rem] font-extrabold text-tinta">
+          Próximas saídas
+        </h2>
         <ul class="grid gap-3">
           <li v-for="viagem in viagens" :key="viagem.id">
             <RouterLink

@@ -22,6 +22,7 @@ function viagem(alteracoes: Partial<ViagemEncontrada> = {}): ViagemEncontrada {
     nomeDoMotorista: 'Ana Souza',
     cursoDoMotorista: 'Agronomia',
     cidadeNatalDoMotorista: GUAPE,
+    verificacaoUniversitariaDoMotorista: null,
     motoristaId: 7,
     ...alteracoes,
   }
@@ -48,6 +49,20 @@ describe('CartaoViagem', () => {
     expect(texto).toContain('Ana Souza')
     expect(texto).toContain('Agronomia, de Guapé (MG)')
     expect(texto).toContain('3 vagas livres')
+  })
+
+  it('mostra o ponto de encontro abaixo do nome do motorista', () => {
+    const texto = montar().text()
+
+    expect(texto.indexOf('Ana Souza')).toBeLessThan(texto.indexOf('Portaria principal da UFLA'))
+  })
+
+  it('mostra o ponto de encontro inteiro, sem reticências', () => {
+    const ponto = 'a'.repeat(200)
+    const texto = montar({ pontoDeEncontro: ponto }).text()
+
+    expect(texto).toContain(ponto)
+    expect(texto).not.toContain('…')
   })
 
   it('leva aos detalhes da viagem', () => {
@@ -81,5 +96,18 @@ describe('CartaoViagem', () => {
   it('nas datas próximas mostra o dia no topo', () => {
     expect(montar({}, true).text()).toContain('Sexta, 16/10')
     expect(montar().text()).not.toContain('Sexta, 16/10')
+  })
+
+  it('mostra o selo do motorista quando ele tem verificação universitária', () => {
+    const texto = montar({
+      verificacaoUniversitariaDoMotorista: {
+        faculdadeId: 592,
+        faculdadeNome: 'Universidade Federal de Lavras',
+        faculdadeSigla: 'UFLA',
+        curso: 'Agronomia',
+      },
+    }).text()
+
+    expect(texto).toContain('Estudante · Universidade Federal de Lavras')
   })
 })

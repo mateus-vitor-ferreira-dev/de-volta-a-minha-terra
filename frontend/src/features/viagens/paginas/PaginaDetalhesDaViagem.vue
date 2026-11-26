@@ -21,6 +21,7 @@ import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import PontoDeEncontro from '../componentes/PontoDeEncontro.vue'
 import { verificarDisponibilidade, type Disponibilidade } from '../disponibilidade'
 import { descreverVagas } from '../formatacao'
+import SeloUniversitarioBadge from '@/features/verificacao/componentes/SeloUniversitario.vue'
 
 /**
  * Detalhes da viagem (wireframe 05), a reserva e, para o motorista, os passageiros. Pública: é o
@@ -197,6 +198,7 @@ onMounted(async () => {
             <p class="text-[1.125rem] leading-snug font-extrabold break-words">
               {{ viagem.motorista.nome }}
             </p>
+            <SeloUniversitarioBadge :selo="viagem.motorista.verificacaoUniversitaria" />
             <p v-if="viagem.motorista.curso" class="break-words text-apoio">
               {{ viagem.motorista.curso }}
             </p>
@@ -229,11 +231,14 @@ onMounted(async () => {
           v-if="viagem.viagemRecorrenteId && !ehMotorista && sessao.usuario"
           class="grid gap-2.5 rounded-placa border-2 border-ipe/50 bg-ipe/10 p-4"
         >
-          <span class="w-fit rounded bg-ipe/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-ipe-escuro">
+          <span
+            class="w-fit rounded bg-ipe/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-ipe-escuro"
+          >
             Viagem Recorrente
           </span>
           <p class="text-[0.9375rem] text-tinta">
-            Esta carona se repete periodicamente. Fixe uma <strong>vaga cativa</strong> para garantir seu lugar automático nas próximas semanas sem precisar reservar uma a uma.
+            Esta carona se repete periodicamente. Fixe uma <strong>vaga cativa</strong> para
+            garantir seu lugar automático nas próximas semanas sem precisar reservar uma a uma.
           </p>
           <p v-if="sucessoCativa" class="font-bold text-placa-texto">
             ✓ Vaga cativa ativada! Sua vaga está garantida em todas as ocorrências.

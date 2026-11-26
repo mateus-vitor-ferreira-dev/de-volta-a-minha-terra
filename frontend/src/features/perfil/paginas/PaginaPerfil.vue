@@ -12,6 +12,7 @@ import { lerConsumo } from '@/features/viagens/divisao-de-custos'
 import { ErroDaApi } from '@/lib/api'
 import type { CidadeResumo } from '@/lib/cidades'
 import { formatarTelefone, somenteDigitos } from '@/lib/utils/telefone'
+import PainelVerificacaoUniversitaria from '@/features/verificacao/componentes/PainelVerificacaoUniversitaria.vue'
 
 import { atualizarPerfil, buscarPerfil, type Perfil } from '../api'
 import SuaConta from '../componentes/SuaConta.vue'
@@ -54,6 +55,7 @@ const formulario = reactive({
 })
 const errosDosCampos = reactive<Partial<Record<Campo, string>>>({})
 const situacao = ref<'carregando' | 'falha' | 'pronto'>('carregando')
+const perfilAtual = ref<Perfil | null>(null)
 const salvando = ref(false)
 const aviso = ref('')
 const salvo = ref(false)
@@ -82,6 +84,7 @@ watch(
 )
 
 function preencher(perfil: Perfil) {
+  perfilAtual.value = perfil
   formulario.nome = perfil.nome
   formulario.fotoUrl = perfil.fotoUrl ?? ''
   formulario.whatsapp = perfil.whatsapp ? formatarTelefone(perfil.whatsapp) : ''
@@ -339,6 +342,12 @@ async function salvar() {
           Salvar
         </BotaoPrincipal>
       </form>
+
+      <PainelVerificacaoUniversitaria
+        v-if="situacao === 'pronto'"
+        :selo="perfilAtual?.verificacaoUniversitaria ?? null"
+        :curso="formulario.curso"
+      />
 
       <SuaConta v-if="situacao === 'pronto'" />
     </main>

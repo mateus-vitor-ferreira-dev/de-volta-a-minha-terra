@@ -11,6 +11,7 @@ import {
 } from '@/features/viagens/api'
 import { descreverVagas } from '@/features/viagens/formatacao'
 import { formatarPartida } from '@/lib/utils/data'
+import SeloUniversitarioBadge from '@/features/verificacao/componentes/SeloUniversitario.vue'
 
 import { listarMinhasReservas, type Reserva } from '../api'
 import { descreverSituacao } from '../situacao'
@@ -81,7 +82,9 @@ onMounted(carregar)
           class="grid gap-2 rounded-cartao border border-ipe/50 bg-ipe/10 p-4"
         >
           <div class="flex items-center justify-between">
-            <span class="rounded bg-ipe/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-ipe-escuro">
+            <span
+              class="rounded bg-ipe/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-ipe-escuro"
+            >
               {{ cativa.frequencia === 'SEMANAL' ? 'Semanal' : 'Quinzenal' }}
             </span>
             <span class="text-xs text-placa-texto font-bold">Vaga Cativa Ativa</span>
@@ -90,14 +93,13 @@ onMounted(carregar)
             {{ cativa.origem.nome }} → {{ cativa.destino.nome }}
           </p>
           <p class="text-[0.875rem] text-apoio font-medium">
-            {{ NOMES_DIAS[cativa.diaDaSemana] ?? `Dia ${cativa.diaDaSemana}` }} às {{ cativa.horarioSaida }} • {{ descreverVagas(cativa.vagas) }}
+            {{ NOMES_DIAS[cativa.diaDaSemana] ?? `Dia ${cativa.diaDaSemana}` }} às
+            {{ cativa.horarioSaida }} • {{ descreverVagas(cativa.vagas) }}
           </p>
           <p v-if="cativa.pontoDeEncontro" class="text-xs text-apoio">
             Encontro: {{ cativa.pontoDeEncontro }}
           </p>
-          <p class="text-xs text-apoio">
-            Suas reservas são geradas automaticamente a cada semana.
-          </p>
+          <p class="text-xs text-apoio">Suas reservas são geradas automaticamente a cada semana.</p>
           <button
             type="button"
             class="mt-1 text-left text-xs font-bold text-erro hover:underline"
@@ -113,13 +115,18 @@ onMounted(carregar)
         Carregando suas reservas…
       </p>
 
-      <div v-else-if="reservas.length === 0 && vagasCativas.length === 0" class="grid gap-4 text-center">
+      <div
+        v-else-if="reservas.length === 0 && vagasCativas.length === 0"
+        class="grid gap-4 text-center"
+      >
         <p class="text-apoio">Você não tem reservas para os próximos dias.</p>
         <RouterLink :to="{ name: 'buscar' }" class="botao-principal">Buscar carona</RouterLink>
       </div>
 
       <div v-else class="grid gap-3">
-        <h2 v-if="vagasCativas.length > 0" class="text-[1.125rem] font-extrabold text-tinta">Próximas caronas</h2>
+        <h2 v-if="vagasCativas.length > 0" class="text-[1.125rem] font-extrabold text-tinta">
+          Próximas caronas
+        </h2>
         <ul class="grid gap-3">
           <li v-for="reserva in reservas" :key="reserva.id">
             <RouterLink
@@ -140,6 +147,7 @@ onMounted(carregar)
                 <p class="text-apoio">
                   {{ descreverVagas(reserva.vagas) }} com {{ reserva.viagem.motorista.nome }}
                 </p>
+                <SeloUniversitarioBadge :selo="reserva.viagem.motorista.verificacaoUniversitaria" />
                 <p
                   class="font-bold"
                   :class="reserva.status === 'CONFIRMADA' ? 'text-placa-texto' : 'text-erro'"

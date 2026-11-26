@@ -74,11 +74,11 @@ class AgendadorDeEmails(
 
         try {
             val mensagem = provedor.createMimeMessage()
-            val helper = MimeMessageHelper(mensagem, false, "UTF-8")
+            val helper = MimeMessageHelper(mensagem, true, "UTF-8")
             helper.setFrom(remetente, NOME_DO_REMETENTE)
             helper.setTo(email.destinatario)
             helper.setSubject(email.assunto)
-            helper.setText(email.corpoHtml, true)
+            helper.setText(email.corpoTexto, email.corpoHtml)
             provedor.send(mensagem)
 
             // Enviado, o corpo com Pix e WhatsApp não precisa mais ficar guardado
