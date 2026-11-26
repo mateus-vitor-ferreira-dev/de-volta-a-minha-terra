@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 
 /**
@@ -22,6 +23,8 @@ class ViagemRecorrente(
     val destinoCidadeId: Long,
     /** 1 = Segunda-feira, ..., 7 = Domingo (ISO-8601) */
     var diaDaSemana: Int,
+    /** Primeira data das ocorrências, no horário de Brasília; a quinzenal conta as semanas a partir dela */
+    var dataInicio: LocalDate,
     var horarioSaida: LocalTime,
     @Enumerated(EnumType.STRING)
     var frequencia: FrequenciaRecorrencia,

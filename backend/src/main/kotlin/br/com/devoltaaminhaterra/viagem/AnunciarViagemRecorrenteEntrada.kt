@@ -5,11 +5,12 @@ import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
+import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Anúncio de viagem recorrente (RF04). `diaDaSemana` (1=Segunda a 7=Domingo) e `horarioSaida`
- * no horário de Brasília. O serviço converte e mantém 4 semanas de ocorrências em UTC.
+ * Anúncio de viagem recorrente (RF04). `dataInicio` é a primeira viagem; sem ela, vale
+ * `diaDaSemana` (1=Segunda a 7=Domingo) a partir de hoje. `horarioSaida` no horário de Brasília. O serviço converte e mantém 4 semanas de ocorrências em UTC.
  */
 data class AnunciarViagemRecorrenteEntrada(
     @NotNull(message = "Informe a cidade de origem")
@@ -20,6 +21,8 @@ data class AnunciarViagemRecorrenteEntrada(
     @Min(value = 1, message = "Dia da semana deve ser entre 1 (Segunda) e 7 (Domingo)")
     @Max(value = 7, message = "Dia da semana deve ser entre 1 (Segunda) e 7 (Domingo)")
     val diaDaSemana: Int? = null,
+    /** Primeira data da viagem. Quando vem, o dia da semana sai dela */
+    val dataInicio: LocalDate? = null,
     @NotNull(message = "Informe o horário de saída")
     val horarioSaida: LocalTime? = null,
     @NotNull(message = "Informe a frequência")
