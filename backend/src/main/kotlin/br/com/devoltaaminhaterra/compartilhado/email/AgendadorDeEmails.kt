@@ -1,8 +1,12 @@
 package br.com.devoltaaminhaterra.compartilhado.email
 
+import jakarta.mail.AuthenticationFailedException
+import jakarta.mail.MessagingException
+import jakarta.mail.internet.InternetAddress
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.mail.MailSendException
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.mail.javamail.MimeMessageHelper
 import org.springframework.scheduling.annotation.Scheduled
@@ -75,7 +79,7 @@ class AgendadorDeEmails(
         try {
             val mensagem = provedor.createMimeMessage()
             val helper = MimeMessageHelper(mensagem, true, "UTF-8")
-            helper.setFrom(remetente, NOME_DO_REMETENTE)
+            helper.setFrom(enderecoDoRemetente(remetente))
             helper.setTo(email.destinatario)
             helper.setSubject(email.assunto)
             helper.setText(email.corpoTexto, email.corpoHtml)
@@ -97,12 +101,45 @@ class AgendadorDeEmails(
                 "Falha ao enviar o e-mail {} (tentativa {}): {}",
                 id,
                 email.tentativas,
-                excecao.javaClass.simpleName,
+                descreverFalha(excecao),
             )
         }
     }
 
+    /**
+     * `EMAIL_REMETENTE` vale como "avisos@x.com" ou como "Nome <avisos@x.com>". Sem nome, usa o do app.
+     * Mandar o texto inteiro como endereço faz o servidor SMTP recusar o remetente.
+     */
+    private fun enderecoDoRemetente(texto: String): InternetAddress {
+        val endereco = InternetAddress.parse(texto.trim(), true).single()
+        if (endereco.personal.isNullOrBlank()) endereco.setPersonal(NOME_DO_REMETENTE, "UTF-8")
+        return endereco
+    }
+
+    /**
+     * O que o servidor respondeu, sem o texto da resposta, que costuma repetir o endereço do
+     * destinatário: o tipo da causa mais funda e, se houver, o código SMTP (535 é login recusado).
+     */
+    private fun descreverFalha(excecao: Exception): String {
+        // O MailSendException do Spring guarda a falha de cada mensagem à parte, e não como causa
+        val primeira: Throwable = (excecao as? MailSendException)?.messageExceptions?.firstOrNull() ?: excecao
+        val causas =
+            (
+                listOf<Throwable>(excecao) +
+                    generateSequence<Throwable>(primeira) { it.cause ?: (it as? MessagingException)?.nextException }
+            ).distinct()
+                .take(PROFUNDIDADE_DAS_CAUSAS)
+        // A resposta SMTP começa pelo código, como "535-5.7.8 Username and Password not accepted"
+        val codigo =
+            causas.firstNotNullOfOrNull { CODIGO_SMTP.find(it.message.orEmpty())?.value }
+                ?: causas.firstNotNullOfOrNull { (it as? AuthenticationFailedException)?.let { "535" } }
+        val tipos = causas.joinToString(" <- ") { it.javaClass.simpleName }
+        return if (codigo != null) "$tipos (SMTP $codigo)" else tipos
+    }
+
     private companion object {
+        const val PROFUNDIDADE_DAS_CAUSAS = 6
+        val CODIGO_SMTP = Regex("^[2-5]\\d{2}(?=[ -])")
         const val MAXIMO_DE_TENTATIVAS: Short = 5
         const val TAMANHO_MAXIMO_DO_ERRO = 500
         const val NOME_DO_REMETENTE = "De volta à minha terra"
