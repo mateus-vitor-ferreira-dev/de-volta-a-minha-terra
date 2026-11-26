@@ -130,7 +130,7 @@ class UsuarioControllerTest : TesteDeApi() {
             sessao,
             """
             {"nome":"  Ana Lima ","fotoUrl":"https://exemplo.com/ana.jpg","whatsapp":"35999991234",
-             "curso":"Engenharia Ambiental","cidadeNatalId":$PERDOES,"chavePix":"ana@email.com"}
+             "curso":"Engenharia Ambiental","cidadeNatalId":$PERDOES,"chavePix":"ana@email.com","tipoChavePix":"EMAIL"}
             """.trimIndent(),
         ).andExpect {
             status { isOk() }
@@ -158,7 +158,7 @@ class UsuarioControllerTest : TesteDeApi() {
         val sessao = cadastrar().cookieDeSessao()
         atualizarPerfil(
             sessao,
-            """{"whatsapp":"35999991234","curso":"Direito","cidadeNatalId":$PERDOES,"chavePix":"ana@email.com"}""",
+            """{"whatsapp":"35999991234","curso":"Direito","cidadeNatalId":$PERDOES,"chavePix":"ana@email.com","tipoChavePix":"EMAIL"}""",
         )
 
         atualizarPerfil(sessao, """{"curso":"","cidadeNatalId":null}""").andExpect {
@@ -236,6 +236,60 @@ class UsuarioControllerTest : TesteDeApi() {
                 status { isForbidden() }
                 jsonPath("$.codigo") { value("CSRF_INVALIDO") }
             }
+    }
+
+    @Test
+    fun `chave Pix e gravada no formato do tipo escolhido`() {
+        val sessao = cadastrar().cookieDeSessao()
+
+        atualizarPerfil(sessao, """{"chavePix":"529.982.247-25","tipoChavePix":"CPF"}""").andExpect {
+            status { isOk() }
+            jsonPath("$.chavePix") { value("52998224725") }
+            jsonPath("$.tipoChavePix") { value("CPF") }
+        }
+        atualizarPerfil(sessao, """{"chavePix":"11.222.333/0001-81","tipoChavePix":"CNPJ"}""").andExpect {
+            jsonPath("$.chavePix") { value("11222333000181") }
+        }
+        atualizarPerfil(sessao, """{"chavePix":"(35) 99746-0058","tipoChavePix":"TELEFONE"}""").andExpect {
+            jsonPath("$.chavePix") { value("+5535997460058") }
+        }
+        atualizarPerfil(
+            sessao,
+            """{"chavePix":"123E4567-E89B-12D3-A456-426614174000","tipoChavePix":"ALEATORIA"}""",
+        ).andExpect { jsonPath("$.chavePix") { value("123e4567-e89b-12d3-a456-426614174000") } }
+        atualizarPerfil(sessao, """{"chavePix":""}""").andExpect {
+            jsonPath("$.chavePix") { value(null) }
+            jsonPath("$.tipoChavePix") { value(null) }
+        }
+    }
+
+    @Test
+    fun `chave Pix invalida para o tipo ou sem tipo devolve 400`() {
+        val sessao = cadastrar().cookieDeSessao()
+
+        atualizarPerfil(sessao, """{"chavePix":"111.111.111-11","tipoChavePix":"CPF"}""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.campos.chavePix") { value("CPF inválido. Confira os 11 dígitos") }
+        }
+        atualizarPerfil(sessao, """{"chavePix":"(35) 3829-1122","tipoChavePix":"TELEFONE"}""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.campos.chavePix") { exists() }
+        }
+        atualizarPerfil(sessao, """{"chavePix":"52998224725"}""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.campos.tipoChavePix") { value("Escolha o tipo da chave Pix") }
+        }
+    }
+
+    @Test
+    fun `cidade natal e cidade de estudo podem ser a mesma`() {
+        val sessao = cadastrar().cookieDeSessao()
+
+        atualizarPerfil(sessao, """{"cidadeNatalId":$PERDOES,"cidadeEstudoId":$PERDOES}""").andExpect {
+            status { isOk() }
+            jsonPath("$.cidadeNatal.id") { value(PERDOES) }
+            jsonPath("$.cidadeEstudo.id") { value(PERDOES) }
+        }
     }
 
     private fun atualizarPerfil(

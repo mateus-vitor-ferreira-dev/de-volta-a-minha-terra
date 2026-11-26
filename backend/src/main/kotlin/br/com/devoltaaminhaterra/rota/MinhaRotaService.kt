@@ -27,7 +27,10 @@ class MinhaRotaService(
         val usuario = usuarioService.buscarAtivoPorId(usuarioId)
         val natal = usuario.cidadeNatalId?.let { cidadeRepository.buscarPorId(it) }
         val estudo = usuario.cidadeEstudoId?.let { cidadeRepository.buscarPorId(it) }
-        if (natal == null || estudo == null) return MinhaRota(natal, estudo, emptyList(), emptyList())
+        // Quem mora e estuda na mesma cidade não tem rota entre as duas: as caronas dele ficam na busca
+        if (natal == null || estudo == null || natal.id == estudo.id) {
+            return MinhaRota(natal, estudo, emptyList(), emptyList())
+        }
 
         val agora = Instant.now(relogio)
 

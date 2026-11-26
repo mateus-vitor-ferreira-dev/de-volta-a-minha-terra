@@ -42,6 +42,7 @@ async function abrir(rota: MinhaRota) {
     routes: [
       { path: '/', name: 'inicio', component: { template: '<p />' } },
       { path: '/perfil', name: 'perfil', component: { template: '<p />' } },
+      { path: '/buscar', name: 'buscar', component: { template: '<p />' } },
       { path: '/viagens/:id', name: 'viagem', component: { template: '<p />' } },
       { path: '/buscar/resultados', name: 'resultados-da-busca', component: { template: '<p />' } },
     ],
@@ -98,6 +99,19 @@ describe('ViagensDaMinhaRota', () => {
     expect(url.pathname).toBe('/buscar/resultados')
     expect(url.searchParams.get('origem')).toBe(String(GUAPE.id))
     expect(url.searchParams.get('destino')).toBe(String(LAVRAS.id))
+  })
+
+  it('mesma cidade natal e de estudo leva para a busca, sem rota', async () => {
+    const pagina = await abrir({
+      cidadeNatal: LAVRAS,
+      cidadeEstudo: LAVRAS,
+      paraCasa: [],
+      deVolta: [],
+    })
+
+    expect(pagina.text()).toContain('Você mora e estuda em Lavras')
+    expect(pagina.get('a[href="/buscar"]').text()).toBe('Buscar carona')
+    expect(pagina.find('nav').exists()).toBe(false)
   })
 
   it('sem as duas cidades, convida a cadastrar a rota no perfil', async () => {

@@ -71,18 +71,26 @@ class MinhaRotaControllerTest : TesteDeReserva() {
     }
 
     @Test
-    fun `cidade de estudo igual a natal ou inexistente devolve 400`() {
+    fun `cidade de estudo inexistente devolve 400`() {
         val bruno = entrarComo("bruno@email.com")
 
-        definirRota(bruno, natal = LAVRAS, estudo = LAVRAS).andExpect {
-            status { isBadRequest() }
-            jsonPath("$.campos.cidadeEstudoId") { value("A cidade onde você estuda precisa ser diferente da natal") }
-        }
         definirRota(bruno, natal = GUAPE, estudo = 9_999_999).andExpect {
             status { isBadRequest() }
             jsonPath("$.campos.cidadeEstudoId") { value("Cidade não encontrada. Escolha uma cidade da lista") }
         }
         mockMvc.get("/api/usuarios/eu") { cookie(bruno) }.andExpect { jsonPath("$.cidadeEstudo") { value(null) } }
+    }
+
+    @Test
+    fun `mesma cidade natal e de estudo nao tem rota`() {
+        val bruno = entrarComo("bruno@email.com")
+        definirRota(bruno, natal = LAVRAS, estudo = LAVRAS).andExpect { status { isOk() } }
+
+        mockMvc.get("/api/minha-rota/viagens") { cookie(bruno) }.andExpect {
+            status { isOk() }
+            jsonPath("$.paraCasa.length()") { value(0) }
+            jsonPath("$.deVolta.length()") { value(0) }
+        }
     }
 
     private fun definirRota(
