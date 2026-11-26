@@ -98,7 +98,7 @@ Não precisa de domínio nem de DNS. O remetente é a própria conta do Gmail, e
    SPRING_MAIL_PASSWORD=<as 16 letras da senha de app>
    ```
 
-   O endereço em `EMAIL_REMETENTE` precisa ser o mesmo de `SPRING_MAIL_USERNAME`: o Gmail troca qualquer outro pelo da conta. Marque `SPRING_MAIL_PASSWORD` como segredo e deixe as cinco como **Runtime**.
+   `EMAIL_REMETENTE` aceita só o endereço ou `Nome <endereço>`; o endereço precisa ser o mesmo de `SPRING_MAIL_USERNAME`, porque o Gmail troca qualquer outro pelo da conta. Marque `SPRING_MAIL_PASSWORD` como segredo e deixe as cinco como **Runtime**.
 4. Faça **Redeploy** da aplicação e o teste de ponta a ponta do passo 5 da Resend, abaixo.
 
 Se o Google bloquear o login (`535 Username and Password not accepted`), confira se a senha é a de app, e não a da conta, e se a verificação em duas etapas continua ativa. Trocar a senha da conta Google invalida as senhas de app.
