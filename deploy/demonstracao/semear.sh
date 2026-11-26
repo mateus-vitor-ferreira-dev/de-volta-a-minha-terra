@@ -21,7 +21,10 @@ fi
 hash="$(python3 -c 'import sys, bcrypt; print(bcrypt.hashpw(sys.stdin.read().strip().encode(), bcrypt.gensalt(12)).decode())' < "$arquivo_da_senha")"
 
 {
+  # O \o esconde a linha que o select imprime: o hash não aparece no terminal
+  echo "\\o /dev/null"
   echo "select set_config('demo.senha_hash', '$hash', false);"
+  echo "\\o"
   cat "$pasta/apagar.sql" "$pasta/semear.sql"
 } | ssh "$servidor" "docker exec -i $banco psql -v ON_ERROR_STOP=1 --single-transaction -q -U postgres -d devolta"
 
