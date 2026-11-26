@@ -1,0 +1,248 @@
+{
+  "info": {
+    "name": "De volta à minha terra · Reservas",
+    "description": "Reservar vagas numa viagem (confirmação imediata), a minha reserva numa viagem os detalhes da reserva com WhatsApp e Pix, e os passageiros da viagem para o motorista. Faça login pela coleção Autenticação e rode 'Obter token CSRF' desta coleção antes do POST. Troque o 42 pelo id de uma viagem e o 77 pelo id da reserva. Guia: rotas-api/README.md, minhas reservas e os cancelamentos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Obter token CSRF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/csrf",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "csrf"
+          ]
+        },
+        "description": "Grava o cookie XSRF-TOKEN e a variável csrfToken desta coleção. Rode antes do POST. Detalhes: rotas-api/autenticacao/csrf.md"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Guarda o token na variável csrfToken da coleção (funciona no Postman e no Insomnia)",
+              "const cliente = typeof insomnia !== 'undefined' ? insomnia : pm;",
+              "cliente.collectionVariables.set('csrfToken', cliente.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservar vagas",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens/42/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens",
+            "42",
+            "reservas"
+          ]
+        },
+        "description": "Reserva vagas para o usuário logado, já confirmada (RF07). 409 SEM_VAGAS quando não cabem, 422 WHATSAPP_OBRIGATORIO sem WhatsApp no perfil. Detalhes: rotas-api/reservas/README.md",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vagas\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Minha reserva na viagem",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens/42/reservas/minha",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens",
+            "42",
+            "reservas",
+            "minha"
+          ]
+        },
+        "description": "A reserva confirmada do usuário logado nesta viagem; 204 quando não tem. Detalhes: rotas-api/reservas/README.md"
+      }
+    },
+    {
+      "name": "Detalhes da reserva",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservas/77",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reservas",
+            "77"
+          ]
+        },
+        "description": "A reserva com valor total, WhatsApp e Pix do motorista e WhatsApp do passageiro, para o passageiro dono ou o motorista da viagem; 404 para qualquer outra pessoa. Detalhes: rotas-api/reservas/README.md"
+      }
+    },
+    {
+      "name": "Passageiros da viagem (motorista)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens/42/passageiros",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens",
+            "42",
+            "passageiros"
+          ]
+        },
+        "description": "Passageiros confirmados com WhatsApp, só para o motorista da viagem; 404 para os outros. Detalhes: rotas-api/reservas/README.md"
+      }
+    },
+    {
+      "name": "Minhas reservas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/eu/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "eu",
+            "reservas"
+          ]
+        },
+        "description": "Reservas do usuário logado em viagens futuras, inclusive canceladas e removidas. Detalhes: rotas-api/reservas/README.md"
+      }
+    },
+    {
+      "name": "Cancelar reserva (passageiro)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservas/77/cancelamento",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reservas",
+            "77",
+            "cancelamento"
+          ]
+        },
+        "description": "O passageiro desiste; as vagas voltam para a viagem. Detalhes: rotas-api/reservas/README.md"
+      }
+    },
+    {
+      "name": "Remover passageiro (motorista)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens/42/reservas/77",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens",
+            "42",
+            "reservas",
+            "77"
+          ]
+        },
+        "description": "O motorista tira o passageiro; 204, e ele não reserva de novo. Detalhes: rotas-api/reservas/README.md"
+      }
+    },
+    {
+      "name": "Cancelar viagem (motorista)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens/42/cancelamento",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens",
+            "42",
+            "cancelamento"
+          ]
+        },
+        "description": "Cancela a viagem e todas as reservas confirmadas dela. Detalhes: rotas-api/reservas/README.md"
+      }
+    }
+  ]
+}

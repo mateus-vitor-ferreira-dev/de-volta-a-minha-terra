@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, reactive, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
+import JanelaDoTextoLegal from '@/features/legal/componentes/JanelaDoTextoLegal.vue'
 import { ErroDaApi } from '@/lib/api'
 
 import AvisoDoFormulario from '../componentes/AvisoDoFormulario.vue'
 import CampoSenha from '../componentes/CampoSenha.vue'
 import LayoutConta from '../componentes/LayoutConta.vue'
 import { useSessao } from '../composables/useSessao'
-import { destinoDepoisDeEntrar, SENHA_MINIMO, validarEmail, validarSenhaNova } from '../validacao'
+import {
+  destinoDepoisDeEntrar,
+  motivoDaConta,
+  SENHA_MINIMO,
+  validarEmail,
+  validarSenhaNova,
+} from '../validacao'
 
 type Campo = 'nome' | 'email' | 'senha' | 'aceitouTermos'
 
@@ -24,6 +31,14 @@ const aviso = ref('')
 const criando = ref(false)
 const caixaDeAviso = useTemplateRef<InstanceType<typeof AvisoDoFormulario>>('caixaDeAviso')
 const formularioEl = useTemplateRef<HTMLFormElement>('formularioEl')
+const janelaLegal = useTemplateRef<InstanceType<typeof JanelaDoTextoLegal>>('janelaLegal')
+
+const SUBTITULOS = {
+  anunciar: 'Leva um minuto. Depois você já anuncia a sua viagem.',
+  reservar: 'Leva um minuto. Depois você já reserva a sua vaga.',
+  geral: 'Para anunciar e reservar caronas de volta para casa.',
+}
+const subtitulo = computed(() => SUBTITULOS[motivoDaConta(route.query.voltarPara)])
 
 const MENSAGEM_TERMOS = 'Para criar a conta, aceite os termos de uso e a política de privacidade'
 
@@ -87,11 +102,7 @@ async function enviar() {
 </script>
 
 <template>
-  <LayoutConta
-    sentido-do-carro="voltando"
-    titulo="Criar conta"
-    subtitulo="Para anunciar e reservar caronas de volta para casa."
-  >
+  <LayoutConta sentido-do-carro="voltando" titulo="Criar conta" :subtitulo="subtitulo">
     <form ref="formularioEl" class="grid gap-5 deitado:gap-4" novalidate @submit.prevent="enviar">
       <AvisoDoFormulario v-if="aviso" ref="caixaDeAviso" :mensagem="aviso" />
 
@@ -146,8 +157,24 @@ async function enviar() {
             :aria-invalid="errosDosCampos.aceitouTermos ? 'true' : undefined"
             :aria-describedby="errosDosCampos.aceitouTermos ? 'aceite-dos-termos-erro' : undefined"
           />
+          <!-- Abrem numa janela por cima, para não perder o que já foi digitado -->
           <span class="text-[0.9375rem]">
-            Li e aceito os termos de uso e a política de privacidade.
+            Li e aceito os
+            <button
+              type="button"
+              class="cursor-pointer font-bold text-placa-texto underline decoration-2 underline-offset-4"
+              @click.prevent="janelaLegal?.abrir('termos')"
+            >
+              termos de uso
+            </button>
+            e a
+            <button
+              type="button"
+              class="cursor-pointer font-bold text-placa-texto underline decoration-2 underline-offset-4"
+              @click.prevent="janelaLegal?.abrir('privacidade')"
+            >
+              política de privacidade</button
+            >.
           </span>
         </label>
         <p
@@ -171,12 +198,11 @@ async function enviar() {
 
     <p class="text-apoio">
       Já tem conta?
-      <RouterLink
-        :to="{ name: 'entrar', query: route.query }"
-        class="inline-flex min-h-11 items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe"
-      >
+      <RouterLink :to="{ name: 'entrar', query: route.query }" class="link-de-texto">
         Entrar
       </RouterLink>
     </p>
+
+    <JanelaDoTextoLegal ref="janelaLegal" />
   </LayoutConta>
 </template>

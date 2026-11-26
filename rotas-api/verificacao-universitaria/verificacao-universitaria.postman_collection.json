@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "De volta à minha terra · Verificação universitária",
+    "description": "Consultar faculdades habilitadas, solicitar e confirmar verificação. A solicitação exige login; rode 'Obter token CSRF' nesta coleção antes dos POSTs. O token de confirmação é recebido por e-mail.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "confirmationToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Obter token CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cliente = typeof insomnia !== 'undefined' ? insomnia : pm;",
+              "cliente.collectionVariables.set('csrfToken', cliente.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar faculdades habilitadas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/verificacoes-universitarias/faculdades"
+      }
+    },
+    {
+      "name": "Solicitar verificação",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"emailInstitucional\": \"aluna@ufla.br\",\n  \"faculdadeId\": 592,\n  \"curso\": \"Agronomia\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/verificacoes-universitarias"
+      }
+    },
+    {
+      "name": "Confirmar verificação",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{confirmationToken}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/verificacoes-universitarias/confirmacao"
+      }
+    }
+  ]
+}

@@ -1,0 +1,731 @@
+{
+  "info": {
+    "name": "De volta à minha terra · Viagens",
+    "description": "Anunciar viagem única, buscar viagens, minhas viagens e detalhes da viagem. Faça login pela coleção Autenticação e rode 'Obter token CSRF' desta coleção antes do POST. Guia: rotas-api/README.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Obter token CSRF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/csrf",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "csrf"
+          ]
+        },
+        "description": "Grava o cookie XSRF-TOKEN e a variável csrfToken desta coleção. Rode antes do POST. Detalhes: rotas-api/autenticacao/csrf.md"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Guarda o token na variável csrfToken da coleção (funciona no Postman e no Insomnia)",
+              "const cliente = typeof insomnia !== 'undefined' ? insomnia : pm;",
+              "cliente.collectionVariables.set('csrfToken', cliente.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Anunciar viagem com divisão de custos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens"
+          ]
+        },
+        "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Exige pontoDeEncontro (lugar público). Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 · viagem publicada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ]
+            },
+            "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Exige pontoDeEncontro (lugar público). Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 42,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 3,\n  \"vagasLivres\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\",\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": \"https://exemplo.com/ana.jpg\",\n    \"curso\": \"Engenharia Agrícola\",\n    \"cidadeNatal\": {\n      \"id\": 3128105,\n      \"nome\": \"Guapé\",\n      \"uf\": \"MG\"\n    }\n  }\n}"
+        },
+        {
+          "name": "400 · origem igual ao destino",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ]
+            },
+            "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Exige pontoDeEncontro (lugar público). Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Confira os campos destacados\",\n  \"campos\": {\n    \"destinoCidadeId\": \"O destino precisa ser diferente da origem\"\n  }\n}"
+        },
+        {
+          "name": "422 · sem chave Pix no perfil",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ]
+            },
+            "description": "Anuncia viagem única do usuário logado. data e hora no horário de Brasília. Exige pontoDeEncontro (lugar público). Com divisão de custos, exige precoCentavos e chave Pix no perfil. Detalhes: rotas-api/viagens/README.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CHAVE_PIX_OBRIGATORIA\",\n  \"mensagem\": \"Cadastre sua chave Pix no perfil para anunciar com divisão de custos\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Anunciar viagem gratuita",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}",
+            "description": "Valor gravado pelo 'Obter token CSRF'"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens"
+          ]
+        },
+        "description": "Viagem sem divisão de custos: não exige chave Pix e grava precoCentavos = 0. Detalhes: rotas-api/viagens/README.md",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 2,\n  \"temDivisaoDeCustos\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 · viagem gratuita publicada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "description": "Valor gravado pelo 'Obter token CSRF'"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ]
+            },
+            "description": "Viagem sem divisão de custos: não exige chave Pix e grava precoCentavos = 0. Detalhes: rotas-api/viagens/README.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origemCidadeId\": 3138203,\n  \"destinoCidadeId\": 3128105,\n  \"data\": \"2026-10-16\",\n  \"hora\": \"17:00\",\n  \"vagasTotal\": 2,\n  \"temDivisaoDeCustos\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 43,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 2,\n  \"vagasLivres\": 2,\n  \"temDivisaoDeCustos\": false,\n  \"precoCentavos\": 0,\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": \"https://exemplo.com/ana.jpg\",\n    \"curso\": \"Engenharia Agrícola\",\n    \"cidadeNatal\": {\n      \"id\": 3128105,\n      \"nome\": \"Guapé\",\n      \"uf\": \"MG\"\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Buscar viagens",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3128105&data=2026-10-16",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens"
+          ],
+          "query": [
+            {
+              "key": "origem",
+              "value": "3138203",
+              "description": "Código IBGE da cidade de origem"
+            },
+            {
+              "key": "destino",
+              "value": "3128105",
+              "description": "Código IBGE da cidade de destino"
+            },
+            {
+              "key": "data",
+              "value": "2026-10-16",
+              "description": "AAAA-MM-DD, no horário de Brasília"
+            }
+          ]
+        },
+        "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+      },
+      "response": [
+        {
+          "name": "200 · viagens no dia",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3128105&data=2026-10-16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ],
+              "query": [
+                {
+                  "key": "origem",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de origem"
+                },
+                {
+                  "key": "destino",
+                  "value": "3128105",
+                  "description": "Código IBGE da cidade de destino"
+                },
+                {
+                  "key": "data",
+                  "value": "2026-10-16",
+                  "description": "AAAA-MM-DD, no horário de Brasília"
+                }
+              ]
+            },
+            "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"data\": \"2026-10-16\",\n  \"noDia\": [\n    {\n      \"id\": 42,\n      \"origem\": {\n        \"id\": 3138203,\n        \"nome\": \"Lavras\",\n        \"uf\": \"MG\"\n      },\n      \"destino\": {\n        \"id\": 3128105,\n        \"nome\": \"Guapé\",\n        \"uf\": \"MG\"\n      },\n      \"partidaEm\": \"2026-10-16T20:00:00Z\",\n      \"vagasLivres\": 3,\n      \"temDivisaoDeCustos\": true,\n      \"precoCentavos\": 2500,\n      \"pontoDeEncontro\": \"Portaria principal da UFLA\",\n      \"nomeDoMotorista\": \"Ana Souza\",\n      \"cursoDoMotorista\": \"Agronomia\",\n      \"cidadeNatalDoMotorista\": {\n        \"id\": 3128105,\n        \"nome\": \"Guapé\",\n        \"uf\": \"MG\"\n      },\n      \"motoristaId\": 7\n    }\n  ],\n  \"datasProximas\": []\n}"
+        },
+        {
+          "name": "200 · sem viagem no dia, com datas próximas",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3128105&data=2026-10-16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ],
+              "query": [
+                {
+                  "key": "origem",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de origem"
+                },
+                {
+                  "key": "destino",
+                  "value": "3128105",
+                  "description": "Código IBGE da cidade de destino"
+                },
+                {
+                  "key": "data",
+                  "value": "2026-10-16",
+                  "description": "AAAA-MM-DD, no horário de Brasília"
+                }
+              ]
+            },
+            "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"data\": \"2026-10-16\",\n  \"noDia\": [],\n  \"datasProximas\": [\n    {\n      \"id\": 41,\n      \"origem\": {\n        \"id\": 3138203,\n        \"nome\": \"Lavras\",\n        \"uf\": \"MG\"\n      },\n      \"destino\": {\n        \"id\": 3128105,\n        \"nome\": \"Guapé\",\n        \"uf\": \"MG\"\n      },\n      \"partidaEm\": \"2026-10-15T20:00:00Z\",\n      \"vagasLivres\": 2,\n      \"temDivisaoDeCustos\": false,\n      \"precoCentavos\": 0,\n      \"pontoDeEncontro\": \"Rodoviária de Lavras\",\n      \"nomeDoMotorista\": \"Bruno Lima\",\n      \"cursoDoMotorista\": null,\n      \"cidadeNatalDoMotorista\": null,\n      \"motoristaId\": 9\n    },\n    {\n      \"id\": 43,\n      \"origem\": {\n        \"id\": 3138203,\n        \"nome\": \"Lavras\",\n        \"uf\": \"MG\"\n      },\n      \"destino\": {\n        \"id\": 3128105,\n        \"nome\": \"Guapé\",\n        \"uf\": \"MG\"\n      },\n      \"partidaEm\": \"2026-10-17T15:00:00Z\",\n      \"vagasLivres\": 3,\n      \"temDivisaoDeCustos\": true,\n      \"precoCentavos\": 2500,\n      \"pontoDeEncontro\": \"Portaria principal da UFLA\",\n      \"nomeDoMotorista\": \"Ana Souza\",\n      \"cursoDoMotorista\": \"Agronomia\",\n      \"cidadeNatalDoMotorista\": {\n        \"id\": 3128105,\n        \"nome\": \"Guapé\",\n        \"uf\": \"MG\"\n      },\n      \"motoristaId\": 7\n    }\n  ]\n}"
+        },
+        {
+          "name": "200 · nenhuma viagem encontrada",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3128105&data=2026-10-16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ],
+              "query": [
+                {
+                  "key": "origem",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de origem"
+                },
+                {
+                  "key": "destino",
+                  "value": "3128105",
+                  "description": "Código IBGE da cidade de destino"
+                },
+                {
+                  "key": "data",
+                  "value": "2026-10-16",
+                  "description": "AAAA-MM-DD, no horário de Brasília"
+                }
+              ]
+            },
+            "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"data\": \"2026-10-16\",\n  \"noDia\": [],\n  \"datasProximas\": []\n}"
+        },
+        {
+          "name": "400 · origem igual ao destino",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens?origem=3138203&destino=3138203&data=2026-10-16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens"
+              ],
+              "query": [
+                {
+                  "key": "origem",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de origem"
+                },
+                {
+                  "key": "destino",
+                  "value": "3138203",
+                  "description": "Código IBGE da cidade de destino"
+                },
+                {
+                  "key": "data",
+                  "value": "2026-10-16",
+                  "description": "AAAA-MM-DD, no horário de Brasília"
+                }
+              ]
+            },
+            "description": "Busca pública por rota e data (RF05). Sem viagem com vaga no dia, datasProximas traz as da mesma rota de até 2 dias antes e depois. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Confira os campos destacados\",\n  \"campos\": {\n    \"destino\": \"O destino precisa ser diferente da origem\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Minhas viagens",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens/minhas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens",
+            "minhas"
+          ]
+        },
+        "description": "Viagens futuras do usuário logado. Exige o cookie SESSION. Detalhes: rotas-api/viagens/README.md"
+      },
+      "response": [
+        {
+          "name": "200 · viagens futuras",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens/minhas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens",
+                "minhas"
+              ]
+            },
+            "description": "Viagens futuras do usuário logado. Exige o cookie SESSION. Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": 42,\n    \"origem\": {\n      \"id\": 3138203,\n      \"nome\": \"Lavras\",\n      \"uf\": \"MG\"\n    },\n    \"destino\": {\n      \"id\": 3128105,\n      \"nome\": \"Guapé\",\n      \"uf\": \"MG\"\n    },\n    \"partidaEm\": \"2026-10-16T20:00:00Z\",\n    \"vagasTotal\": 3,\n    \"vagasLivres\": 3,\n    \"temDivisaoDeCustos\": true,\n    \"precoCentavos\": 2500,\n    \"status\": \"PUBLICADA\",\n    \"motorista\": {\n      \"id\": 7,\n      \"nome\": \"Ana Souza\",\n      \"fotoUrl\": \"https://exemplo.com/ana.jpg\",\n      \"curso\": \"Engenharia Agrícola\",\n      \"cidadeNatal\": {\n        \"id\": 3128105,\n        \"nome\": \"Guapé\",\n        \"uf\": \"MG\"\n      }\n    }\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Detalhes da viagem",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/viagens/42",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "viagens",
+            "42"
+          ]
+        },
+        "description": "Detalhes públicos da viagem (RF06), abertos também pelo link compartilhado no WhatsApp (RF18): motorista (nome, foto, curso, cidade natal), vagas livres e valor. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+      },
+      "response": [
+        {
+          "name": "200 · viagem",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens",
+                "42"
+              ]
+            },
+            "description": "Detalhes públicos da viagem (RF06), abertos também pelo link compartilhado no WhatsApp (RF18): motorista (nome, foto, curso, cidade natal), vagas livres e valor. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 42,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 3,\n  \"vagasLivres\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\",\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": \"https://exemplo.com/ana.jpg\",\n    \"curso\": \"Engenharia Agrícola\",\n    \"cidadeNatal\": {\n      \"id\": 3128105,\n      \"nome\": \"Guapé\",\n      \"uf\": \"MG\"\n    }\n  }\n}"
+        },
+        {
+          "name": "200 · motorista sem curso, cidade natal nem foto",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens",
+                "42"
+              ]
+            },
+            "description": "Detalhes públicos da viagem (RF06), abertos também pelo link compartilhado no WhatsApp (RF18): motorista (nome, foto, curso, cidade natal), vagas livres e valor. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 42,\n  \"origem\": {\n    \"id\": 3138203,\n    \"nome\": \"Lavras\",\n    \"uf\": \"MG\"\n  },\n  \"destino\": {\n    \"id\": 3128105,\n    \"nome\": \"Guapé\",\n    \"uf\": \"MG\"\n  },\n  \"partidaEm\": \"2026-10-16T20:00:00Z\",\n  \"vagasTotal\": 3,\n  \"vagasLivres\": 3,\n  \"temDivisaoDeCustos\": true,\n  \"precoCentavos\": 2500,\n  \"pontoDeEncontro\": \"Portaria principal da UFLA\",\n  \"status\": \"PUBLICADA\",\n  \"motorista\": {\n    \"id\": 7,\n    \"nome\": \"Ana Souza\",\n    \"fotoUrl\": null,\n    \"curso\": null,\n    \"cidadeNatal\": null\n  }\n}"
+        },
+        {
+          "name": "404 · viagem inexistente",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/viagens/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "viagens",
+                "42"
+              ]
+            },
+            "description": "Detalhes públicos da viagem (RF06), abertos também pelo link compartilhado no WhatsApp (RF18): motorista (nome, foto, curso, cidade natal), vagas livres e valor. Sem WhatsApp nem Pix (RN07). Detalhes: rotas-api/viagens/README.md"
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"NAO_ENCONTRADO\",\n  \"mensagem\": \"Viagem não encontrada\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Calcular a divisão de custos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/divisao-de-custos?distanciaKm=300&consumo=12.5&precoCombustivelCentavos=629&pedagiosCentavos=2000&vagas=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "divisao-de-custos"
+          ],
+          "query": [
+            {
+              "key": "distanciaKm",
+              "value": "300"
+            },
+            {
+              "key": "consumo",
+              "value": "12.5"
+            },
+            {
+              "key": "precoCombustivelCentavos",
+              "value": "629"
+            },
+            {
+              "key": "pedagiosCentavos",
+              "value": "2000"
+            },
+            {
+              "key": "vagas",
+              "value": "3"
+            }
+          ]
+        },
+        "description": "Valor justo por passageiro e a conta aberta. Precisa de login. Detalhes: rotas-api/viagens/README.md"
+      }
+    }
+  ]
+}

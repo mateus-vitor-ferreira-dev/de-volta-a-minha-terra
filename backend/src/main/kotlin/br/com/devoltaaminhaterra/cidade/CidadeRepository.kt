@@ -9,6 +9,23 @@ import org.springframework.stereotype.Repository
 class CidadeRepository(
     private val jdbcClient: JdbcClient,
 ) {
+    fun buscarPorId(id: Long): CidadeResposta? =
+        jdbcClient
+            .sql("select id, nome, uf from cidades where id = :id")
+            .param("id", id)
+            .query { linha, _ -> CidadeResposta(linha.getLong("id"), linha.getString("nome"), linha.getString("uf")) }
+            .optional()
+            .orElse(null)
+
+    /** Coordenada da sede; `null` se a cidade não existe ou ainda não tem coordenada. */
+    fun buscarCoordenada(id: Long): Coordenada? =
+        jdbcClient
+            .sql("select latitude, longitude from cidades where id = :id and latitude is not null")
+            .param("id", id)
+            .query { linha, _ -> Coordenada(linha.getDouble("latitude"), linha.getDouble("longitude")) }
+            .optional()
+            .orElse(null)
+
     /**
      * Autocompletar: cidades cujo nome contém o trecho, sem diferenciar acento, maiúscula,
      * hífen ou apóstrofo. Primeiro o nome exato, depois quem começa com o trecho, depois quem

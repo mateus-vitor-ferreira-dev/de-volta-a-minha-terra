@@ -37,9 +37,38 @@ class SegurancaConfig(
     ): SecurityFilterChain =
         http
             .authorizeHttpRequests {
-                it.requestMatchers("/actuator/health").permitAll()
-                it.requestMatchers(HttpMethod.GET, "/api/csrf", "/api/cidades", "/api/faculdades").permitAll()
-                it.requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/sessoes").permitAll()
+                it.requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                it
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/csrf",
+                        "/api/cidades",
+                        "/api/faculdades",
+                        "/api/verificacoes-universitarias/faculdades",
+                    ).permitAll()
+                it
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/usuarios",
+                        "/api/sessoes",
+                        "/api/verificacoes-universitarias/confirmacao",
+                    ).permitAll()
+                // Busca e resumo da viagem são públicos (link compartilhado no grupo); "minhas" vem
+                // antes porque exige login
+                it
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/viagens/minhas",
+                        "/api/viagens-recorrentes/minhas",
+                        "/api/vagas-cativas/minhas",
+                    ).authenticated()
+                it
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/viagens",
+                        "/api/viagens/{id}",
+                        "/api/viagens-recorrentes/{id}",
+                    ).permitAll()
                 it.requestMatchers("/error").permitAll()
                 it.requestMatchers("/api/**", "/actuator/**").authenticated()
                 // Fora da API, só a SPA (SpaConfig): páginas e arquivos estáticos são públicos
@@ -72,16 +101,13 @@ class SegurancaConfig(
                         )
                     }
                 }
-            }.requestCache { it.disable() }
-            .build()
+            }.build()
 
-    /** Onde o login fica guardado: na sessão HTTP, que o Spring Session grava no Postgres. */
+    @Bean
+    fun passwordEncoder(): PasswordEncoder = BCryptPasswordEncoder(12)
+
     @Bean
     fun repositorioDoContexto(): SecurityContextRepository = HttpSessionSecurityContextRepository()
-
-    /** BCrypt com custo 12 (arquitetura, seção 7). */
-    @Bean
-    fun codificadorDeSenha(): PasswordEncoder = BCryptPasswordEncoder(12)
 
     private fun escreverErro(
         resposta: HttpServletResponse,
@@ -91,7 +117,7 @@ class SegurancaConfig(
     ) {
         resposta.status = status.value()
         resposta.contentType = MediaType.APPLICATION_JSON_VALUE
-        resposta.characterEncoding = Charsets.UTF_8.name()
-        objectMapper.writeValue(resposta.outputStream, ErroResposta(codigo, mensagem))
+        resposta.characterEncoding = "UTF-8"
+        objectMapper.writeValue(resposta.writer, ErroResposta(codigo, mensagem))
     }
 }

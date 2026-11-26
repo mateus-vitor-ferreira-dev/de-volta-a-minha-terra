@@ -16,6 +16,8 @@ import {
 /** Quem está logado. A sessão mora no cookie HttpOnly; aqui fica só o usuário para as telas. */
 export const useSessao = defineStore('sessao', () => {
   const usuario = ref<Usuario | null>(null)
+  /** Já se sabe se há sessão: até lá, o início não mostra a versão de visitante a quem entrou */
+  const verificada = ref(false)
 
   async function entrar(entrada: EntrarEntrada) {
     usuario.value = await entrarNaApi(entrada)
@@ -37,8 +39,10 @@ export const useSessao = defineStore('sessao', () => {
     } catch (erro) {
       if (erro instanceof ErroDaApi && erro.status === 401) usuario.value = null
       else throw erro
+    } finally {
+      verificada.value = true
     }
   }
 
-  return { usuario, entrar, cadastrar, sair, carregar }
+  return { usuario, verificada, entrar, cadastrar, sair, carregar }
 })

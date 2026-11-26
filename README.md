@@ -25,6 +25,12 @@ Plataforma web de caronas intermunicipais para **estudantes universitários**. O
   <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17"/>
 </p>
 
+<p>
+  <a href="https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io"><img src="https://img.shields.io/badge/no_ar-abrir_o_app-0B6E3F?style=for-the-badge" alt="Abrir o app em produção"/></a>
+</p>
+
+<sub>🌐 <strong>No ar:</strong> <a href="https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io">elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io</a> (abre no Wi-Fi da UFLA; é a URL dos testes) · <a href="https://devolta.digitalcodexa.com">devolta.digitalcodexa.com</a> (fora da UFLA)</sub>
+
 <sub>🎯 <strong>13</strong> requisitos no MVP &nbsp;•&nbsp; ✅ <strong>17</strong> funcionais &nbsp;•&nbsp; ⚙️ <strong>8</strong> não funcionais &nbsp;•&nbsp; 📐 <strong>7</strong> regras de negócio &nbsp;•&nbsp; 🗓️ <strong>9</strong> semanas &nbsp;•&nbsp; 📦 <strong>1</strong> repositório, 2 projetos</sub>
 
 </div>
@@ -45,6 +51,7 @@ Plataforma web de caronas intermunicipais para **estudantes universitários**. O
 - [🛠️ Stack](#️-stack)
 - [🚀 Rodando localmente](#-rodando-localmente)
 - [🧪 Testes](#-testes)
+  - [Cronograma de testes do MVP](docs/cronograma-testes-mvp.md)
 - [📏 Convenções de código](#-convenções-de-código)
 - [🌳 Fluxo de Git](#-fluxo-de-git)
 - [🗓️ Cronograma](#️-cronograma)
@@ -69,7 +76,7 @@ O MVP valida uma hipótese: **viagens recorrentes com preço transparente, entre
 
 ```mermaid
 flowchart LR
-  E["👩‍🎓 Estudante no celular"] -->|"HTTPS"| C["Caddy<br/>HTTPS automático"]
+  E["👩‍🎓 Estudante no celular"] -->|"HTTPS"| C["Coolify (Traefik)<br/>HTTPS automático"]
   C --> A["Imagem Docker única<br/>Spring Boot serve a SPA Vue 3 e a API /api"]
   A --> DB[("PostgreSQL 17")]
   A -->|"SMTP"| R["Resend<br/>e-mails"]
@@ -88,8 +95,8 @@ O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informaç�
 
 | Marco | Data | Tema | Situação |
 |---|---|---|:-:|
-| **E1** | 29/09 | Problema e oportunidade — [PDF](trabalho-pratico/entregas/entrega-01/entrega-01.pdf) | 🔄 em revisão |
-| **E2** | 13/10 | Validação do problema e mercado — [PDF](trabalho-pratico/entregas/entrega-02/entrega-02.pdf) | 🔄 em revisão |
+| **E1** | 29/09 | Problema e oportunidade — [PDF](trabalho-pratico/entrega-01/entrega-01.pdf) | 🔄 em revisão |
+| **E2** | 13/10 | Validação do problema e mercado — [PDF](trabalho-pratico/entrega-02/entrega-02.pdf) | 🔄 em revisão |
 | **E3** | 27/10 | Proposta de valor, Business Model Canvas e escopo do MVP | ⬜ |
 | **E4** | 10/11 | MVP funcional, publicado e testado com ≥ 5 pessoas do público-alvo | ⬜ |
 | **E5** | 01/12 | Relatório final, formalização simulada, viabilidade, vídeo e pitch | ⬜ |
@@ -97,7 +104,7 @@ O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informaç�
 **Situação atual (29/09):** estrutura do software pronta (API, front, CI e deploy em preparação); Entrega 1 escrita, com evidências secundárias; entrevistas da Entrega 2 começam na semana 2. **Aplicação online:** ainda não publicada — o deploy é a tarefa [#3] da semana 1.
 
 > [!WARNING]
-> **O maior risco do projeto é legal, não técnico.** O DER-MG trata carona entre desconhecidos como transporte clandestino, e decisões judiciais usaram "rotas repetidas" e "atividade habitual" como critério — exatamente o que a viagem recorrente faz. Isso é hipótese H5 da [Entrega 1](trabalho-pratico/entregas/entrega-01/entrega-01.md) e será investigado nas entrevistas antes de a recorrência entrar no produto.
+> **O maior risco do projeto é legal, não técnico.** O DER-MG trata carona entre desconhecidos como transporte clandestino, e decisões judiciais usaram "rotas repetidas" e "atividade habitual" como critério — exatamente o que a viagem recorrente faz. Isso é hipótese H5 da [Entrega 1](trabalho-pratico/entrega-01/entrega-01.md) e será investigado nas entrevistas antes de a recorrência entrar no produto.
 
 ---
 
@@ -186,7 +193,7 @@ Os critérios de aceitação de cada requisito estão no [documento de requisito
 | RF01 | Cadastro e login | MUST | 1 | ⬜ | [#2] |
 | RF02 | Perfil com WhatsApp, chave Pix e consumo do carro | MUST | 2 | ⬜ | [#5] |
 | RF03 | Anunciar viagem única | MUST | 2 | ⬜ | [#8] |
-| RF04 | Anunciar viagem recorrente | MUST | 7 | ⬜ | [#15] |
+| RF04 | Anunciar viagem recorrente | MUST | 7 | ✅ | [#15] |
 | RF05 | Buscar viagens, com filtro "só da minha faculdade" | MUST | 3 | ⬜ | [#10] |
 | RF06 | Detalhes da viagem | MUST | 3 | ⬜ | [#11] |
 | RF07 | Reservar vaga com confirmação automática | MUST | 4 | ⬜ | [#13] |
@@ -196,7 +203,7 @@ Os critérios de aceitação de cada requisito estão no [documento de requisito
 | RF11 | Calculadora de divisão justa | MUST | 8 | ⬜ | [#9] |
 | RF12 | Minhas viagens e reservas, com cancelamento | MUST | 8 | ⬜ | [#16] |
 | RF13 | Notificações por e-mail | MUST | 8 | ⬜ | [#17] |
-| RF14 | Vaga cativa em viagem recorrente | SHOULD | — | ⬜ | [#23] |
+| RF14 | Vaga cativa em viagem recorrente | SHOULD | — | ✅ | [#23] |
 | RF15 | Pedido de carona | SHOULD | — | ⬜ | [#24] |
 | RF16 | Avaliação de usuários | COULD | — | ⬜ | [#25] |
 | RF17 | Chat interno | COULD | — | ⬜ | [#26] |
@@ -231,7 +238,7 @@ Tudo sob `/api`, JSON em camelCase, valores em centavos e datas em UTC. Erros nu
 | Conta e sessão | `POST /api/usuarios` · `POST /api/sessoes` · `DELETE /api/sessoes/atual` · `GET/PATCH/DELETE /api/usuarios/eu` | RF01, RF02, RNF01 |
 | Verificação universitária | `POST /api/verificacoes-universitarias` · `POST .../confirmacao` | RF09 |
 | Viagens | `POST /api/viagens` · `GET /api/viagens` · `GET /api/viagens/{id}` · `POST /api/viagens/{id}/cancelamento` | RF03, RF05, RF06, RF12 |
-| Viagens recorrentes | `POST /api/viagens-recorrentes` · `DELETE /api/viagens-recorrentes/{id}` | RF04 |
+| Viagens recorrentes e vagas cativas | `POST /api/viagens-recorrentes` · `POST /api/viagens-recorrentes/{id}/encerramento` · `POST /api/viagens-recorrentes/{id}/vagas-cativas` · `POST /api/viagens-recorrentes/vagas-cativas/{id}/cancelamento` | RF04, RF14 |
 | Reservas | `POST /api/viagens/{id}/reservas` · `GET /api/reservas/{id}` · `POST /api/reservas/{id}/cancelamento` · `DELETE /api/viagens/{id}/reservas/{reservaId}` | RF07, RF08, RF12 |
 | Apoio | `GET /api/cidades?busca=` · `GET /api/divisao-de-custos` · `GET /api/minha-rota/viagens` · `GET /api/usuarios/eu/viagens` · `GET /api/usuarios/eu/reservas` | RF10, RF11, RF12 |
 
@@ -243,6 +250,7 @@ Tudo sob `/api`, JSON em camelCase, valores em centavos e datas em UTC. Erros nu
 | `usuarios` | Conta, perfil, WhatsApp, chave Pix, cidade natal e cidade de estudo |
 | `dominios_institucionais` · `verificacoes_universitarias` | Domínios aceitos (`ufla.br`) e as verificações feitas |
 | `viagens_recorrentes` | A regra semanal: dia, horário, vagas, preço |
+| `vagas_cativas` | Vaga fixa de passageiro em viagem recorrente, alocada automaticamente nas ocorrências |
 | `viagens` | Viagem única ou ocorrência gerada pela regra semanal |
 | `reservas` | Vagas de um passageiro numa viagem: `CONFIRMADA`, `CANCELADA` ou `REMOVIDA` |
 | `emails_pendentes` | Saída de e-mails com novas tentativas |
@@ -350,10 +358,9 @@ de-volta-a-minha-terra/
 ├── trabalho-pratico/                       SOBRE A DISCIPLINA
 │   ├── README.md                           o que o grupo precisa entregar, e quando
 │   ├── enunciado.pdf · uso-de-ia.md        o trabalho e o registro do uso de IA
-│   ├── entregas/                           só o PDF de cada entrega, como foi enviado
-│   ├── documentos/                         fontes dos PDFs: markdown, análises e gráficos
-│   └── pesquisa/                           entrevistas, testes do MVP e protótipo
-├── deploy/                                 PRODUÇÃO: compose (app + Postgres + Caddy) e .env.example
+│   ├── entrega-01/ … entrega-05/           uma pasta por entrega: PDF enviado, texto e fontes/
+│   └── pesquisa/                           entrevistas e questionário (E2)
+├── deploy/                                 PRODUÇÃO: guia do Coolify, script de deploy (coolify/), planos B na AWS e na Oracle, compose e .env.example
 ├── .github/                                CI, modelo de PR e modelos de issue
 ├── Dockerfile                              imagem única: build do Vue dentro do jar do Spring Boot
 └── docker-compose.yml                      Postgres local na porta 5434
@@ -418,7 +425,7 @@ Quando o motorista cancela, todas as reservas daquela viagem caem e os passageir
     </tr>
     <tr>
       <td><strong>Deploy</strong></td>
-      <td><img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white"/> imagem única (front + API) · <img src="https://img.shields.io/badge/Caddy-1F88C0?style=flat-square&logo=caddy&logoColor=white"/> HTTPS · <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/> CI em todo PR</td>
+      <td><img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white"/> imagem única (front + API) · <img src="https://img.shields.io/badge/Coolify-6B16ED?style=flat-square&logo=coolify&logoColor=white"/> <img src="https://img.shields.io/badge/Hetzner-D50C2D?style=flat-square&logo=hetzner&logoColor=white"/> produção · <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/> CI em todo PR e deploy depois dos testes</td>
     </tr>
   </tbody>
 </table>
@@ -517,15 +524,16 @@ curl -i http://localhost:5173/api/viagens
 
 ### 8. Publicando
 
-Uma imagem Docker só leva o front e a API ([ADR 0005](docs/adr/0005-imagem-unica-sem-vercel.md)): o Spring Boot serve o build do Vue, então não há proxy nem plataforma específica. Em qualquer servidor com Docker:
+Uma imagem Docker só leva o front e a API ([ADR 0005](docs/adr/0005-imagem-unica-sem-vercel.md)): o Spring Boot serve o build do Vue, então não há proxy nem plataforma específica.
+
+**Produção roda no Coolify, num VPS da Hetzner** ([ADR 0006](docs/adr/0006-producao-no-coolify-da-hetzner.md)). Ninguém publica à mão: todo push na `develop` com o CI verde dispara o job `deploy`, que pede o deploy ao Coolify, espera o desfecho e confere que produção responde com o commit do push:
 
 ```bash
-cp deploy/.env.example deploy/.env      # DOMINIO e DATABASE_PASSWORD
-docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build
-curl https://SEU-DOMINIO/actuator/health
+curl https://SEU-DOMINIO/actuator/health   # {"status":"UP"}
+curl https://SEU-DOMINIO/actuator/info     # {"commit":"<sha no ar>"}
 ```
 
-O Caddy pede o certificado HTTPS sozinho. Sem domínio próprio, use `IP-COM-HIFENS.sslip.io`. Para atualizar, `git pull` e o mesmo `up -d --build`. A mesma imagem também sobe em plataformas que aceitam Dockerfile (Railway, Render, Fly), apontando `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD` para o Postgres delas.
+A configuração do painel, as variáveis e a migração dos dados estão em [`deploy/README.md`](deploy/README.md). Fora do Coolify, a mesma imagem sobe em qualquer servidor com Docker pelo [`deploy/compose.yml`](deploy/compose.yml) (app + Postgres + Caddy), como nos planos B da [AWS](deploy/aws.md) e da [Oracle](deploy/oracle.md).
 
 ---
 
@@ -533,7 +541,9 @@ O Caddy pede o certificado HTTPS sozinho. Sem domínio próprio, use `IP-COM-HIF
 
 A maior parte do esforço fica nos **testes de integração do backend contra um PostgreSQL real** (Testcontainers), porque as regras que mais podem errar dependem do banco: a trava da última vaga, a geração idempotente das recorrentes, as restrições únicas. No front, testes das funções com regra de apresentação e dos componentes com lógica. **O teste entra no mesmo PR da regra, não no fim.**
 
-**O CI roda tudo sozinho em todo PR** ([GitHub Actions](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/actions/workflows/ci.yml)): ktlint, testes e build do backend; Oxlint, ESLint, Prettier, tipos, testes e build do frontend. **Sem os dois verdes, o merge fica bloqueado.**
+**O CI roda tudo sozinho em todo PR** ([GitHub Actions](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/actions/workflows/ci.yml)): ktlint, testes e build do backend; Oxlint, ESLint, Prettier, tipos, testes e build do frontend. **Sem os dois verdes, o merge fica bloqueado.** Os jobs rodam no runner próprio, numa máquina da equipe, quando a variável `RUNNER=self-hosted` está definida no repositório; sem ela, nas máquinas do GitHub.
+
+O roteiro, o cronograma e as métricas para validar o fluxo principal com usuários estão no [cronograma de testes do MVP](docs/cronograma-testes-mvp.md).
 
 **Já existem:**
 

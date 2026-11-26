@@ -35,7 +35,8 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
 </script>
 
 <template>
-  <div class="cena relative isolate h-full overflow-hidden">
+  <!-- Região própria: a frase do desktop é conteúdo, e o leitor de tela a encontra pela região -->
+  <aside class="cena relative isolate h-full overflow-hidden" aria-label="De volta à minha terra">
     <svg
       class="absolute inset-0 size-full overflow-visible"
       viewBox="0 0 400 260"
@@ -148,7 +149,7 @@ const estrelas = Array.from({ length: 46 }, (_, i) => {
     >
       Caronas entre a cidade onde você estuda e a cidade onde você nasceu.
     </p>
-  </div>
+  </aside>
 </template>
 
 <style scoped>

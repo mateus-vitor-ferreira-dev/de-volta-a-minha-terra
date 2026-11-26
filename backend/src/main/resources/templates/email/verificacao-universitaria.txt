@@ -1,0 +1,9 @@
+Confirme seu e-mail universitário
+
+Para concluir a verificação e exibir o selo universitário no seu perfil, confirme que você tem acesso a este endereço abrindo o link abaixo:
+
+{{link}}
+
+O link expira em 24 horas e só pode ser usado uma vez. Se você não solicitou a verificação, ignore esta mensagem.
+
+De volta à minha terra

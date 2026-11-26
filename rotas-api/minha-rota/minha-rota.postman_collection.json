@@ -1,0 +1,34 @@
+{
+  "info": {
+    "name": "De volta à minha terra · Minha rota",
+    "description": "As próximas viagens nos dois sentidos da rota de quem está logado. Faça login pela coleção Autenticação antes. Guia: rotas-api/README.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Viagens da minha rota",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/minha-rota/viagens",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "minha-rota",
+            "viagens"
+          ]
+        },
+        "description": "Próximas viagens com vaga entre a cidade natal e a de estudo, nos dois sentidos. Detalhes: rotas-api/minha-rota/README.md"
+      }
+    }
+  ]
+}

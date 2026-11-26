@@ -5,14 +5,11 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
 
-/**
- * Conta de quem usa a plataforma. Motorista e passageiro são papéis do mesmo usuário.
- *
- * Perfil, Pix, WhatsApp e rota (RF02, RF10) entram no mapeamento junto com as suas funcionalidades.
- */
+/** Conta de quem usa a plataforma. Motorista e passageiro são papéis do mesmo usuário. */
 @Entity
 @Table(name = "usuarios")
 class Usuario(
@@ -26,6 +23,24 @@ class Usuario(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
+
+    // Perfil (RF02). WhatsApp e Pix só aparecem para terceiros depois da reserva (RN07)
+    var fotoUrl: String? = null
+
+    var whatsapp: String? = null
+
+    var curso: String? = null
+
+    /** Código do IBGE da cidade natal (`cidades.id`). */
+    var cidadeNatalId: Long? = null
+
+    /** Código do IBGE da cidade onde a pessoa estuda; com a natal, forma a rota do início. */
+    var cidadeEstudoId: Long? = null
+
+    var chavePix: String? = null
+
+    /** Quantos km o carro faz por litro, para a calculadora sugerir o valor justo por passageiro. */
+    var consumoKmPorLitro: BigDecimal? = null
 
     var tentativasLoginFalhas: Short = 0
 

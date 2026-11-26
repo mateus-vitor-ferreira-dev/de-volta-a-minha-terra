@@ -16,6 +16,8 @@
   --placa-escura: #073f2a;
   --placa-texto: #0a5c3c; /* verde usado como texto e link */
   --ipe: #f2b51c; /* a casa, a chegada. Nunca texto sobre fundo claro */
+  --sobre-ipe: #231a15; /* texto sobre o amarelo: escuro nos dois temas */
+  --ipe-na-placa: #f7cb5a; /* texto amarelo sobre a placa verde: 5,2:1 (o ipê puro dá 4,4:1) */
   --terra: #8a4b2a; /* trajeto, data e horário */
   --tinta: #231a15; /* texto */
   --neblina: #eef1ec; /* fundo das telas */
@@ -48,6 +50,8 @@
   --color-placa-escura: var(--placa-escura);
   --color-placa-texto: var(--placa-texto);
   --color-ipe: var(--ipe);
+  --color-sobre-ipe: var(--sobre-ipe);
+  --color-ipe-na-placa: var(--ipe-na-placa);
   --color-terra: var(--terra);
   --color-tinta: var(--tinta);
   --color-neblina: var(--neblina);
@@ -73,9 +77,25 @@
     line-height: 1.55;
   }
 
+  /* Sem a espera de toque duplo do navegador: o toque responde na hora */
+  a,
+  button,
+  input,
+  label,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
   :focus-visible {
     outline: 3px solid var(--foco);
     outline-offset: 2px;
+  }
+
+  /* O título recebe o foco ao trocar de tela (router/apos-navegar.ts) só para o leitor de tela
+     anunciar onde a pessoa chegou; ele não é clicável, então não ganha o anel de foco */
+  h1[tabindex='-1']:focus {
+    outline: none;
   }
 
   /* Preenchimento automático do navegador sem o fundo azul/amarelo dele */
@@ -86,4 +106,116 @@
     box-shadow: inset 0 0 0 100px var(--neblina);
     caret-color: var(--tinta);
   }
+}
+
+/*
+ * Botões e links de ação, num lugar só para não divergirem de tela para tela. Valem para <button>
+ * e para <a>/<RouterLink>: a mesma ação tem a mesma cara em qualquer lugar.
+ */
+
+/* A ação principal da tela: a placa verde, com a borda branca por dentro como nas placas de estrada */
+@utility botao-principal {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-placa bg-placa px-5 pt-3 pb-2.5 text-center text-[1.0625rem] font-bold text-white;
+  box-shadow:
+    inset 0 0 0 2px var(--placa),
+    inset 0 0 0 4px rgb(255 255 255 / 0.9);
+  transition:
+    background-color 150ms,
+    box-shadow 150ms,
+    transform 150ms;
+
+  &:hover {
+    background-color: var(--placa-escura);
+    box-shadow:
+      inset 0 0 0 2px var(--placa-escura),
+      inset 0 0 0 4px rgb(255 255 255 / 0.9);
+  }
+
+  /* Resposta ao toque sem mexer no layout em volta */
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.8;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+/* Ações de apoio: só a borda, para não competir com a principal */
+@utility botao-secundario {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-placa border-2 border-placa-texto px-5 pt-3 pb-2.5 text-center font-bold text-placa-texto;
+  transition:
+    background-color 150ms,
+    transform 150ms;
+
+  &:hover {
+    background-color: var(--superficie);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+/* Link no meio do texto ou de um aviso: sublinhado, com altura de toque */
+@utility link-de-texto {
+  @apply inline-flex min-h-11 cursor-pointer items-center font-bold text-placa-texto underline decoration-2 underline-offset-4 hover:decoration-ipe;
+}
+
+/*
+ * Ações que desfazem algo (cancelar, remover): vermelhas e sempre separadas das ações principais,
+ * para ninguém tocar por engano. O texto usa a cor da superfície, que no tema escuro fica escura
+ * sobre o vermelho claro.
+ */
+@utility botao-perigo {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-placa bg-erro px-5 pt-3 pb-2.5 text-center font-bold text-superficie;
+  transition: opacity 150ms;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.8;
+  }
+}
+
+/* O gatilho da ação destrutiva, antes da confirmação: só a borda, sem competir com a principal */
+@utility botao-perigo-contorno {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-placa border-2 border-erro/60 px-5 pt-3 pb-2.5 text-center font-bold text-erro;
+  transition: background-color 150ms;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--erro) 8%, transparent);
+  }
+}
+
+/* Ação destrutiva dentro de um cartão, abaixo da ação principal dele: mais discreta, mesmo alvo */
+@utility link-de-perigo {
+  @apply inline-flex min-h-11 cursor-pointer items-center self-start font-bold text-erro underline decoration-2 underline-offset-4;
+}
+
+/*
+ * A ação principal presa no pé da tela, nos formulários longos (wireframe 01). Fica dentro do
+ * formulário, com sticky: nunca cobre o último campo, porque ocupa o lugar dela no fim.
+ */
+@utility barra-de-acao {
+  @apply sticky bottom-0 z-10 -mx-4 border-t border-linha px-4 pt-3;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background-color: color-mix(in srgb, var(--neblina) 94%, transparent);
+  backdrop-filter: blur(6px);
 }

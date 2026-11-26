@@ -10,3 +10,11 @@
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Dumps do banco: trazem dados pessoais
+*.sql.gz
+
+urls.md
+
+# Dependências locais do Node.js
+node_modules/

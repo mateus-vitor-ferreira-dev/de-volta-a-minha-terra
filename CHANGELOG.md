@@ -1,0 +1,36 @@
+# Changelog
+
+Mudanças do De volta à minha terra por versão. As versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
+
+## [1.0.0] — 26/11/2026
+
+Primeira versão estável do MVP, entregue na Entrega 5 da disciplina. Produção: <https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io>.
+
+### Fluxo principal
+
+- Cadastro e login com qualquer e-mail, com as cidades do IBGE (RF01).
+- Perfil com foto, WhatsApp, chave Pix, curso e cidade natal (RF02).
+- Anunciar viagem única, com ponto de encontro, vagas, divisão de custos e valor por passageiro (RF03).
+- Buscar viagens por rota e data, mostrando as datas próximas quando não há viagem no dia (RF05).
+- Detalhes da viagem e compartilhamento no WhatsApp com mensagem pronta e prévia do link (RF06, RF18).
+- Reserva com confirmação automática (RF07).
+- Valor, chave Pix e WhatsApp visíveis depois da reserva, só para quem viaja junto (RF08).
+
+### Além do fluxo principal
+
+- Viagem recorrente, semanal ou quinzenal, e vaga cativa para o passageiro de sempre (RF04, RF14).
+- Verificação universitária opcional pelo e-mail institucional, com selo no perfil, nos anúncios e nas reservas, e o filtro "Só da minha faculdade" na busca (RF09).
+- Caronas da minha rota e a próxima viagem na página inicial (RF10).
+- Calculadora do valor justo por passageiro, com distância estimada e rota com pedágios no Google Maps (RF11).
+- Minhas viagens e reservas, com cancelamento de reserva, remoção de passageiro e cancelamento de viagem (RF12).
+- Notificações por e-mail de nova reserva, confirmação e cancelamento, em HTML e em texto (RF13).
+- Termos de uso, política de privacidade, sair e excluir a conta (RNF01).
+- Taxa de reserva de 10% do valor da vaga, com mínimo de R$ 2,00, exibida só nas sessões de teste da Entrega 4. Nada é cobrado ([ADR 0007](docs/adr/0007-taxa-de-reserva-de-10-por-cento.md)).
+
+### Infraestrutura
+
+- Imagem Docker única com o frontend e a API.
+- CI com lint, testes e build do backend e do frontend, e deploy automático no Coolify depois que tudo passa, conferindo que produção serve o commit publicado.
+- Banco PostgreSQL com backup diário.
+
+[1.0.0]: https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/releases/tag/v1.0.0
