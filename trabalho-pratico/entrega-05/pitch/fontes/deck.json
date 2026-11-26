@@ -1,0 +1,66 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-26T16:40:00Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "De volta à minha terra — pitch",
+ "cover": "capa",
+ "order": [
+  "capa",
+  "gancho",
+  "problema",
+  "cliente",
+  "evidencias",
+  "pivo",
+  "valor",
+  "mercado",
+  "mvp",
+  "demo",
+  "validacao",
+  "negocio",
+  "financas",
+  "viabilidade",
+  "formalizacao",
+  "marca",
+  "clientes",
+  "proximos",
+  "fechamento"
+ ],
+ "sections": {
+  "s1": {
+   "description": "Abertura e problema",
+   "start": "capa"
+  },
+  "s2": {
+   "description": "Evidências, aprendizado e proposta",
+   "start": "evidencias"
+  },
+  "s3": {
+   "description": "Produto, demonstração e validação",
+   "start": "mvp"
+  },
+  "s4": {
+   "description": "Negócio, viabilidade e formalização",
+   "start": "negocio"
+  },
+  "s5": {
+   "description": "Mercado em ação e fechamento",
+   "start": "clientes"
+  }
+ },
+ "faces": {
+  "overpass": {
+   "family": "Overpass",
+   "href": "https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap"
+  }
+ },
+ "designSystems": []
+}

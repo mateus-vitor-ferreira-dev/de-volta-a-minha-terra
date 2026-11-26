@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>De volta à minha terra — pitch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap">
+<style>
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; padding: 0; }
+:root {
+  --placa: #0a5c3c;
+  --placa-escura: #073f2a;
+  --noite: #0b2a1e;
+  --neblina: #eef1ec;
+  --papel: #fbfbf8;
+  --tinta: #231a15;
+  --apoio: #4f5d55;
+  --linha: #d5dcd4;
+  --ipe: #f2b51c;
+  --ipe-na-placa: #f7cb5a;
+  --terra: #8a4b2a;
+  --claro-suave: #c9d6cf;
+}
+
+section {
+  font-family: 'Overpass', Arial, sans-serif;
+  background: var(--neblina);
+  color: var(--tinta);
+  padding: 128px 128px 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.escuro { background: var(--noite); color: var(--neblina); }
+section.placa { background: var(--placa); color: var(--neblina); }
+
+h1 { font-size: 112px; font-weight: 800; line-height: 1.02; margin: 0; letter-spacing: -1px; }
+h2 { font-size: 64px; font-weight: 800; line-height: 1.08; margin: 0; color: var(--placa); }
+section.escuro h2, section.placa h2 { color: var(--neblina); }
+h3 { font-size: 32px; font-weight: 800; line-height: 1.2; margin: 0; }
+p { font-size: 28px; line-height: 1.4; margin: 0; }
+
+.eyebrow { font-size: 24px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--terra); }
+section.escuro .eyebrow, section.placa .eyebrow { color: var(--ipe-na-placa); }
+.lead { font-size: 40px; line-height: 1.3; font-weight: 600; }
+.apoio { color: var(--apoio); }
+section.escuro .apoio, section.placa .apoio { color: var(--claro-suave); }
+.destaque { color: var(--ipe-na-placa); }
+
+.linha { display: flex; gap: 32px; }
+.grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.grade3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.espaco { flex: 1; }
+
+.card { background: var(--papel); border: 2px solid var(--linha); border-radius: 20px; padding: 36px 40px; display: flex; flex-direction: column; gap: 14px; }
+.card p { font-size: 26px; color: var(--apoio); }
+section.escuro .card { background: var(--placa-escura); border-color: #1f5a43; }
+section.escuro .card p { color: var(--claro-suave); }
+.card .num { font-size: 96px; font-weight: 800; line-height: 1; color: var(--placa); }
+section.escuro .card .num { color: var(--ipe-na-placa); }
+.card .rotulo { font-size: 28px; font-weight: 700; color: var(--tinta); }
+section.escuro .card .rotulo { color: var(--neblina); }
+
+.pendente { background: #fdf3d6; border: 3px dashed #b8860b; border-radius: 16px; padding: 24px 32px; }
+.pendente p { color: #5a4300; font-size: 26px; }
+
+table { border-collapse: collapse; width: 100%; }
+th { font-size: 24px; font-weight: 800; text-align: left; padding: 14px 20px; background: var(--placa); color: var(--neblina); }
+td { font-size: 24px; line-height: 1.3; padding: 14px 20px; border-bottom: 2px solid var(--linha); vertical-align: top; }
+td.forte { font-weight: 800; }
+
+.passos { display: flex; gap: 16px; align-items: stretch; }
+.passo { flex: 1; background: var(--papel); border-top: 8px solid var(--placa); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.passo .n { font-size: 24px; font-weight: 800; color: var(--terra); }
+.passo p { font-size: 24px; line-height: 1.3; }
+
+.rodape { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--apoio); }
+section.escuro .rodape, section.placa .rodape { color: var(--claro-suave); }
+
+.chega { animation: chega 0.5s ease-out both; }
+.chega2 { animation: chega 0.5s ease-out 0.15s both; }
+.chega3 { animation: chega 0.5s ease-out 0.3s both; }
+@keyframes chega { from { opacity: 0; transform: translateY(16px); } }
+
+section { position: relative; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; break-after: page; }
+section aside { display: none; }
+* { animation: none !important; }
+</style>
+</head>
+<body>
+<section id="capa" class="escuro" data-transition="fade">
+<div class="chega"><svg aria-label="Símbolo do De volta à minha terra" viewBox="0 0 64 64" width="160" height="160"><rect width="64" height="64" rx="12" fill="#0A5C3C"/><rect x="3.5" y="3.5" width="57" height="57" rx="9" fill="none" stroke="#FBFBF8" stroke-width="2"/><path d="M44 58V26a11 11 0 0 0-22 0v2" fill="none" stroke="#FBFBF8" stroke-width="6.5"/><path d="M12.5 27.5h19L22 38.5z" fill="#FBFBF8"/><path d="M22 43.5 32 51V58H12V51z" fill="#F2B51C"/><rect x="19.5" y="52.5" width="5" height="5.5" fill="#0A5C3C"/></svg></div>
+<div class="espaco"></div>
+<p class="eyebrow chega">Pitch · Entrega 5</p>
+<h1 class="chega2">De volta à minha terra</h1>
+<p class="lead destaque chega3">Ache a carona da sua rota na data que você precisa.</p>
+<div class="espaco"></div>
+<p class="apoio">Carlos Eduardo · Gabriel Cantanhede · Maike Rosa · Mateus Ferreira · Thales Negrão</p>
+<p class="apoio">Empreendedorismo em Sistemas de Informação · UFLA · 2026/2</p>
+<aside>Fala: Mateus (30 s). Apresentar o grupo: cada integrante diz o nome olhando para a câmera, em uma frase. Depois: “Somos o De volta à minha terra, uma plataforma para estudantes da UFLA acharem carona para casa na data certa.”</aside>
+</section>
+
+<section id="gancho" class="escuro" data-transition="fade">
+<p class="eyebrow">O começo</p>
+<div class="espaco"></div>
+<h2 class="chega">Toda quinzena, milhares de estudantes da UFLA voltam para a cidade onde nasceram.</h2>
+<p class="lead destaque chega2">A carona existe. Ela só está perdida no meio do grupo do WhatsApp.</p>
+<div class="espaco"></div>
+<aside>Fala: Gabriel (30 s). Gancho, em tom de conversa: “Sexta-feira, fim de aula. Você precisa ir para casa e abre o grupo de carona. Tem gente indo, mas a mensagem do motorista ficou lá em cima, ninguém sabe se ainda tem vaga, e o horário não é o seu.” Encerrar com: “Foi essa situação que a gente foi investigar.” Não citar números aqui: eles vêm no próximo slide.</aside>
+</section>
+
+<section id="problema">
+<p class="eyebrow">O problema</p>
+<h2>O difícil não é achar transporte. É achar no dia e no horário certos.</h2>
+<div class="grade3">
+<div class="card chega"><p class="num">81%</p><p class="rotulo">tiveram alguma dificuldade na última viagem para casa</p></div>
+<div class="card chega2"><p class="num">42%</p><p class="rotulo">a dificuldade nº 1: achar um horário que sirva</p></div>
+<div class="card chega3"><p class="num">6 de 7</p><p class="rotulo">que usaram aplicativo de carona também sofreram com o horário</p></div>
+</div>
+<p class="rodape">Questionário com 26 respostas do público-alvo e 6 entrevistas, 01 a 13/10/2026 (Entrega 2)</p>
+<aside>Fala: Carlos (45 s). “Ouvimos 32 vezes o nosso público.” Explicar que 81% tiveram dificuldade, mas que quase ninguém deixa de ir: a dor é o horário, 42%, à frente do preço. E que aplicativo genérico não resolve: 6 dos 7 que foram por aplicativo também marcaram o horário. Citar uma fala das fichas, se o grupo quiser: P02, P04 e P05 falam de “datas” e “vaga e data”.</aside>
+</section>
+
+<section id="cliente">
+<p class="eyebrow">Quem tem o problema</p>
+<h2>Dois lados da mesma rota</h2>
+<div class="grade2">
+<div class="card chega"><h3>Passageiro</h3><p>Estudante da UFLA sem carro, de uma cidade a até cerca de 300 km, que volta para casa a cada 15 dias ou toda semana e hoje depende do grupo de WhatsApp.</p><p><b>77%</b> moram a até 300 km · <b>54%</b> viajam duas ou mais vezes por mês</p></div>
+<div class="card chega2"><h3>Motorista</h3><p>Estudante com carro que já leva gente na mesma rota e divide o custo da viagem, mas só alcança quem é da rede de conhecidos dele.</p><p>Os motoristas entrevistados dividem o gasto igualmente ou pelo trajeto</p></div>
+</div>
+<p class="rodape">Fora do foco inicial: quem mora a mais de 300 km, viaja de ônibus e sofre com o preço (Entrega 2, seção 15)</p>
+<aside>Fala: Carlos (35 s). Plataforma de dois lados: sem motorista não há oferta. Passageiro é o usuário principal; motorista é quem gera a oferta. Mencionar que quem mora longe tem outra dor, o preço do ônibus, e por isso ficou fora do foco inicial.</aside>
+</section>
+
+<section id="evidencias">
+<p class="eyebrow">Evidências</p>
+<h2>32 interações com o público, antes de escrever a solução</h2>
+<table>
+<tr><th>Hipótese</th><th>O que a pesquisa mostrou</th><th>Resultado</th></tr>
+<tr><td class="forte">O problema é frequente</td><td>71% dos que viajam 2+ vezes por mês tiveram dificuldade</td><td>Confirmada, com ajuste</td></tr>
+<tr><td class="forte">Confiança é a dor</td><td>Só 19% marcaram “achar alguém confiável”; escolhem por afinidade</td><td>Enfraquecida</td></tr>
+<tr><td class="forte">Passageiro não pagaria taxa</td><td>7 de 26 foram por aplicativo de carona; 4 de 6 entrevistados já pagaram</td><td>Rejeitada</td></tr>
+<tr><td class="forte">Motorista teme fiscalização</td><td>Nenhum motorista foi perguntado</td><td>Não testada</td></tr>
+</table>
+<p class="rodape">6 entrevistas semiestruturadas + 28 respostas ao questionário (26 do público-alvo), 01 a 13/10/2026</p>
+<aside>Fala: Gabriel (45 s). Explicar o processo de descoberta: roteiro sem perguntas indutivas, 6 entrevistas feitas por Carlos e Gabriel e um questionário. Destacar que uma hipótese foi rejeitada e outra ficou sem teste, e dizer isso com naturalidade: mostra que os dados mandaram.</aside>
+</section>
+
+<section id="pivo" class="escuro">
+<p class="eyebrow">O que aprendemos</p>
+<h2>A pesquisa mudou a nossa ideia</h2>
+<div class="grade2">
+<div class="card chega"><p class="rotulo">Antes</p><h3>“Carona segura entre universitários”</h3><p>Verificação universitária como diferencial principal</p></div>
+<div class="card chega2"><p class="rotulo">Depois</p><h3>“Ache a carona da sua rota na data que você precisa”</h3><p>Busca por rota e data, com datas próximas, e o link da viagem no grupo do WhatsApp</p></div>
+</div>
+<p class="lead destaque">Confiança: 19%. Horário: 42%. A confiança as pessoas já resolvem viajando com conhecidos.</p>
+<aside>Fala: Thales (45 s). Contar o pivô registrado na Entrega 3: a hipótese original era segurança; as evidências mostraram que o problema é o encontro entre oferta e procura na mesma rota e data. O MVP ficou menor: 8 funcionalidades em vez de 13. A verificação universitária virou apoio, não o centro.</aside>
+</section>
+
+<section id="valor">
+<p class="eyebrow">Proposta de valor</p>
+<div class="grade2">
+<div class="card chega"><p class="rotulo">Para o passageiro</p><h3>“Ache a carona da sua rota na data que você precisa, sem garimpar o grupo de WhatsApp.”</h3></div>
+<div class="card chega2"><p class="rotulo">Para o motorista</p><h3>“Anuncie uma vez, mande o link no grupo e saiba quem vai, sem responder um por um.”</h3></div>
+</div>
+<h3>Diferenciais</h3>
+<table>
+<tr><td class="forte">Rede de quem estuda em Lavras</td><td>Oferta concentrada nas rotas do Sul de Minas</td></tr>
+<tr><td class="forte">Datas próximas</td><td>Sem viagem no dia, mostra a mesma rota até 2 dias antes e depois</td></tr>
+<tr><td class="forte">Junto com o WhatsApp</td><td>A viagem vira um link para o grupo, onde a demanda já está</td></tr>
+<tr><td class="forte">Pix direto ao motorista</td><td>O valor da viagem não passa pela plataforma</td></tr>
+</table>
+<aside>Fala: Maike (40 s). Ler as duas frases de valor. Explicar que o app não compete com o grupo de WhatsApp, ele alimenta o grupo. Reforçar o que não prometemos: não somos transporte e não cobramos pela viagem; a carona é só divisão de custos.</aside>
+</section>
+
+<section id="mercado">
+<p class="eyebrow">Mercado e concorrentes</p>
+<h2>Ninguém resolve o horário em rotas pequenas</h2>
+<table>
+<tr><th>Alternativa</th><th>Ponto forte</th><th>Limitação para o nosso público</th></tr>
+<tr><td class="forte">Grupos de WhatsApp</td><td>Grátis, é onde a demanda está</td><td>Mensagens se perdem, sem busca nem reserva</td></tr>
+<tr><td class="forte">BlaBlaCar</td><td>Escala e perfis verificados</td><td>Pouca oferta em rotas pequenas; conflito com o DER-MG</td></tr>
+<tr><td class="forte">Buser</td><td>Muito barato e atende Lavras</td><td>Poucos destinos e horários</td></tr>
+<tr><td class="forte">Ônibus regular</td><td>Regular e previsível</td><td>Caro; Guapé sem linha direta</td></tr>
+<tr><td class="forte">Apps universitários</td><td>Confiança pelo vínculo</td><td>Foco no trajeto urbano; o Caronaê parou em 2020</td></tr>
+</table>
+<p class="rodape">Pesquisa de 13/10/2026, com fontes na Entrega 2, seção 17</p>
+<aside>Fala: Maike (45 s). Deixar claro que há concorrentes, e que o concorrente a vencer é o grupo de WhatsApp, não a BlaBlaCar. Mercado: cerca de 4.000 estudantes da UFLA de cidades a até 300 km que voltam com frequência (estimativa da análise de viabilidade), e o modelo se repete em outros campi do interior.</aside>
+</section>
+
+<section id="mvp">
+<p class="eyebrow">O MVP</p>
+<h2>Uma hipótese, um fluxo, no ar</h2>
+<p class="lead">Com a busca por rota e data, o passageiro acha a carona na data que precisa mais fácil que no grupo, e o motorista aceita anunciar no app.</p>
+<div class="passos">
+<div class="passo chega"><p class="n">1</p><p>Motorista anuncia a viagem</p></div>
+<div class="passo chega"><p class="n">2</p><p>Compartilha o link no grupo</p></div>
+<div class="passo chega2"><p class="n">3</p><p>Passageiro busca por rota e data</p></div>
+<div class="passo chega2"><p class="n">4</p><p>Vê os detalhes</p></div>
+<div class="passo chega3"><p class="n">5</p><p>Reserva a vaga</p></div>
+<div class="passo chega3"><p class="n">6</p><p>Recebe valor, Pix e WhatsApp</p></div>
+</div>
+<p class="rodape">Aplicação web no celular, sem instalar nada · versão 1.0.0 publicada · as 8 funcionalidades essenciais no ar desde 16/10</p>
+<aside>Fala: Mateus (30 s). A hipótese H4 e o fluxo principal. Depois do MVP entraram: minha rota, calculadora do valor justo, cancelamento, e-mails, viagem recorrente com vaga cativa e verificação universitária. Chamar a demonstração: “Vamos ver isso funcionando.”</aside>
+</section>
+
+<section id="demo" class="placa" data-transition="fade">
+<p class="eyebrow">Demonstração</p>
+<div class="espaco"></div>
+<h1>O software em uso</h1>
+<p class="lead destaque">elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io</p>
+<div class="espaco"></div>
+<p class="apoio">Pessoas e viagens desta demonstração são fictícias, criadas só para a gravação.</p>
+<aside>Fala: Carlos e Mateus (3 min), com a tela gravada. Carlos conduz o lado do passageiro, como Helena: a Minha rota no início; a busca Lavras → Guapé na sexta; a busca na quinta mostrando as datas próximas; os detalhes da viagem da Ana; a reserva com Pix e WhatsApp (1 min 30 s). Mateus conduz o lado da motorista, como Ana: Minhas viagens com a recorrência semanal e a Helena entre os passageiros; o anúncio de uma viagem com a calculadora e a mensagem pronta para o grupo (1 min 30 s). Dizer em voz alta, no começo, que são dados de demonstração. Roteiro detalhado em deploy/demonstracao/README.md.</aside>
+</section>
+
+<section id="validacao">
+<p class="eyebrow">Validação do MVP</p>
+<h2>5 testes com estudantes em 10/11. Só 1 ficou registrado.</h2>
+<div class="grade2">
+<div class="card chega"><h3>O que o teste registrado mostrou</h3><p>Concluiu a reserva sem ajuda, mas levou 8 min: ficou em dúvida se buscava a cidade dela ou Guapé, a cidade da tarefa.</p><p>Disse que, para ela, o grupo ainda é melhor.</p></div>
+<div class="card chega2"><h3>O que o teste sugere</h3><p>Deixar mais claro, na busca, qual cidade é a origem e qual é o destino.</p><p>Próxima rodada com ficha preenchida na hora, para medir tempo, erros e reação à taxa.</p></div>
+</div>
+<div class="pendente"><p>[Thales: o que você lembra dos testes 2 a 5, sem números, por exemplo “os motoristas anunciaram sem dificuldade” — ou apague este quadro]</p></div>
+<aside>Fala: Thales (45 s). Ser direto: fizemos 5 testes no campus em 10/11; por falta de tempo, só o primeiro foi anotado na ficha. Mostrar o que esse teste ensinou. Não citar tempos, falas ou porcentagens dos outros quatro: eles não foram registrados. A franqueza aqui conta a favor no critério de aprendizado.</aside>
+</section>
+
+<section id="negocio">
+<p class="eyebrow">Modelo de negócio</p>
+<h2>Buscar e anunciar são grátis. O passageiro paga pela vaga garantida.</h2>
+<div class="grade3">
+<div class="card chega"><p class="num">10%</p><p class="rotulo">do valor da vaga, com mínimo de R$ 2,00, pago pelo passageiro à plataforma</p></div>
+<div class="card chega2"><p class="num">R$ 3,50</p><p class="rotulo">de taxa numa vaga de R$ 35,00</p></div>
+<div class="card chega3"><p class="num">0%</p><p class="rotulo">da parte do motorista: o Pix da viagem vai direto para ele</p></div>
+</div>
+<p class="rodape">ADR 0007 · usuários relatam pagar de 15% a 20% à BlaBlaCar · no MVP a taxa ainda não é cobrada</p>
+<aside>Fala: Gabriel (45 s). Por que o passageiro paga: o motorista é o lado mais difícil de conseguir, e cobrar dele aproximaria a carona de transporte remunerado. A taxa é somada, nunca descontada do motorista, e devolvida se ele cancelar. Receitas futuras: parceria com a universidade ou o DCE.</aside>
+</section>
+
+<section id="financas">
+<p class="eyebrow">Viabilidade financeira (simulação)</p>
+<h2>Custo baixo e empate com poucas pessoas</h2>
+<div class="grade3">
+<div class="card chega"><p class="num">R$ 1.794</p><p class="rotulo">de investimento inicial: junta comercial, certificado digital e consulta jurídica</p></div>
+<div class="card chega2"><p class="num">R$ 328</p><p class="rotulo">de custo fixo por mês: servidor, domínio e contabilidade</p></div>
+<div class="card chega3"><p class="num">27</p><p class="rotulo">passageiros ativos por mês pagam os custos fixos</p></div>
+</div>
+<p>Cenários do ano 1: de <b>34</b> (pessimista) a <b>186</b> (base) e <b>931</b> (otimista) passageiros ativos no mês 12.</p>
+<p class="rodape">Projeção, não resultado: suposições de 4 reservas por mês e crescimento de 5% a 25% ao mês (simulacao-financeira.xlsx)</p>
+<aside>Fala: Gabriel (45 s). Deixar claro que é uma simulação, com as suposições na planilha. Margem de cerca de R$ 3,09 por reserva depois de imposto (Simples, 6%), tarifa de Pix e devoluções. O risco não é o custo, é a adoção: quantas pessoas usam e pagam.</aside>
+</section>
+
+<section id="viabilidade">
+<p class="eyebrow">Viabilidade técnica e operacional</p>
+<h2>Já está no ar e se opera com pouca gente</h2>
+<div class="grade2">
+<div class="card chega"><h3>Técnica</h3><p>API em Kotlin e Spring Boot, tela em Vue, banco PostgreSQL. Cada mudança passa por testes automáticos antes de ir ao ar, com publicação automática.</p><p>Duas pessoas não reservam a mesma última vaga.</p></div>
+<div class="card chega2"><h3>Operacional</h3><p>Autoatendimento: motorista e passageiro combinam pelo WhatsApp e o Pix vai direto, sem a empresa guardar dinheiro.</p><p>Termos de uso, política de privacidade e exclusão de conta seguindo a LGPD.</p></div>
+</div>
+<aside>Fala: Mateus (30 s). Mostrar que a continuidade não depende de grande investimento técnico. Mencionar que o envio de e-mails e a cobrança da taxa são os próximos passos técnicos.</aside>
+</section>
+
+<section id="formalizacao">
+<p class="eyebrow">Formalização simulada</p>
+<h2>Como a empresa seria aberta</h2>
+<table>
+<tr><th>Item</th><th>Escolha</th></tr>
+<tr><td class="forte">Estrutura</td><td>Sociedade limitada com os 5 integrantes como sócios <b>[confirmar quotas e capital social no contrato social, #47]</b></td></tr>
+<tr><td class="forte">CNAE</td><td>6319-4/00: portais, provedores de conteúdo e outros serviços de informação na internet (vedado ao MEI)</td></tr>
+<tr><td class="forte">Tributação</td><td>Simples Nacional, Anexo III, 6% sobre a receita bruta; Anexo V (15,5%) se o Fator R não for atingido</td></tr>
+<tr><td class="forte">Abertura</td><td>Junta Comercial de MG digital, certificado e-CNPJ e contabilidade digital</td></tr>
+</table>
+<p class="rodape">Simulação acadêmica: o empreendimento não existe juridicamente</p>
+<aside>Fala: Thales (35 s). Apresentar a estrutura, o CNAE e a tributação. Completar com o que estiver no contrato social e no acordo de fundadores (#47): quotas, quem decide o quê, saída de sócio.</aside>
+</section>
+
+<section id="marca">
+<p class="eyebrow">Marca, software e dados</p>
+<h2>Proteger o nome, o código e os dados das pessoas</h2>
+<div class="grade3">
+<div class="card chega"><h3>Marca</h3><p>Busca no INPI em 06/11/2026: nenhum registro para “De volta a minha terra”. A busca não garante o registro, que é pago e passa por exame.</p></div>
+<div class="card chega2"><h3>Software</h3><p>Código no GitHub, com licenças das dependências levantadas.</p><p><b>[titularidade e licença do repositório, #48]</b></p></div>
+<div class="card chega3"><h3>Dados (LGPD)</h3><p>Inventário de dados, política de privacidade e termos de uso. WhatsApp e Pix só aparecem para quem tem reserva na mesma viagem.</p></div>
+</div>
+<aside>Fala: Thales (30 s). Mostrar o print da busca no INPI, se quiser. Explicar que o próximo passo seria o pedido de registro da marca, com taxa.</aside>
+</section>
+
+<section id="clientes">
+<p class="eyebrow">Primeiros clientes</p>
+<h2>Uma rota cheia antes de muitas rotas vazias</h2>
+<div class="passos">
+<div class="passo chega"><p class="n">Semanas 1 a 4</p><p>Rota piloto Lavras ⇄ Guapé, a mais citada nas entrevistas</p></div>
+<div class="passo chega2"><p class="n">Motoristas</p><p>Convite direto a quem já oferece carona nos grupos de WhatsApp</p></div>
+<div class="passo chega3"><p class="n">Divulgação</p><p>Grupos por cidade, DCE, centros acadêmicos, repúblicas e QR Code nos murais</p></div>
+<div class="passo chega3"><p class="n">Depois</p><p>Varginha, Campo Belo, Perdões, Alfenas e Belo Horizonte</p></div>
+</div>
+<aside>Fala: Maike (35 s). O lado crítico é o motorista: sem ele não há oferta. Por isso a primeira ação é ativar motoristas da rota piloto, e o link da viagem faz a divulgação no próprio grupo.</aside>
+</section>
+
+<section id="proximos">
+<p class="eyebrow">Próximos passos</p>
+<h2>O que vem depois da disciplina</h2>
+<table>
+<tr><td class="forte">Testar de novo, registrando</td><td>Nova rodada com ficha na hora: tempo, erros e reação à taxa</td></tr>
+<tr><td class="forte">Consulta jurídica</td><td>A fronteira entre taxa de serviço e transporte remunerado, antes de cobrar</td></tr>
+<tr><td class="forte">Cobrar a taxa</td><td>Pix com confirmação automática e devolução, só se os testes mostrarem que as pessoas reservam vendo a taxa</td></tr>
+<tr><td class="forte">Outros campi</td><td>Repetir o modelo em universidades do interior com o mesmo padrão de viagem</td></tr>
+</table>
+<aside>Fala: Maike (30 s). Ordem importa: validar a taxa e ouvir um advogado antes de cobrar. Expansão campus a campus, porque uma universidade sozinha é um mercado pequeno.</aside>
+</section>
+
+<section id="fechamento" class="escuro" data-transition="fade">
+<p class="eyebrow">Obrigado</p>
+<div class="espaco"></div>
+<h1 class="chega">A carona certa, na data certa, para voltar para casa.</h1>
+<p class="lead destaque chega2">De volta à minha terra</p>
+<div class="espaco"></div>
+<p class="apoio">Carlos Eduardo · Gabriel Cantanhede · Maike Rosa · Mateus Ferreira · Thales Negrão</p>
+<aside>Fala: todos (25 s). Cada integrante aparece. Uma pessoa fecha com a frase do slide e o convite: “O app está no ar. O link está na descrição do vídeo.”</aside>
+</section>
+
+</body>
+</html>
