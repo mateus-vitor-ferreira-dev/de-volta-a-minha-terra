@@ -70,6 +70,13 @@ class AtualizarPerfilEntrada {
             camposInformados += "chavePix"
         }
 
+    /** Obrigatório junto com uma chave Pix: diz como conferir e formatar a chave. */
+    var tipoChavePix: TipoChavePix? = null
+        set(valor) {
+            field = valor
+            camposInformados += "tipoChavePix"
+        }
+
     // Na estrada, um carro de passeio faz entre uns 5 e 25 km/l; a faixa larga só barra erro de digitação
     @field:DecimalMin(value = "1.0", message = "O consumo vai de 1 a 50 km/l")
     @field:DecimalMax(value = "50.0", message = "O consumo vai de 1 a 50 km/l")

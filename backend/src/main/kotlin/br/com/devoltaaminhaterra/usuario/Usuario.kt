@@ -1,6 +1,8 @@
 package br.com.devoltaaminhaterra.usuario
 
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
@@ -38,6 +40,9 @@ class Usuario(
     var cidadeEstudoId: Long? = null
 
     var chavePix: String? = null
+
+    @Enumerated(EnumType.STRING)
+    var tipoChavePix: TipoChavePix? = null
 
     /** Quantos km o carro faz por litro, para a calculadora sugerir o valor justo por passageiro. */
     var consumoKmPorLitro: BigDecimal? = null

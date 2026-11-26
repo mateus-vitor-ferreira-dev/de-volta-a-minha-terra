@@ -118,11 +118,12 @@ Nenhum. Cookies: `SESSION`.
   "curso": "Engenharia Ambiental",
   "cidadeNatal": { "id": 3149903, "nome": "Perdões", "uf": "MG" },
   "chavePix": "ana.souza@email.com",
+  "tipoChavePix": "EMAIL",
   "consumoKmPorLitro": 12.5
 }
 ```
 
-Campo opcional que a pessoa ainda não preencheu vem como `null` (`fotoUrl`, `whatsapp`, `curso`, `cidadeNatal`, `cidadeEstudo`, `chavePix` e `consumoKmPorLitro`).
+Campo opcional que a pessoa ainda não preencheu vem como `null` (`fotoUrl`, `whatsapp`, `curso`, `cidadeNatal`, `cidadeEstudo`, `chavePix`, `tipoChavePix` e `consumoKmPorLitro`). `tipoChavePix` também vem `null` em chave gravada antes de o perfil pedir o tipo..
 
 | Status | `codigo` | Quando |
 |---|---|---|
@@ -171,6 +172,7 @@ Cookies: `SESSION` e `XSRF-TOKEN`.
   "curso": "Engenharia Ambiental",
   "cidadeNatalId": 3149903,
   "chavePix": "ana.souza@email.com",
+  "tipoChavePix": "EMAIL",
   "consumoKmPorLitro": 12.5
 }
 ```
@@ -184,8 +186,9 @@ Todos os campos são opcionais: mande só os que mudaram ou o formulário inteir
 | `whatsapp` | texto | não | só dígitos, com DDD: de 10 a 13 dígitos (ex.: `35999991234` ou `5535999991234`), sem máscara, espaço ou `+` |
 | `curso` | texto | não | texto livre, até 120 caracteres |
 | `cidadeNatalId` | número | não | código do IBGE de uma cidade de `GET /api/cidades` |
-| `chavePix` | texto | não | CPF, e-mail, telefone ou chave aleatória, até 140 caracteres. O formato da chave não é conferido |
-| `cidadeEstudoId` | número | não | código IBGE da cidade onde a pessoa estuda; precisa ser diferente da natal. Com as duas, o início mostra a [rota](../minha-rota/README.md) |
+| `chavePix` | texto | não | Até 140 caracteres, com ou sem máscara. É conferida pelo tipo e gravada no formato dos bancos: CPF e CNPJ só com dígitos (e dígitos verificadores válidos), celular como `+55DDD9XXXXXXXX`, e-mail e chave aleatória em minúsculas. Texto vazio apaga a chave e o tipo |
+| `tipoChavePix` | texto | com `chavePix` | `CPF`, `CNPJ`, `EMAIL`, `TELEFONE` ou `ALEATORIA` |
+| `cidadeEstudoId` | número | não | código IBGE da cidade onde a pessoa estuda; pode ser a mesma da natal. Com as duas, diferentes, o início mostra a [rota](../minha-rota/README.md) |
 | `consumoKmPorLitro` | número | não | km por litro do carro na estrada, de 1 a 50, com até uma casa decimal (`12.5`). Preenche a calculadora do valor justo ao anunciar |
 
 ### Respostas

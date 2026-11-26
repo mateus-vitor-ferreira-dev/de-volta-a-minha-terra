@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import AvisoDoFormulario from '@/features/autenticacao/componentes/AvisoDoFormulario.vue'
@@ -22,6 +22,8 @@ const ESPERA_DA_BUSCA_MS = 300
 
 const faculdades = ref<FaculdadeResumo[]>([])
 const buscaDeFaculdade = ref('')
+/** O termo da última busca respondida, para o resultado não mudar enquanto a pessoa ainda digita */
+const termoBuscado = ref('')
 const emailInstitucional = ref('')
 const faculdadeId = ref('')
 const curso = ref(props.curso ?? '')
@@ -37,6 +39,23 @@ watch(
   },
 )
 
+/** A API devolve no máximo 50: com 50, pode haver mais */
+const LIMITE_DA_BUSCA = 50
+
+/** Diz se a busca achou: sem isso, quem digita não sabe se a faculdade dele está na lista */
+const resultadoDaBusca = computed(() => {
+  if (carregando.value) return 'Buscando faculdades…'
+  const termo = termoBuscado.value
+  const total = faculdades.value.length
+  if (!termo) return 'Digite o nome ou a sigla da sua faculdade para buscar entre todas do Brasil.'
+  if (total === 0)
+    return `Nenhuma faculdade encontrada para "${termo}". Tente a sigla ou outra parte do nome.`
+  if (total >= LIMITE_DA_BUSCA)
+    return `Muitas faculdades com "${termo}". Digite mais do nome para achar a sua.`
+  const quantas = total === 1 ? '1 faculdade encontrada' : `${total} faculdades encontradas`
+  return `${quantas} para "${termo}". Confira a escolhida no campo Faculdade.`
+})
+
 let temporizador: ReturnType<typeof setTimeout> | undefined
 // Respostas fora de ordem: só vale a da última busca disparada
 let numeroDaBusca = 0
@@ -48,6 +67,7 @@ async function carregarFaculdades(busca: string) {
     const encontradas = await buscarFaculdades(busca)
     if (numero !== numeroDaBusca) return
     faculdades.value = encontradas
+    termoBuscado.value = busca.trim()
     // A faculdade escolhida some da lista quando a busca muda: escolhe a primeira encontrada
     if (!encontradas.some((faculdade) => String(faculdade.id) === faculdadeId.value)) {
       faculdadeId.value = encontradas[0] ? String(encontradas[0].id) : ''
@@ -135,6 +155,16 @@ async function solicitar() {
           maxlength="60"
           autocomplete="off"
         />
+        <p
+          class="-mt-2 text-[0.875rem]"
+          :class="
+            !carregando && termoBuscado && faculdades.length === 0 ? 'text-erro' : 'text-apoio'
+          "
+          role="status"
+          aria-live="polite"
+        >
+          {{ resultadoDaBusca }}
+        </p>
         <label class="grid gap-1.5 text-[0.9375rem] font-bold" for="faculdade-verificacao">
           Faculdade
           <select

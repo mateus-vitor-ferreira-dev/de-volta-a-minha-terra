@@ -42,5 +42,25 @@ describe('PainelVerificacaoUniversitaria', () => {
     expect(String(fetchFalso.mock.calls.at(-1)?.[0])).toContain('busca=unifal')
     expect(select.text()).toContain('Universidade Federal de Alfenas (UNIFAL-MG)')
     expect(select.element.value).toBe('597')
+    expect(painel.get('[role="status"]').text()).toBe(
+      '1 faculdade encontrada para "unifal". Confira a escolhida no campo Faculdade.',
+    )
+  })
+
+  it('avisa quando a busca não acha nenhuma faculdade', async () => {
+    fetchFalso.mockImplementation(async (url) =>
+      String(url).includes('busca=') ? responder([]) : responder([UFLA]),
+    )
+    const painel = mount(PainelVerificacaoUniversitaria, { props: { selo: null, curso: null } })
+    await flushPromises()
+
+    await painel.get('input[type="search"]').setValue('xyz')
+    await vi.advanceTimersByTimeAsync(300)
+    await flushPromises()
+
+    expect(painel.get('[role="status"]').text()).toContain(
+      'Nenhuma faculdade encontrada para "xyz"',
+    )
+    expect(painel.get('button[type="submit"]').attributes('disabled')).toBeDefined()
   })
 })

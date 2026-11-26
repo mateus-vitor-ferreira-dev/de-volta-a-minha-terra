@@ -11,7 +11,15 @@ import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import { lerConsumo } from '@/features/viagens/divisao-de-custos'
 import { ErroDaApi } from '@/lib/api'
 import type { CidadeResumo } from '@/lib/cidades'
-import { formatarTelefone, somenteDigitos } from '@/lib/utils/telefone'
+import {
+  adivinharTipoChavePix,
+  mascararChavePix,
+  mascararTelefone,
+  TIPOS_DE_CHAVE_PIX,
+  validarChavePix,
+  type TipoChavePix,
+} from '@/lib/utils/chave-pix'
+import { somenteDigitos } from '@/lib/utils/telefone'
 import PainelVerificacaoUniversitaria from '@/features/verificacao/componentes/PainelVerificacaoUniversitaria.vue'
 
 import { atualizarPerfil, buscarPerfil, type Perfil } from '../api'
@@ -49,6 +57,7 @@ const formulario = reactive({
   curso: '',
   cidadeNatal: null as CidadeResumo | null,
   cidadeEstudo: null as CidadeResumo | null,
+  tipoChavePix: '' as TipoChavePix | '',
   chavePix: '',
   /** Como a pessoa digitou, com vírgula: "12,5" */
   consumo: '',
@@ -78,6 +87,33 @@ const iniciais = computed(
       .join('') || '?',
 )
 
+// Máscaras: o campo mostra o formato do tipo enquanto a pessoa digita
+watch(
+  () => formulario.whatsapp,
+  (texto) => {
+    const mascarado = mascararTelefone(texto)
+    if (mascarado !== texto) formulario.whatsapp = mascarado
+  },
+)
+watch(
+  () => formulario.chavePix,
+  (texto) => {
+    const mascarado = mascararChavePix(formulario.tipoChavePix, texto)
+    if (mascarado !== texto) formulario.chavePix = mascarado
+  },
+)
+// Trocar o tipo apaga a chave digitada para o tipo anterior; escolher o primeiro tipo só remascara
+watch(
+  () => formulario.tipoChavePix,
+  (tipo, anterior) => {
+    formulario.chavePix = anterior ? '' : mascararChavePix(tipo, formulario.chavePix)
+  },
+)
+
+const tipoDaChave = computed(() =>
+  TIPOS_DE_CHAVE_PIX.find((tipo) => tipo.valor === formulario.tipoChavePix),
+)
+
 watch(
   () => formulario.fotoUrl,
   () => (fotoQuebrada.value = false),
@@ -87,11 +123,13 @@ function preencher(perfil: Perfil) {
   perfilAtual.value = perfil
   formulario.nome = perfil.nome
   formulario.fotoUrl = perfil.fotoUrl ?? ''
-  formulario.whatsapp = perfil.whatsapp ? formatarTelefone(perfil.whatsapp) : ''
+  formulario.whatsapp = perfil.whatsapp ? mascararTelefone(perfil.whatsapp) : ''
   formulario.curso = perfil.curso ?? ''
   formulario.cidadeNatal = perfil.cidadeNatal
   formulario.cidadeEstudo = perfil.cidadeEstudo
-  formulario.chavePix = perfil.chavePix ?? ''
+  const chave = perfil.chavePix ?? ''
+  formulario.tipoChavePix = perfil.tipoChavePix ?? adivinharTipoChavePix(chave)
+  formulario.chavePix = mascararChavePix(formulario.tipoChavePix, chave)
   formulario.consumo =
     perfil.consumoKmPorLitro === null ? '' : String(perfil.consumoKmPorLitro).replace('.', ',')
 }
@@ -119,11 +157,8 @@ function validar(): boolean {
   errosDosCampos.whatsapp = validarWhatsapp(formulario.whatsapp)
   errosDosCampos.curso = undefined
   errosDosCampos.cidadeNatal = undefined
-  errosDosCampos.cidadeEstudo =
-    formulario.cidadeEstudo && formulario.cidadeEstudo.id === formulario.cidadeNatal?.id
-      ? 'A cidade onde você estuda precisa ser diferente da natal'
-      : undefined
-  errosDosCampos.chavePix = undefined
+  errosDosCampos.cidadeEstudo = undefined
+  errosDosCampos.chavePix = validarChavePix(formulario.tipoChavePix, formulario.chavePix)
   errosDosCampos.consumoKmPorLitro = validarConsumo(formulario.consumo)
   return Object.values(errosDosCampos).every((erro) => !erro)
 }
@@ -158,6 +193,7 @@ async function salvar() {
       cidadeNatalId: formulario.cidadeNatal?.id ?? null,
       cidadeEstudoId: formulario.cidadeEstudo?.id ?? null,
       chavePix: formulario.chavePix.trim(),
+      tipoChavePix: formulario.chavePix.trim() ? formulario.tipoChavePix || null : null,
       consumoKmPorLitro: lerConsumo(formulario.consumo) ?? null,
     })
     preencher(perfil)
@@ -173,7 +209,7 @@ async function salvar() {
       errosDosCampos.fotoUrl = erro.campos.fotoUrl
       errosDosCampos.whatsapp = erro.campos.whatsapp
       errosDosCampos.curso = erro.campos.curso
-      errosDosCampos.chavePix = erro.campos.chavePix
+      errosDosCampos.chavePix = erro.campos.chavePix ?? erro.campos.tipoChavePix
       errosDosCampos.consumoKmPorLitro = erro.campos.consumoKmPorLitro
       errosDosCampos.cidadeEstudo = erro.campos.cidadeEstudoId
       await focarPrimeiroErro()
@@ -294,12 +330,38 @@ async function salvar() {
           <legend class="float-left mb-1 w-full text-[1.0625rem] font-extrabold">
             Para quem dá carona
           </legend>
+          <label class="grid gap-1.5 text-[0.9375rem] font-bold" for="tipo-chave-pix">
+            Tipo da chave Pix
+            <select
+              id="tipo-chave-pix"
+              v-model="formulario.tipoChavePix"
+              name="tipoChavePix"
+              class="min-h-12 w-full rounded-placa border-2 border-linha bg-neblina px-3.5"
+            >
+              <option value="">Escolha o tipo</option>
+              <option v-for="tipo in TIPOS_DE_CHAVE_PIX" :key="tipo.valor" :value="tipo.valor">
+                {{ tipo.texto }}
+              </option>
+            </select>
+          </label>
           <CampoTexto
             v-model="formulario.chavePix"
             rotulo="Chave Pix"
             :erro="errosDosCampos.chavePix"
-            dica="CPF, e-mail, telefone ou chave aleatória. Necessária para anunciar com divisão de custos."
+            dica="Necessária para anunciar com divisão de custos."
             name="chavePix"
+            :type="formulario.tipoChavePix === 'EMAIL' ? 'email' : 'text'"
+            :inputmode="
+              formulario.tipoChavePix === 'CPF' || formulario.tipoChavePix === 'CNPJ'
+                ? 'numeric'
+                : formulario.tipoChavePix === 'TELEFONE'
+                  ? 'tel'
+                  : formulario.tipoChavePix === 'EMAIL'
+                    ? 'email'
+                    : 'text'
+            "
+            :placeholder="tipoDaChave?.exemplo ?? 'Escolha o tipo acima'"
+            :disabled="!formulario.tipoChavePix && !formulario.chavePix"
             autocapitalize="none"
             spellcheck="false"
             :maxlength="CHAVE_PIX_MAXIMO"
