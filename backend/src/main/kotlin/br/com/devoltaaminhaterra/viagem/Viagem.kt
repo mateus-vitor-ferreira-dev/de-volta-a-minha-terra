@@ -14,6 +14,7 @@ import java.time.Instant
  * das reservas, para nunca dessincronizar.
  *
  * `precoCentavos` é o valor por passageiro: maior que zero com divisão de custos, zero sem ela.
+ * Se gerada a partir de uma viagem recorrente (RF04), aponta para `viagemRecorrenteId`.
  */
 @Entity
 @Table(name = "viagens")
@@ -29,6 +30,7 @@ class Viagem(
     var pontoDeEncontro: String?,
     var criadoEm: Instant,
     var atualizadoEm: Instant,
+    var viagemRecorrenteId: Long? = null,
 ) {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

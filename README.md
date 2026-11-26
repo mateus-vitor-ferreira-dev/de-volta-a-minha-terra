@@ -193,7 +193,7 @@ Os critérios de aceitação de cada requisito estão no [documento de requisito
 | RF01 | Cadastro e login | MUST | 1 | ⬜ | [#2] |
 | RF02 | Perfil com WhatsApp, chave Pix e consumo do carro | MUST | 2 | ⬜ | [#5] |
 | RF03 | Anunciar viagem única | MUST | 2 | ⬜ | [#8] |
-| RF04 | Anunciar viagem recorrente | MUST | 7 | ⬜ | [#15] |
+| RF04 | Anunciar viagem recorrente | MUST | 7 | ✅ | [#15] |
 | RF05 | Buscar viagens, com filtro "só da minha faculdade" | MUST | 3 | ⬜ | [#10] |
 | RF06 | Detalhes da viagem | MUST | 3 | ⬜ | [#11] |
 | RF07 | Reservar vaga com confirmação automática | MUST | 4 | ⬜ | [#13] |
@@ -203,7 +203,7 @@ Os critérios de aceitação de cada requisito estão no [documento de requisito
 | RF11 | Calculadora de divisão justa | MUST | 8 | ⬜ | [#9] |
 | RF12 | Minhas viagens e reservas, com cancelamento | MUST | 8 | ⬜ | [#16] |
 | RF13 | Notificações por e-mail | MUST | 8 | ⬜ | [#17] |
-| RF14 | Vaga cativa em viagem recorrente | SHOULD | — | ⬜ | [#23] |
+| RF14 | Vaga cativa em viagem recorrente | SHOULD | — | ✅ | [#23] |
 | RF15 | Pedido de carona | SHOULD | — | ⬜ | [#24] |
 | RF16 | Avaliação de usuários | COULD | — | ⬜ | [#25] |
 | RF17 | Chat interno | COULD | — | ⬜ | [#26] |
@@ -238,7 +238,7 @@ Tudo sob `/api`, JSON em camelCase, valores em centavos e datas em UTC. Erros nu
 | Conta e sessão | `POST /api/usuarios` · `POST /api/sessoes` · `DELETE /api/sessoes/atual` · `GET/PATCH/DELETE /api/usuarios/eu` | RF01, RF02, RNF01 |
 | Verificação universitária | `POST /api/verificacoes-universitarias` · `POST .../confirmacao` | RF09 |
 | Viagens | `POST /api/viagens` · `GET /api/viagens` · `GET /api/viagens/{id}` · `POST /api/viagens/{id}/cancelamento` | RF03, RF05, RF06, RF12 |
-| Viagens recorrentes | `POST /api/viagens-recorrentes` · `DELETE /api/viagens-recorrentes/{id}` | RF04 |
+| Viagens recorrentes e vagas cativas | `POST /api/viagens-recorrentes` · `POST /api/viagens-recorrentes/{id}/encerramento` · `POST /api/viagens-recorrentes/{id}/vagas-cativas` · `POST /api/viagens-recorrentes/vagas-cativas/{id}/cancelamento` | RF04, RF14 |
 | Reservas | `POST /api/viagens/{id}/reservas` · `GET /api/reservas/{id}` · `POST /api/reservas/{id}/cancelamento` · `DELETE /api/viagens/{id}/reservas/{reservaId}` | RF07, RF08, RF12 |
 | Apoio | `GET /api/cidades?busca=` · `GET /api/divisao-de-custos` · `GET /api/minha-rota/viagens` · `GET /api/usuarios/eu/viagens` · `GET /api/usuarios/eu/reservas` | RF10, RF11, RF12 |
 
@@ -250,6 +250,7 @@ Tudo sob `/api`, JSON em camelCase, valores em centavos e datas em UTC. Erros nu
 | `usuarios` | Conta, perfil, WhatsApp, chave Pix, cidade natal e cidade de estudo |
 | `dominios_institucionais` · `verificacoes_universitarias` | Domínios aceitos (`ufla.br`) e as verificações feitas |
 | `viagens_recorrentes` | A regra semanal: dia, horário, vagas, preço |
+| `vagas_cativas` | Vaga fixa de passageiro em viagem recorrente, alocada automaticamente nas ocorrências |
 | `viagens` | Viagem única ou ocorrência gerada pela regra semanal |
 | `reservas` | Vagas de um passageiro numa viagem: `CONFIRMADA`, `CANCELADA` ou `REMOVIDA` |
 | `emails_pendentes` | Saída de e-mails com novas tentativas |

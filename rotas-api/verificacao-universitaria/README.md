@@ -2,7 +2,7 @@
 
 Solicitação por e-mail institucional, confirmação por link de uso único e selo público de estudante
 (RF09). O estado fica nas tabelas `dominios_institucionais` e `verificacoes_universitarias`,
-criadas pelas migrations V014 e V015. Os domínios habilitados atualmente são `ufla.br` e `usp.br`.
+criadas pelas migrations V015 e V016. Os domínios habilitados atualmente são `ufla.br` e `usp.br`.
 
 O token tem validade de 24 horas e é armazenado somente como hash. A confirmação não exige sessão:
 o link enviado ao e-mail é a prova de acesso à caixa institucional.

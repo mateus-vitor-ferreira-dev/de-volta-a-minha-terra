@@ -8,6 +8,8 @@ export const VAGAS_MAXIMO = 6
 export const PRECO_MAXIMO_CENTAVOS = 100_000
 export const PONTO_DE_ENCONTRO_MAXIMO = 200
 
+export type FrequenciaFormulario = 'UNICA' | 'SEMANAL' | 'QUINZENAL'
+
 export interface FormularioDeViagem {
   origem: CidadeResumo | null
   destino: CidadeResumo | null
@@ -18,6 +20,7 @@ export interface FormularioDeViagem {
   /** Valor por passageiro como a pessoa digitou, em reais */
   valor: string
   pontoDeEncontro: string
+  frequencia?: FrequenciaFormulario
 }
 
 /** Os mesmos nomes dos campos da API, para os erros do servidor caírem no campo certo. */

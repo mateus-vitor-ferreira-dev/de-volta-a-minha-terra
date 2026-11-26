@@ -122,6 +122,9 @@ Critérios usados para considerar cada requisito atendido, no formato Dado / Qua
 | RF12 | Dado que o motorista remove um passageiro, quando confirma, então o sistema deve liberar a vaga e notificar o passageiro. |
 | RF13 | Dado que um passageiro reserva uma vaga, quando a reserva é confirmada, então o motorista deve receber um e-mail com nome, vagas e link da viagem, e o passageiro deve receber um e-mail com valor, Pix e contato do motorista. |
 | RF13 | Dado que uma reserva ou viagem é cancelada, quando o cancelamento é processado, então a outra parte deve receber um e-mail em até 5 minutos. |
+| RF14 | Dado que um passageiro escolhe "fixar vaga cativa" em uma viagem recorrente, quando ele confirma, então o sistema deve reservar sua vaga na ocorrência atual e em todas as ocorrências futuras geradas para aquela regra. |
+| RF14 | Dado que uma nova ocorrência de viagem recorrente é gerada pelo job diário, quando a ocorrência é salva, então o sistema deve criar automaticamente as reservas para todos os passageiros com vaga cativa ativa. |
+| RF14 | Dado que um passageiro cancela sua vaga cativa, quando ele confirma, então o sistema deve liberar suas vagas nas ocorrências futuras e não gerar mais reservas automáticas nas próximas semanas. |
 | RF18 | Dado que um motorista acabou de anunciar uma viagem, quando ele toca em "Compartilhar no WhatsApp", então o WhatsApp deve abrir com a mensagem pronta e o link da viagem. |
 | RF18 | Dado que alguém abre o link de uma viagem sem estar logado, quando a página carrega, então deve ver os detalhes e, ao tentar reservar, ser levado ao login e voltar para a viagem depois. |
 | RF18 | Dado que a viagem não tem mais vagas, quando alguém abre o link, então a tela deve informar que a viagem está lotada. |

@@ -11,7 +11,7 @@ import { hojeNoFuso } from '@/lib/utils/data'
 import { buscarPerfil } from '@/features/perfil/api'
 import { formatarCentavos, reaisParaCentavos } from '@/lib/utils/moeda'
 
-import { anunciarViagem } from '../api'
+import { anunciarViagem, anunciarViagemRecorrente } from '../api'
 import CalculadoraDeDivisao from '../componentes/CalculadoraDeDivisao.vue'
 import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import {
@@ -22,6 +22,7 @@ import {
   type CampoDaViagem,
   type ErrosDaViagem,
   type FormularioDeViagem,
+  type FrequenciaFormulario,
 } from '../validacao'
 
 const router = useRouter()
@@ -36,6 +37,7 @@ const formulario = reactive<FormularioDeViagem>({
   temDivisaoDeCustos: true,
   valor: '',
   pontoDeEncontro: '',
+  frequencia: 'UNICA',
 })
 const erros = reactive<ErrosDaViagem>({})
 const aviso = ref('')
@@ -102,6 +104,12 @@ const OPCOES_DE_DIVISAO = [
   { valor: false, texto: 'Não' },
 ]
 
+const OPCOES_DE_FREQUENCIA: { valor: FrequenciaFormulario; texto: string; descricao: string }[] = [
+  { valor: 'UNICA', texto: 'Única', descricao: 'Apenas nesta data' },
+  { valor: 'SEMANAL', texto: 'Semanal', descricao: 'Toda semana' },
+  { valor: 'QUINZENAL', texto: 'Quinzenal', descricao: 'A cada 15 dias' },
+]
+
 /**
  * Mexer num campo apaga o erro antigo dele. Sem isso, quem tocava em Publicar com o formulário
  * vazio e depois preenchia continuava vendo "Informe a hora" até publicar de novo.
@@ -115,6 +123,7 @@ const CAMPO_DO_ERRO: Record<keyof FormularioDeViagem, CampoDaViagem> = {
   vagasTotal: 'vagasTotal',
   temDivisaoDeCustos: 'precoCentavos',
   valor: 'precoCentavos',
+  frequencia: 'data',
 }
 for (const chave of Object.keys(CAMPO_DO_ERRO) as (keyof FormularioDeViagem)[]) {
   watch(
@@ -163,19 +172,44 @@ async function publicar() {
 
   publicando.value = true
   try {
-    const viagem = await anunciarViagem({
-      origemCidadeId: formulario.origem!.id,
-      destinoCidadeId: formulario.destino!.id,
-      data: formulario.data,
-      hora: formulario.hora,
-      vagasTotal: formulario.vagasTotal,
-      temDivisaoDeCustos: formulario.temDivisaoDeCustos,
-      precoCentavos: formulario.temDivisaoDeCustos
-        ? (reaisParaCentavos(formulario.valor) ?? null)
-        : null,
-      pontoDeEncontro: formulario.pontoDeEncontro.trim(),
-    })
-    await router.push({ name: 'viagem-publicada', params: { id: viagem.id } })
+    if (formulario.frequencia === 'SEMANAL' || formulario.frequencia === 'QUINZENAL') {
+      const partes = formulario.data.split('-').map(Number)
+      const ano = partes[0] ?? 2026
+      const mes = partes[1] ?? 1
+      const dia = partes[2] ?? 1
+      const dataObj = new Date(ano, mes - 1, dia)
+      const jsDay = dataObj.getDay()
+      const diaDaSemana = jsDay === 0 ? 7 : jsDay
+
+      await anunciarViagemRecorrente({
+        origemCidadeId: formulario.origem!.id,
+        destinoCidadeId: formulario.destino!.id,
+        diaDaSemana,
+        horarioSaida: formulario.hora,
+        frequencia: formulario.frequencia,
+        vagasTotal: formulario.vagasTotal,
+        temDivisaoDeCustos: formulario.temDivisaoDeCustos,
+        precoCentavos: formulario.temDivisaoDeCustos
+          ? (reaisParaCentavos(formulario.valor) ?? null)
+          : null,
+        pontoDeEncontro: formulario.pontoDeEncontro.trim(),
+      })
+      await router.push({ name: 'minhas-viagens' })
+    } else {
+      const viagem = await anunciarViagem({
+        origemCidadeId: formulario.origem!.id,
+        destinoCidadeId: formulario.destino!.id,
+        data: formulario.data,
+        hora: formulario.hora,
+        vagasTotal: formulario.vagasTotal,
+        temDivisaoDeCustos: formulario.temDivisaoDeCustos,
+        precoCentavos: formulario.temDivisaoDeCustos
+          ? (reaisParaCentavos(formulario.valor) ?? null)
+          : null,
+        pontoDeEncontro: formulario.pontoDeEncontro.trim(),
+      })
+      await router.push({ name: 'viagem-publicada', params: { id: viagem.id } })
+    }
   } catch (erro) {
     if (!(erro instanceof ErroDaApi)) {
       await mostrarAviso(
@@ -247,6 +281,32 @@ async function publicar() {
           :erro="erros.destinoCidadeId"
         />
 
+        <fieldset class="grid gap-1.5">
+          <legend class="mb-1.5 text-[0.9375rem] font-bold">Frequência da viagem</legend>
+          <div class="grid grid-cols-3 gap-2">
+            <label
+              v-for="opcao in OPCOES_DE_FREQUENCIA"
+              :key="opcao.valor"
+              class="flex min-h-12 cursor-pointer flex-col justify-center rounded-placa border-2 p-2.5 text-center font-medium transition-colors"
+              :class="
+                formulario.frequencia === opcao.valor
+                  ? 'border-placa bg-placa text-white'
+                  : 'border-linha bg-superficie text-tinta hover:border-placa-texto'
+              "
+            >
+              <input
+                v-model="formulario.frequencia"
+                type="radio"
+                name="frequencia"
+                :value="opcao.valor"
+                class="sr-only"
+              />
+              <span class="font-bold text-[0.875rem]">{{ opcao.texto }}</span>
+              <span class="text-[0.6875rem] opacity-90">{{ opcao.descricao }}</span>
+            </label>
+          </div>
+        </fieldset>
+
         <!--
           O campo de data do Chrome não fica mais estreito que "dd/mm/aaaa" mais o calendário
           (~185px): com duas colunas iguais, a 360px ele invadia a hora. A hora cabe em menos.
@@ -257,7 +317,7 @@ async function publicar() {
         >
           <CampoTexto
             v-model="formulario.data"
-            rotulo="Data"
+            rotulo="Data da 1ª viagem"
             :erro="erros.data"
             type="date"
             name="data"
