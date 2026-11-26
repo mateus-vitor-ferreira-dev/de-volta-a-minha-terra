@@ -18,3 +18,6 @@ urls.md
 
 # Dependências locais do Node.js
 node_modules/
+
+# Senha das contas de demonstração (deploy/demonstracao/semear.sh)
+.senha-da-demonstracao
