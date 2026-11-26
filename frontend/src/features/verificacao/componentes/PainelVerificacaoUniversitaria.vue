@@ -111,7 +111,11 @@ async function solicitar() {
             :disabled="carregando || faculdades.length === 0"
           >
             <option value="" disabled>Selecione sua faculdade</option>
-            <option v-for="faculdade in faculdades" :key="faculdade.id" :value="String(faculdade.id)">
+            <option
+              v-for="faculdade in faculdades"
+              :key="faculdade.id"
+              :value="String(faculdade.id)"
+            >
               {{ faculdade.nome }}
             </option>
           </select>
@@ -124,8 +128,8 @@ async function solicitar() {
           required
         />
         <p class="text-[0.8125rem] text-apoio">
-          O link de confirmação será enviado para o e-mail institucional informado. Seu endereço
-          não será exibido publicamente.
+          O link de confirmação será enviado para o e-mail institucional informado. Seu endereço não
+          será exibido publicamente.
         </p>
         <button
           type="submit"

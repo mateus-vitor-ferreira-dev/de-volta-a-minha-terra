@@ -93,15 +93,15 @@ class VerificacaoUniversitariaService(
         }
 
         val link = "${urlPublica.trimEnd('/')}/verificacao-universitaria/confirmar?token=$token"
-        val corpo = modelosDeEmail.renderizar(
-            ModeloDeEmail.VERIFICACAO_UNIVERSITARIA,
-            mapOf("link" to link),
-        )
+        val variaveis = mapOf("link" to link)
+        val corpo = modelosDeEmail.renderizar(ModeloDeEmail.VERIFICACAO_UNIVERSITARIA, variaveis)
+        val corpoTexto = modelosDeEmail.renderizarTexto(ModeloDeEmail.VERIFICACAO_UNIVERSITARIA, variaveis)
         emailPendenteRepository.save(
             EmailPendente(
                 destinatario = email,
                 assunto = "Confirme seu e-mail universitário",
                 corpoHtml = corpo,
+                corpoTexto = corpoTexto,
                 proximaTentativaEm = agora,
                 criadoEm = agora,
                 atualizadoEm = agora,

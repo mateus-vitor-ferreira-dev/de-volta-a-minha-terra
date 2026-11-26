@@ -10,10 +10,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Onde os jobs rodam: com a variável RUNNER=self-hosted no repositório, no runner da
+# máquina do Mateus (de graça e sem gastar a franquia do Actions); sem ela, nas
+# máquinas do GitHub.
 jobs:
   backend:
     name: Backend (Kotlin + Spring Boot)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     defaults:
       run:
         working-directory: backend
@@ -29,7 +32,7 @@ jobs:
 
   frontend:
     name: Frontend (Vue + Vite)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     defaults:
       run:
         working-directory: frontend
@@ -38,7 +41,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          # No runner próprio, o ~/.npm da máquina já persiste entre os runs. O cache
+          # do GitHub, lá, baixava gigabytes a cada run pela internet da máquina.
+          cache: ${{ vars.RUNNER != 'self-hosted' && 'npm' || '' }}
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint:check
@@ -49,17 +54,22 @@ jobs:
 
   imagem:
     name: Imagem Docker (front + API)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
+      # No runner próprio, o build usa o Docker da máquina, que guarda as camadas
+      # entre um run e outro. Subir essas camadas para o cache do GitHub levava
+      # mais tempo que o build inteiro.
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver: ${{ vars.RUNNER == 'self-hosted' && 'docker' || 'docker-container' }}
       - name: Build da imagem única
         uses: docker/build-push-action@v6
         with:
           context: .
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: ${{ vars.RUNNER != 'self-hosted' && 'type=gha' || '' }}
+          cache-to: ${{ vars.RUNNER != 'self-hosted' && 'type=gha,mode=max' || '' }}
 
   # Publica em produção (Coolify, no VPS da Hetzner) depois que os três jobs
   # acima passam. O auto-deploy do Coolify fica desligado de propósito: ele
@@ -70,7 +80,7 @@ jobs:
   # o job é pulado.
   deploy:
     name: Deploy no Coolify
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     needs: [backend, frontend, imagem]
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.COOLIFY_APP_UUID != ''
 
@@ -85,7 +95,10 @@ jobs:
       cancel-in-progress: false
 
     env:
-      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      # A rede da máquina do runner próprio bloqueia *.digitalcodexa.com: lá, a API
+      # do Coolify é alcançada pelo túnel SSH do serviço coolify-tunel, em
+      # localhost:8000. Sem o túnel no ar, o deploy falha ao pedir a publicação.
+      COOLIFY_URL: ${{ vars.RUNNER == 'self-hosted' && 'http://localhost:8000' || vars.COOLIFY_URL }}
       COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
       COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
       URL_PRODUCAO: ${{ vars.URL_PRODUCAO }}

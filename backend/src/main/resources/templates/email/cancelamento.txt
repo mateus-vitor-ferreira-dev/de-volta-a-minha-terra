@@ -1,0 +1,11 @@
+Olá, {{destinatario_nome}}!
+
+{{mensagem}}
+
+Rota: {{origem}} → {{destino}}
+Partida: {{partida}}
+Ponto de encontro: {{ponto_de_encontro}}
+
+Ver no app: {{link}}
+
+De volta à minha terra

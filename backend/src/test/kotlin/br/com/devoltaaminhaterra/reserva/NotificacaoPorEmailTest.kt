@@ -27,6 +27,7 @@ class NotificacaoPorEmailTest : TesteDeReserva() {
         assertTrue(paraMotorista.texto("corpo_html").contains("Bruno Lima"))
         assertTrue(paraMotorista.texto("corpo_html").contains("2 vagas"))
         assertTrue(paraMotorista.texto("corpo_html").contains("/viagens/$viagemId"))
+        assertTrue(paraMotorista.texto("corpo_texto").contains("2 vagas"))
 
         val paraPassageiro = emails[1]
         assertEquals("bruno@email.com", paraPassageiro["destinatario"])
@@ -35,6 +36,8 @@ class NotificacaoPorEmailTest : TesteDeReserva() {
         assertTrue(paraPassageiro.texto("corpo_html").contains("wa.me/5535900000000"))
         assertTrue(paraPassageiro.texto("corpo_html").contains("/viagens/$viagemId"))
         assertTrue(paraPassageiro.texto("corpo_html").contains("Portaria da UFLA"))
+        assertTrue(paraPassageiro.texto("corpo_texto").contains("Chave Pix: chave-pix-ficticia"))
+        assertTrue(paraPassageiro.texto("corpo_texto").contains("Ponto de encontro: Portaria da UFLA"))
     }
 
     @Test
@@ -131,7 +134,7 @@ class NotificacaoPorEmailTest : TesteDeReserva() {
 
     private fun emailsPendentes(): List<Map<String, Any?>> =
         jdbcTemplate.queryForList(
-            "select destinatario, assunto, corpo_html from emails_pendentes order by id",
+            "select destinatario, assunto, corpo_html, corpo_texto from emails_pendentes order by id",
         )
 
     private fun Map<String, Any?>.texto(coluna: String): String = getValue(coluna) as String

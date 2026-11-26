@@ -30,7 +30,14 @@ function viagem(alteracoes: Partial<Viagem> = {}): Viagem {
     precoCentavos: 3500,
     pontoDeEncontro: 'Portaria principal da UFLA',
     status: 'PUBLICADA',
-    motorista: { id: 1, nome: 'Ana Paula Rezende', fotoUrl: null, curso: null, cidadeNatal: null },
+    motorista: {
+      id: 1,
+      nome: 'Ana Paula Rezende',
+      fotoUrl: null,
+      curso: null,
+      cidadeNatal: null,
+      verificacaoUniversitaria: null,
+    },
     ...alteracoes,
   }
 }
@@ -42,7 +49,13 @@ function reserva(v: Viagem): Reserva {
     status: 'CONFIRMADA',
     valorTotalCentavos: 7000,
     criadoEm: '2026-10-20T12:00:00Z',
-    passageiro: { id: 3, nome: 'Júlia', fotoUrl: null, whatsapp: null },
+    passageiro: {
+      id: 3,
+      nome: 'Júlia',
+      fotoUrl: null,
+      whatsapp: null,
+      verificacaoUniversitaria: null,
+    },
     contatoDoMotorista: null,
     viagem: v,
   }

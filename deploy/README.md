@@ -78,6 +78,27 @@ No Cloudflare da `digitalcodexa.com`, o registro `A` de `devolta` aponta para `4
 
 Na aplicação, **Domains** é uma lista, um domínio por linha: o protocolo fica num seletor à parte, e o campo **Domain** leva só o nome, sem `https://` e sem vírgula. Use **+ Add Domain** com `https`, `devolta.digitalcodexa.com` e a porta `8080`, e mantenha a linha do `sslip.io`. Se o painel criar sozinho uma linha `www.`, apague: esse nome não existe no DNS. O domínio novo só passa a responder depois de um **Redeploy**, quando o Traefik pede o certificado.
 
+### E-mail (Resend)
+
+O envio de verdade depende de um **domínio verificado na Resend**: o `sslip.io` não permite criar os registros de DNS (SPF e DKIM) que o Gmail usa para confiar no remetente. O `devolta.digitalcodexa.com` permite, pelo Cloudflare.
+
+1. No painel da Resend, adicione o domínio e crie no Cloudflare os registros que ela mostrar (SPF, DKIM e, de preferência, DMARC), com o proxy desligado. Espere o status ficar **Verified**.
+2. Crie uma **API key** com permissão de envio.
+3. Na aplicação do Coolify, em **Environment Variables** (os valores não vão para o Git):
+
+   ```bash
+   EMAIL_REMETENTE=De volta à minha terra <avisos@devolta.digitalcodexa.com>
+   SPRING_MAIL_HOST=smtp.resend.com
+   SPRING_MAIL_PORT=587
+   SPRING_MAIL_USERNAME=resend
+   SPRING_MAIL_PASSWORD=re_...
+   ```
+
+4. Faça **Redeploy** da aplicação.
+5. Teste de ponta a ponta: faça uma reserva com um Gmail de verdade e confira se o e-mail chega **na caixa de entrada**, em até 5 minutos. Se cair no spam, confira no painel da Resend se SPF e DKIM estão verificados e se o remetente usa exatamente o domínio verificado.
+
+Sem essas variáveis o app funciona normalmente e só deixa a fila parada; nenhum e-mail sai.
+
 ## 4. Ligar o deploy pelo CI
 
 O job `deploy` do [`ci.yml`](../.github/workflows/ci.yml) roda em todo push na `develop` com os três jobs verdes. Ele chama [`coolify/sobe-para-coolify.sh`](coolify/sobe-para-coolify.sh), que pede o deploy pela API do Coolify e espera o desfecho, e depois confere de fora que produção responde com **este** commit.

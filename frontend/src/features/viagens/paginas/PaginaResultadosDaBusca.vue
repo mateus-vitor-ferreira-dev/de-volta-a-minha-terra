@@ -98,7 +98,9 @@ async function carregar() {
             class="rounded-placa border-2 border-ipe bg-ipe/15 px-4 py-3 text-[0.9375rem]"
             role="status"
           >
-            <p class="font-bold">Não encontramos viagens para {{ descreverDiaDaSemana(resultado.data) }}.</p>
+            <p class="font-bold">
+              Não encontramos viagens {{ descreverDiaDaSemana(resultado.data) }}.
+            </p>
             <p>Confira as opções em datas próximas na mesma rota:</p>
           </div>
           <ul class="grid gap-3" aria-label="Viagens nas datas próximas">

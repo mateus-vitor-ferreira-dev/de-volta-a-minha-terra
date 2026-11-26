@@ -16,6 +16,7 @@ async function montar() {
     history: createMemoryHistory(),
     routes: [
       { path: '/', name: 'inicio', component: { render: () => null } },
+      { path: '/perfil', name: 'perfil', component: { render: () => null } },
       { path: '/buscar', name: 'buscar', component: PaginaBuscarViagens },
       {
         path: '/buscar/resultados',
@@ -120,23 +121,25 @@ describe('PaginaBuscarViagens', () => {
       faculdadeSigla: 'UFLA',
       curso: 'Agronomia',
     }
-    fetchFalso.mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          id: 7,
-          nome: 'Ana Souza',
-          email: 'ana@email.com',
-          fotoUrl: null,
-          whatsapp: null,
-          curso: 'Agronomia',
-          cidadeNatal: null,
-          cidadeEstudo: null,
-          chavePix: null,
-          consumoKmPorLitro: null,
-          verificacaoUniversitaria: selo,
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      ),
+    // Uma resposta nova a cada chamada: a sessão e o perfil leem o corpo, e ele só pode ser lido uma vez
+    fetchFalso.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            id: 7,
+            nome: 'Ana Souza',
+            email: 'ana@email.com',
+            fotoUrl: null,
+            whatsapp: null,
+            curso: 'Agronomia',
+            cidadeNatal: null,
+            cidadeEstudo: null,
+            chavePix: null,
+            consumoKmPorLitro: null,
+            verificacaoUniversitaria: selo,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
     )
     ultimaBusca.value = { origem: LAVRAS, destino: GUAPE, data: '2026-10-30' }
 

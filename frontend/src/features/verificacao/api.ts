@@ -23,7 +23,9 @@ export function listarFaculdadesComDominio(): Promise<FaculdadeComDominio[]> {
   return api<FaculdadeComDominio[]>('/verificacoes-universitarias/faculdades')
 }
 
-export function solicitarVerificacao(entrada: SolicitacaoVerificacao): Promise<{ mensagem: string }> {
+export function solicitarVerificacao(
+  entrada: SolicitacaoVerificacao,
+): Promise<{ mensagem: string }> {
   return api<{ mensagem: string }>('/verificacoes-universitarias', {
     method: 'POST',
     body: JSON.stringify(entrada),

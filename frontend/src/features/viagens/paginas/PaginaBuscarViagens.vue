@@ -229,8 +229,8 @@ async function buscar() {
           para ativar o filtro de faculdade.
         </p>
         <p v-if="erroAoVerificarPerfil" class="text-[0.875rem] text-apoio" role="status">
-          Não foi possível consultar a verificação universitária; a busca continua disponível sem
-          o filtro.
+          Não foi possível consultar a verificação universitária; a busca continua disponível sem o
+          filtro.
         </p>
 
         <BotaoPrincipal type="submit" class="mt-1 w-full">Buscar</BotaoPrincipal>
