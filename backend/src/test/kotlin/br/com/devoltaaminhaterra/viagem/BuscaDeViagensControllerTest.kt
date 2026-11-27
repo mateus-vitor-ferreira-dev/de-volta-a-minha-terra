@@ -264,6 +264,51 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
     }
 
     @Test
+    fun `filtro de faculdade sem sessao devolve 401`() {
+        mockMvc
+            .get("/api/viagens") {
+                param("origem", "$LAVRAS")
+                param("destino", "$GUAPE")
+                param("data", "2026-10-16")
+                param("soDaMinhaFaculdade", "true")
+            }.andExpect {
+                status { isUnauthorized() }
+                jsonPath("$.codigo") { value("NAO_AUTENTICADO") }
+            }
+    }
+
+    @Test
+    fun `filtro de faculdade oculta motorista sem selo e inclui subdominio da mesma faculdade`() {
+        val sessao = cadastrar(email = "passageira@email.com").cookieDeSessao()
+        val passageiroId =
+            jdbcTemplate.queryForObject(
+                "select id from usuarios where email = 'passageira@email.com'",
+                Long::class.java,
+            )!!
+        val faculdadeUfla = faculdadeId("ufla.br")
+        inserirVerificacao(passageiroId, "passageira@ufla.br", "ufla.br", faculdadeUfla, "h")
+
+        val motoristaSubdominio = inserirMotorista("Carla Lima", "carla@email.com")
+        inserirVerificacao(motoristaSubdominio, "carla@estudante.ufla.br", "estudante.ufla.br", faculdadeUfla, "i")
+        // motoristaId (Ana) não tem verificação universitária
+        inserirViagem("2026-10-16T19:00:00Z", motoristaId = motoristaId)
+        val viagemMesmaFaculdade = inserirViagem("2026-10-16T20:00:00Z", motoristaId = motoristaSubdominio)
+
+        mockMvc
+            .get("/api/viagens") {
+                cookie(sessao)
+                param("origem", "$LAVRAS")
+                param("destino", "$GUAPE")
+                param("data", "2026-10-16")
+                param("soDaMinhaFaculdade", "true")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.noDia.length()") { value(1) }
+                jsonPath("$.noDia[0].id") { value(viagemMesmaFaculdade) }
+            }
+    }
+
+    @Test
     fun `busca e publica e nao expoe WhatsApp, Pix nem e-mail do motorista`() {
         jdbcTemplate.update(
             "update usuarios set whatsapp = '35999990000', chave_pix = 'ana-pix-ficticia' where id = ?",

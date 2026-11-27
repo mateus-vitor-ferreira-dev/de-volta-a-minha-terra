@@ -61,12 +61,30 @@ class ExclusaoDeContaRepository(
     }
 
     /**
-     * Apaga os e-mails ainda na fila para a pessoa. Precisa vir antes de anonimizar, enquanto o
-     * endereço original ainda está na conta.
+     * Apaga os e-mails ainda na fila para a pessoa, tanto no e-mail da conta quanto no e-mail
+     * institucional da verificação. Precisa vir antes de apagar a verificação e anonimizar a conta.
      */
     fun apagarEmailsDaFila(usuarioId: Long) {
         jdbcClient
-            .sql("delete from emails_pendentes where destinatario = (select email from usuarios where id = :id)")
+            .sql(
+                """
+                delete from emails_pendentes
+                where destinatario = (select email from usuarios where id = :id)
+                   or destinatario in (
+                       select email_institucional from verificacoes_universitarias where usuario_id = :id
+                   )
+                """.trimIndent(),
+            ).param("id", usuarioId)
+            .update()
+    }
+
+    /**
+     * Remove a verificação universitária (e-mail institucional, token e selo), para não manter dados
+     * pessoais após a exclusão (LGPD) e liberar o e-mail institucional para uma conta nova.
+     */
+    fun apagarVerificacaoUniversitaria(usuarioId: Long) {
+        jdbcClient
+            .sql("delete from verificacoes_universitarias where usuario_id = :id")
             .param("id", usuarioId)
             .update()
     }

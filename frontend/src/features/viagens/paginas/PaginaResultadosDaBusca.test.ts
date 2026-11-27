@@ -2,6 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { ErroDaApi } from '@/lib/api'
+
 import { buscarViagens, type ResultadoDaBusca, type ViagemEncontrada } from '../busca'
 import PaginaResultadosDaBusca from './PaginaResultadosDaBusca.vue'
 
@@ -133,5 +135,77 @@ describe('PaginaResultadosDaBusca', () => {
     expect(buscarViagensFalso).not.toHaveBeenCalled()
     expect(pagina.get('[role="alert"]').text()).toContain('incompleto')
     expect(pagina.text()).toContain('Fazer nova busca')
+  })
+
+  it('mostra o filtro ativo quando a busca é só da mesma faculdade', async () => {
+    buscarViagensFalso.mockResolvedValue(
+      resultado({
+        soDaMinhaFaculdade: true,
+        noDia: [viagem(9, '2026-10-16T20:00:00Z')],
+      }),
+    )
+
+    const pagina = await montar(
+      '?origem=3138203&destino=3128105&data=2026-10-16&soDaMinhaFaculdade=true',
+    )
+
+    expect(buscarViagensFalso).toHaveBeenCalledWith({
+      origem: 3138203,
+      destino: 3128105,
+      data: '2026-10-16',
+      soDaMinhaFaculdade: true,
+    })
+    expect(pagina.text()).toContain('Só da minha faculdade')
+    expect(pagina.text()).toContain('Ver viagens de todas as faculdades')
+  })
+
+  it('sem viagem da mesma faculdade, permite remover o filtro direto nos resultados', async () => {
+    buscarViagensFalso
+      .mockResolvedValueOnce(resultado({ soDaMinhaFaculdade: true }))
+      .mockResolvedValueOnce(resultado({ noDia: [viagem(10, '2026-10-16T20:00:00Z')] }))
+
+    const pagina = await montar(
+      '?origem=3138203&destino=3128105&data=2026-10-16&soDaMinhaFaculdade=true',
+    )
+
+    expect(pagina.text()).toContain('Nenhuma viagem da sua faculdade')
+    await pagina
+      .findAll('button')
+      .find((b) => b.text().includes('Ver viagens de todas as faculdades'))!
+      .trigger('click')
+    await flushPromises()
+
+    expect(buscarViagensFalso).toHaveBeenLastCalledWith({
+      origem: 3138203,
+      destino: 3128105,
+      data: '2026-10-16',
+    })
+    expect(pagina.findAll('li')).toHaveLength(1)
+  })
+
+  it('quando usuário sem selo abre link filtrado, avisa e permite buscar sem o filtro', async () => {
+    buscarViagensFalso
+      .mockRejectedValueOnce(
+        new ErroDaApi(403, 'FACULDADE_NAO_VERIFICADA', 'Confirme seu e-mail universitário'),
+      )
+      .mockResolvedValueOnce(resultado({ noDia: [viagem(11, '2026-10-16T20:00:00Z')] }))
+
+    const pagina = await montar(
+      '?origem=3138203&destino=3128105&data=2026-10-16&soDaMinhaFaculdade=true',
+    )
+
+    expect(pagina.get('[role="alert"]').text()).toContain('e-mail universitário')
+    await pagina
+      .findAll('button')
+      .find((b) => b.text().includes('Ver viagens de todas as faculdades'))!
+      .trigger('click')
+    await flushPromises()
+
+    expect(buscarViagensFalso).toHaveBeenLastCalledWith({
+      origem: 3138203,
+      destino: 3128105,
+      data: '2026-10-16',
+    })
+    expect(pagina.findAll('li')).toHaveLength(1)
   })
 })

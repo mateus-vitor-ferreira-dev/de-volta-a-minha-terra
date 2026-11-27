@@ -66,6 +66,7 @@ class UsuarioService(
         exclusaoDeContaRepository.cancelarViagensFuturasDoMotorista(id, agora)
         exclusaoDeContaRepository.cancelarReservasFuturasDoPassageiro(id, agora)
         exclusaoDeContaRepository.apagarEmailsDaFila(id)
+        exclusaoDeContaRepository.apagarVerificacaoUniversitaria(id)
         exclusaoDeContaRepository.anonimizar(id, agora)
         exclusaoDeContaRepository.encerrarSessoes(id)
     }

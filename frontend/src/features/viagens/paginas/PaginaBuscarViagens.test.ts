@@ -147,10 +147,66 @@ describe('PaginaBuscarViagens', () => {
 
     const filtro = pagina.get<HTMLInputElement>('input[type="checkbox"]')
     expect(pagina.text()).toContain('Só da minha faculdade')
+    expect(pagina.text()).toContain('UFLA')
     await filtro.setValue(true)
     await pagina.get('form').trigger('submit')
     await flushPromises()
 
     expect(router.currentRoute.value.query.soDaMinhaFaculdade).toBe('true')
+  })
+
+  it('não exibe nem ativa o filtro para visitante não autenticado', async () => {
+    ultimaBusca.value = {
+      origem: LAVRAS,
+      destino: GUAPE,
+      data: '2026-10-30',
+      soDaMinhaFaculdade: true,
+    }
+
+    const { pagina, router } = await montar()
+
+    expect(pagina.find('input[type="checkbox"]').exists()).toBe(false)
+    expect(pagina.text()).not.toContain('Só da minha faculdade')
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query.soDaMinhaFaculdade).toBeUndefined()
+  })
+
+  it('não ativa o filtro para usuário logado sem selo universitário', async () => {
+    fetchFalso.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            id: 7,
+            nome: 'Ana Souza',
+            email: 'ana@email.com',
+            fotoUrl: null,
+            whatsapp: null,
+            curso: null,
+            cidadeNatal: null,
+            cidadeEstudo: null,
+            chavePix: null,
+            consumoKmPorLitro: null,
+            verificacaoUniversitaria: null,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+    )
+    ultimaBusca.value = {
+      origem: LAVRAS,
+      destino: GUAPE,
+      data: '2026-10-30',
+      soDaMinhaFaculdade: true,
+    }
+
+    const { pagina, router } = await montar()
+
+    expect(pagina.find('input[type="checkbox"]').exists()).toBe(false)
+    expect(pagina.text()).toContain('Verifique seu e-mail universitário no perfil')
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query.soDaMinhaFaculdade).toBeUndefined()
   })
 })

@@ -37,13 +37,7 @@ class BuscaDeViagensRepository(
             }
         val filtroDeFaculdade =
             if (faculdadeVerificada != null) {
-                """
-                and exists (
-                    select 1 from verificacoes_universitarias filtro
-                    where filtro.usuario_id = m.id and filtro.status = 'VERIFICADO'
-                      and filtro.faculdade_id = :faculdadeVerificada
-                )
-                """.trimIndent()
+                "and vm.faculdade_id = :faculdadeVerificada"
             } else {
                 ""
             }
