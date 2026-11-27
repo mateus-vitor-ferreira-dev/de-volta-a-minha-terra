@@ -18,6 +18,8 @@ export interface Motorista {
   curso: string | null
   cidadeNatal: CidadeResumo | null
   verificacaoUniversitaria: SeloUniversitario | null
+  mediaAvaliacoes?: number | null
+  totalAvaliacoes?: number
 }
 
 /** Chamadas de viagens. Detalhes em rotas-api/viagens/. */

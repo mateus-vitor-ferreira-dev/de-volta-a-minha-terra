@@ -21,6 +21,7 @@ import CompartilharNoWhatsApp from '../componentes/CompartilharNoWhatsApp.vue'
 import PontoDeEncontro from '../componentes/PontoDeEncontro.vue'
 import { verificarDisponibilidade, type Disponibilidade } from '../disponibilidade'
 import { descreverVagas } from '../formatacao'
+import { formatarMedia } from '@/features/avaliacoes/api'
 import SeloUniversitarioBadge from '@/features/verificacao/componentes/SeloUniversitario.vue'
 
 /**
@@ -199,6 +200,18 @@ onMounted(async () => {
               {{ viagem.motorista.nome }}
             </p>
             <SeloUniversitarioBadge :selo="viagem.motorista.verificacaoUniversitaria" />
+            <p
+              v-if="
+                viagem.motorista.mediaAvaliacoes != null &&
+                (viagem.motorista.totalAvaliacoes ?? 0) > 0
+              "
+              class="text-[0.875rem] font-bold text-placa-texto"
+            >
+              ★ {{ formatarMedia(viagem.motorista.mediaAvaliacoes) }} ({{
+                viagem.motorista.totalAvaliacoes
+              }}
+              {{ viagem.motorista.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }})
+            </p>
             <p v-if="viagem.motorista.curso" class="break-words text-apoio">
               {{ viagem.motorista.curso }}
             </p>

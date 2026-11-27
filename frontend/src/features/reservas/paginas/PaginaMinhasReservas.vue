@@ -71,6 +71,10 @@ onMounted(carregar)
     <main
       class="mx-auto grid w-full max-w-md gap-4 px-4 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))]"
     >
+      <RouterLink to="/avaliacoes" class="botao-secundario w-full">
+        Avaliações de caronas
+      </RouterLink>
+
       <AvisoDoFormulario v-if="erro" :mensagem="erro" />
 
       <!-- Vagas Cativas Ativas -->

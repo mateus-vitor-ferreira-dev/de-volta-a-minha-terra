@@ -414,4 +414,15 @@ describe('PaginaDetalhesDaViagem', () => {
     expect(pagina.text()).toContain('Viagem não encontrada')
     expect(pagina.text()).toContain('Ir para o início')
   })
+
+  it('mostra a média de avaliações do motorista quando ele já foi avaliado', async () => {
+    responder({
+      ...VIAGEM,
+      motorista: { ...VIAGEM.motorista, mediaAvaliacoes: 4.8, totalAvaliacoes: 5 },
+    })
+    const texto = (await abrir()).text()
+
+    expect(texto).toContain('★ 4,8')
+    expect(texto).toContain('5 avaliações')
+  })
 })

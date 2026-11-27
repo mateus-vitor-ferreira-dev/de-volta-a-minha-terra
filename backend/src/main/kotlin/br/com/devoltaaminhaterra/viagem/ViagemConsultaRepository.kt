@@ -83,6 +83,8 @@ class ViagemConsultaRepository(
     private fun paraResposta(linha: ResultSet): ViagemResposta {
         val cidadeNatalId = linha.getLong("cidade_natal_id").takeUnless { linha.wasNull() }
         val viagemRecorrenteId = linha.getLong("viagem_recorrente_id").takeUnless { linha.wasNull() }
+        val mediaAvaliacoes = linha.getBigDecimal("media_avaliacoes")?.toDouble()
+        val totalAvaliacoes = linha.getInt("total_avaliacoes")
         return ViagemResposta(
             id = linha.getLong("id"),
             origem =
@@ -123,6 +125,8 @@ class ViagemConsultaRepository(
                         cidadeNatalId?.let {
                             CidadeResposta(it, linha.getString("cidade_natal_nome"), linha.getString("cidade_natal_uf"))
                         },
+                    mediaAvaliacoes = mediaAvaliacoes,
+                    totalAvaliacoes = totalAvaliacoes,
                 ),
             viagemRecorrenteId = viagemRecorrenteId,
         )
@@ -146,7 +150,15 @@ class ViagemConsultaRepository(
                    nullif(trim(m.curso), '') as motorista_curso,
                    vf.id as verificacao_faculdade_id, vf.nome as verificacao_faculdade_nome,
                    vf.sigla as verificacao_faculdade_sigla, vu.curso as verificacao_curso,
-                   cn.id as cidade_natal_id, cn.nome as cidade_natal_nome, cn.uf as cidade_natal_uf
+                   cn.id as cidade_natal_id, cn.nome as cidade_natal_nome, cn.uf as cidade_natal_uf,
+                   (
+                       select round(avg(a.nota)::numeric, 1) from avaliacoes a
+                       where a.avaliado_id = m.id
+                   ) as media_avaliacoes,
+                   (
+                       select count(*) from avaliacoes a
+                       where a.avaliado_id = m.id
+                   ) as total_avaliacoes
             from viagens v
             join cidades o on o.id = v.origem_cidade_id
             join cidades d on d.id = v.destino_cidade_id

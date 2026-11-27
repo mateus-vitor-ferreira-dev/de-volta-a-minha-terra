@@ -94,6 +94,12 @@ const router = createRouter({
       meta: { titulo: 'Sua reserva', exigeLogin: true },
     },
     {
+      path: '/avaliacoes',
+      name: 'avaliacoes',
+      component: () => import('@/features/avaliacoes/paginas/PaginaAvaliacoes.vue'),
+      meta: { titulo: 'Avaliações', exigeLogin: true, navegacao: true },
+    },
+    {
       path: '/termos',
       name: 'termos',
       component: () => import('@/features/legal/paginas/PaginaTermos.vue'),

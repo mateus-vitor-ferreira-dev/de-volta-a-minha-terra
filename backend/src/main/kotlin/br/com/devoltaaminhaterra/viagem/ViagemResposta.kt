@@ -36,4 +36,6 @@ data class MotoristaResposta(
     val curso: String?,
     val cidadeNatal: CidadeResposta?,
     val verificacaoUniversitaria: SeloUniversitario?,
+    val mediaAvaliacoes: Double? = null,
+    val totalAvaliacoes: Int = 0,
 )
