@@ -264,12 +264,17 @@ onMounted(async () => {
           <p class="font-bold text-placa-texto">
             Você reservou {{ descreverVagas(minhaReserva.vagas) }} nesta viagem.
           </p>
-          <RouterLink
-            :to="{ name: 'reserva', params: { id: minhaReserva.id } }"
-            class="link-de-texto"
-          >
-            Ver minha reserva
-          </RouterLink>
+          <div class="flex flex-wrap items-center gap-4">
+            <RouterLink
+              :to="{ name: 'reserva', params: { id: minhaReserva.id } }"
+              class="link-de-texto"
+            >
+              Ver minha reserva
+            </RouterLink>
+            <RouterLink :to="`/viagens/${viagem.id}/chat`" class="link-de-texto">
+              Abrir chat da viagem
+            </RouterLink>
+          </div>
         </div>
 
         <p
@@ -321,6 +326,10 @@ onMounted(async () => {
 
         <!-- O motorista vê quem vai, mesmo com a viagem lotada ou já de saída -->
         <template v-if="sessaoVerificada && ehMotorista">
+          <RouterLink :to="`/viagens/${viagem.id}/chat`" class="botao-secundario w-full">
+            Abrir chat da viagem
+          </RouterLink>
+
           <PassageirosDaViagem
             :key="viagem.status"
             :viagem="viagem"

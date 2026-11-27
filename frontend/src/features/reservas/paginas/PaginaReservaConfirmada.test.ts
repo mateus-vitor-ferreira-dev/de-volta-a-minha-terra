@@ -224,4 +224,15 @@ describe('PaginaReservaConfirmada', () => {
 
     expect((await abrir()).text()).toContain('Não encontramos esta reserva.')
   })
+
+  it('exibe link para o chat da viagem apenas enquanto a reserva está confirmada', async () => {
+    responder(200, RESERVA)
+    const paginaConfirmada = await abrir()
+    const linkChat = paginaConfirmada.findAll('a').find((a) => a.text() === 'Abrir chat da viagem')
+    expect(linkChat?.attributes('href')).toBe('/viagens/42/chat')
+
+    responder(200, { ...RESERVA, status: 'CANCELADA', contatoDoMotorista: null })
+    const paginaCancelada = await abrir()
+    expect(paginaCancelada.text()).not.toContain('Abrir chat da viagem')
+  })
 })

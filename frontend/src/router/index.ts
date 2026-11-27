@@ -81,6 +81,13 @@ const router = createRouter({
       meta: { titulo: 'Viagem publicada', exigeLogin: true },
     },
     {
+      path: '/viagens/:id(\\d+)/chat',
+      name: 'chat-viagem',
+      component: () => import('@/features/chat/paginas/PaginaChatDaViagem.vue'),
+      props: true,
+      meta: { titulo: 'Chat da viagem', exigeLogin: true },
+    },
+    {
       path: '/reservas',
       name: 'minhas-reservas',
       component: () => import('@/features/reservas/paginas/PaginaMinhasReservas.vue'),

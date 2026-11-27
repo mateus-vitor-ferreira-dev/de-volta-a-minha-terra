@@ -198,6 +198,14 @@ onMounted(async () => {
         />
 
         <RouterLink
+          v-if="confirmada"
+          :to="`/viagens/${reserva.viagem.id}/chat`"
+          class="botao-secundario"
+        >
+          Abrir chat da viagem
+        </RouterLink>
+
+        <RouterLink
           :to="{ name: confirmada || ehMotorista ? 'inicio' : 'minhas-reservas' }"
           class="botao-secundario"
         >
