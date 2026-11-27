@@ -60,13 +60,10 @@ const publicando = ref(false)
 const consumoDoPerfil = ref<number | null>(null)
 /** Indica se o motorista já possui um veículo padrão cadastrado no perfil */
 const perfilTemVeiculo = ref(false)
-const temDadosDeVeiculo = computed(() =>
-  Boolean(
-    (formulario.veiculoModelo ?? '').trim() ||
-      (formulario.veiculoCor ?? '').trim() ||
-      (formulario.veiculoPlaca ?? '').trim(),
-  ),
-)
+const temDadosDeVeiculo = computed(() => {
+  const campos = [formulario.veiculoModelo, formulario.veiculoCor, formulario.veiculoPlaca]
+  return campos.some((valor) => Boolean(valor?.trim()))
+})
 /** O valor justo que a calculadora chegou; `null` se ela não foi usada ou está incompleta */
 const valorSugerido = ref<number | null>(null)
 /**

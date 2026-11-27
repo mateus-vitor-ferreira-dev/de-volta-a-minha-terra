@@ -202,10 +202,7 @@ onMounted(async () => {
           />
         </section>
 
-        <PontoDeEncontro
-          :ponto="viagem.pontoDeEncontro"
-          :fixo="viagem.pontoDeEncontroFixo"
-        />
+        <PontoDeEncontro :ponto="viagem.pontoDeEncontro" :fixo="viagem.pontoDeEncontroFixo" />
 
         <section
           class="flex items-center gap-4 rounded-cartao border border-linha bg-superficie p-4"
