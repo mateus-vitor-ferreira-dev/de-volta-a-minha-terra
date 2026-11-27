@@ -33,4 +33,14 @@ data class AnunciarViagemEntrada(
     @NotBlank(message = "Informe o ponto de encontro")
     @Size(max = 200, message = "O ponto de encontro pode ter no máximo 200 caracteres")
     val pontoDeEncontro: String? = null,
+    /** true = ponto fixo; false = combinável com o motorista */
+    val pontoDeEncontroFixo: Boolean = true,
+    @Size(max = 80, message = "O modelo do veículo pode ter no máximo 80 caracteres")
+    val veiculoModelo: String? = null,
+    @Size(max = 40, message = "A cor do veículo pode ter no máximo 40 caracteres")
+    val veiculoCor: String? = null,
+    @Size(max = 10, message = "A placa pode ter no máximo 10 caracteres")
+    val veiculoPlaca: String? = null,
+    /** Se true, grava o veículo informado como padrão no perfil do motorista. */
+    val salvarVeiculoNoPerfil: Boolean = false,
 )

@@ -53,6 +53,26 @@ const AVISOS: Record<Exclude<Disponibilidade, 'disponivel'>, string> = {
 
 const ehMotorista = computed(() => sessao.usuario?.id === viagem.value?.motorista.id)
 const disponibilidade = computed(() => viagem.value && verificarDisponibilidade(viagem.value))
+const rotuloConfirmacao = computed(() =>
+  viagem.value?.tipoConfirmacao === 'APROVACAO'
+    ? 'Sujeito à aprovação do motorista'
+    : 'Reserva imediata',
+)
+const descricaoConfirmacao = computed(() =>
+  viagem.value?.tipoConfirmacao === 'APROVACAO'
+    ? 'O motorista analisa seu pedido antes de confirmar a vaga.'
+    : 'Sua vaga fica garantida na hora, sem aguardar aprovação manual.',
+)
+const rotuloRespostaMotorista = computed(() =>
+  viagem.value?.motorista.tempoMedioRespostaMinutos != null
+    ? `Costuma responder em até ${viagem.value.motorista.tempoMedioRespostaMinutos} min`
+    : 'Novo motorista',
+)
+const descricaoVeiculo = computed(() => {
+  const v = viagem.value
+  if (!v) return ''
+  return [v.veiculoModelo, v.veiculoCor].filter(Boolean).join(' · ')
+})
 
 /** Por que não dá mais para reservar; vazio quando dá. */
 const avisoDeIndisponivel = computed(() => {
@@ -182,7 +202,10 @@ onMounted(async () => {
           />
         </section>
 
-        <PontoDeEncontro :ponto="viagem.pontoDeEncontro" />
+        <PontoDeEncontro
+          :ponto="viagem.pontoDeEncontro"
+          :fixo="viagem.pontoDeEncontroFixo"
+        />
 
         <section
           class="flex items-center gap-4 rounded-cartao border border-linha bg-superficie p-4"
@@ -193,12 +216,15 @@ onMounted(async () => {
             :foto-url="viagem.motorista.fotoUrl"
             class="size-16"
           />
-          <div class="grid min-w-0 gap-0.5">
+          <div class="grid min-w-0 gap-1">
             <p class="text-[0.9375rem] text-apoio">Motorista</p>
             <p class="text-[1.125rem] leading-snug font-extrabold break-words">
               {{ viagem.motorista.nome }}
             </p>
-            <SeloUniversitarioBadge :selo="viagem.motorista.verificacaoUniversitaria" />
+            <SeloUniversitarioBadge
+              :selo="viagem.motorista.verificacaoUniversitaria"
+              mostrar-nao-verificado
+            />
             <p v-if="viagem.motorista.curso" class="break-words text-apoio">
               {{ viagem.motorista.curso }}
             </p>
@@ -206,6 +232,37 @@ onMounted(async () => {
               De: {{ formatarCidade(viagem.motorista.cidadeNatal) }}
             </p>
           </div>
+        </section>
+
+        <section
+          v-if="descricaoVeiculo"
+          class="grid gap-0.5 rounded-cartao border border-linha bg-superficie px-4 py-3"
+          aria-label="Veículo"
+        >
+          <p class="text-[0.875rem] text-apoio">Veículo</p>
+          <p class="font-bold break-words">
+            {{ descricaoVeiculo }}
+            <span v-if="ehMotorista && viagem.veiculoPlaca" class="text-apoio">
+              ({{ viagem.veiculoPlaca }})
+            </span>
+          </p>
+        </section>
+
+        <section
+          class="grid gap-1 rounded-cartao border border-linha bg-superficie px-4 py-3"
+          aria-label="Tipo de confirmação"
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              class="inline-flex items-center rounded-full border border-placa-texto/30 bg-placa/10 px-2.5 py-0.5 text-[0.8125rem] font-bold text-placa-texto"
+            >
+              {{ rotuloConfirmacao }}
+            </span>
+            <span class="text-[0.875rem] font-semibold text-apoio">
+              {{ rotuloRespostaMotorista }}
+            </span>
+          </div>
+          <p class="text-[0.875rem] text-apoio">{{ descricaoConfirmacao }}</p>
         </section>
 
         <dl class="grid grid-cols-2 gap-3">

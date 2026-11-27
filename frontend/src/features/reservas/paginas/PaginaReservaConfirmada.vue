@@ -40,6 +40,11 @@ const confirmada = computed(() => reserva.value?.status === 'CONFIRMADA')
 const descricaoDasVagas = computed(() =>
   reserva.value?.vagas === 1 ? '1 vaga reservada' : `${reserva.value?.vagas} vagas reservadas`,
 )
+const descricaoDoVeiculo = computed(() => {
+  const v = reserva.value?.viagem
+  if (!v) return ''
+  return [v.veiculoModelo, v.veiculoCor, v.veiculoPlaca].filter(Boolean).join(' · ')
+})
 
 const confirmacao = useTemplateRef<InstanceType<typeof ConfirmarAcao>>('confirmacao')
 const cancelando = ref(false)
@@ -136,7 +141,19 @@ onMounted(async () => {
           />
         </section>
 
-        <PontoDeEncontro :ponto="reserva.viagem.pontoDeEncontro" />
+        <PontoDeEncontro
+          :ponto="reserva.viagem.pontoDeEncontro"
+          :fixo="reserva.viagem.pontoDeEncontroFixo"
+        />
+
+        <section
+          v-if="confirmada && descricaoDoVeiculo"
+          class="grid gap-0.5 rounded-cartao border border-linha bg-superficie px-4 py-3"
+          aria-label="Veículo"
+        >
+          <p class="text-[0.875rem] text-apoio">Veículo</p>
+          <p class="font-bold break-words">{{ descricaoDoVeiculo }}</p>
+        </section>
 
         <!-- Quem cancelou ou saiu da viagem não deve nada: o valor só aparece com a reserva confirmada -->
         <section

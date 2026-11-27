@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 /**
- * Onde o motorista pega os passageiros, com o alfinete de mapa. As viagens anunciadas antes do
- * campo não têm ponto: aí a tela manda combinar pelo WhatsApp, como era antes.
+ * Onde o motorista pega os passageiros, com o alfinete de mapa e a política de embarque
+ * (fixo vs. combinável). Viagens antigas sem ponto mandam combinar pelo WhatsApp.
  */
-defineProps<{
+const props = defineProps<{
   ponto: string | null
+  /** true = ponto fixo; false = combinável com o motorista */
+  fixo?: boolean
 }>()
+
+const ehFixo = computed(() => props.fixo !== false)
 </script>
 
 <template>
@@ -30,10 +36,30 @@ defineProps<{
         <circle cx="12" cy="9.5" r="2.5" />
       </svg>
     </span>
-    <div class="grid min-w-0 gap-0.5">
-      <h3 id="titulo-ponto-de-encontro" class="text-[0.9375rem] text-apoio">Ponto de encontro</h3>
+    <div class="grid min-w-0 gap-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <h3 id="titulo-ponto-de-encontro" class="text-[0.9375rem] text-apoio">Ponto de encontro</h3>
+        <span
+          v-if="ponto"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.75rem] font-bold"
+          :class="
+            ehFixo
+              ? 'border border-placa-texto/30 bg-placa/10 text-placa-texto'
+              : 'border border-ipe bg-ipe/20 text-tinta'
+          "
+        >
+          {{ ehFixo ? 'Ponto fixo' : 'Combinável com o motorista' }}
+        </span>
+      </div>
       <p v-if="ponto" class="text-[1.0625rem] leading-snug font-extrabold break-words">
         {{ ponto }}
+      </p>
+      <p v-if="ponto" class="text-[0.875rem] text-apoio">
+        {{
+          ehFixo
+            ? 'Embarque exatamente neste local.'
+            : 'Local de referência — pode ser ajustado com o motorista pelo WhatsApp.'
+        }}
       </p>
       <p v-else class="font-semibold">
         Ainda não informado. Combine com o motorista pelo WhatsApp.

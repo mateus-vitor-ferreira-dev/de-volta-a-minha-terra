@@ -107,6 +107,18 @@ class UsuarioService(
             }
         }
         if (entrada.foiInformado("consumoKmPorLitro")) usuario.consumoKmPorLitro = entrada.consumoKmPorLitro
+        if (entrada.foiInformado("veiculoModelo")) usuario.veiculoModelo = textoOuNulo(entrada.veiculoModelo)
+        if (entrada.foiInformado("veiculoCor")) usuario.veiculoCor = textoOuNulo(entrada.veiculoCor)
+        if (entrada.foiInformado("veiculoPlaca")) {
+            val placa = textoOuNulo(entrada.veiculoPlaca)
+            usuario.veiculoPlaca =
+                if (placa == null) {
+                    null
+                } else {
+                    PlacaVeiculo.normalizar(placa)
+                        ?: throw campoInvalido("veiculoPlaca", PlacaVeiculo.MENSAGEM_DE_ERRO)
+                }
+        }
         if (entrada.foiInformado("cidadeNatalId")) {
             val cidadeNatalId = entrada.cidadeNatalId
             if (cidadeNatalId != null && cidadeRepository.buscarPorId(cidadeNatalId) == null) {

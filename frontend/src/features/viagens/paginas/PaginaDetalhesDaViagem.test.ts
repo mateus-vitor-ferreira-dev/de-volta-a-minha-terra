@@ -414,4 +414,31 @@ describe('PaginaDetalhesDaViagem', () => {
     expect(pagina.text()).toContain('Viagem não encontrada')
     expect(pagina.text()).toContain('Ir para o início')
   })
+
+  it('exibe política de ponto, selo não verificado, confirmação, SLA e resumo pré-reserva', async () => {
+    const viagemComDetalhes: Viagem = {
+      ...VIAGEM,
+      pontoDeEncontroFixo: false,
+      tipoConfirmacao: 'IMEDIATA',
+      veiculoModelo: 'Fiat Argo',
+      veiculoCor: 'Prata',
+      veiculoPlaca: 'ABC1D23',
+      motorista: { ...VIAGEM.motorista, tempoMedioRespostaMinutos: 15 },
+    }
+    responderComReserva(() => respostaJson(201, { id: 77 }), [viagemComDetalhes])
+    const pagina = await abrir()
+    const texto = pagina.text()
+
+    expect(texto).toContain('Combinável com o motorista')
+    expect(texto).toContain('Sem selo universitário')
+    expect(texto).toContain('Reserva imediata')
+    expect(texto).toContain('Costuma responder em até 15 min')
+    expect(texto).toContain('Fiat Argo · Prata')
+    // Placa não aparece antes da reserva confirmada para o passageiro
+    expect(texto).not.toContain('ABC1D23')
+    const resumo = pagina.get('[aria-label="Resumo antes de confirmar"]').text()
+    expect(resumo).toContain('Portaria da UFLA')
+    expect(resumo).toContain('Combinável com o motorista')
+    expect(resumo).toContain('Reserva imediata')
+  })
 })

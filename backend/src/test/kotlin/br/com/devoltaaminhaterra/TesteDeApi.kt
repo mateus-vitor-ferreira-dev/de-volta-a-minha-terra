@@ -18,7 +18,7 @@ import java.time.Instant
  * Base dos testes de integração da API: Postgres real (Testcontainers), MockMvc com os filtros de
  * segurança e de sessão, relógio ajustável e banco limpo antes de cada teste.
  */
-@SpringBootTest(properties = ["app.email.envio-habilitado=false"])
+@SpringBootTest(properties = ["app.email.envio-habilitado=false", "app.email.modo=falso"])
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration::class, RelogioAjustavelConfiguration::class)
 abstract class TesteDeApi {

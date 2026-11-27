@@ -208,4 +208,34 @@ describe('PaginaResultadosDaBusca', () => {
     })
     expect(pagina.findAll('li')).toHaveLength(1)
   })
+
+  it('mostra política do ponto, estado sem selo, tipo de confirmação e SLA nos cartões', async () => {
+    buscarViagensFalso.mockResolvedValue(
+      resultado({
+        noDia: [
+          viagem(12, '2026-10-16T20:00:00Z', {
+            pontoDeEncontroFixo: true,
+            tipoConfirmacao: 'IMEDIATA',
+            tempoMedioRespostaMinutos: null,
+          }),
+          viagem(13, '2026-10-16T21:00:00Z', {
+            pontoDeEncontroFixo: false,
+            tipoConfirmacao: 'IMEDIATA',
+            tempoMedioRespostaMinutos: 15,
+          }),
+        ],
+      }),
+    )
+
+    const pagina = await montar()
+    const cartoes = pagina.findAll('li')
+
+    expect(cartoes[0]?.text()).toContain('Ponto fixo')
+    expect(cartoes[0]?.text()).toContain('Sem selo universitário')
+    expect(cartoes[0]?.text()).toContain('Reserva imediata')
+    expect(cartoes[0]?.text()).toContain('Novo motorista')
+
+    expect(cartoes[1]?.text()).toContain('Combinável com o motorista')
+    expect(cartoes[1]?.text()).toContain('Costuma responder em até 15 min')
+  })
 })

@@ -5,6 +5,8 @@ import { api } from '@/lib/api'
 import type { CidadeResumo } from '@/lib/cidades'
 import type { SeloUniversitario } from '@/features/verificacao/api'
 
+import type { TipoConfirmacao } from './api'
+
 /** Busca de viagens por rota e data (RF05). Detalhes em rotas-api/viagens/. */
 
 /** Viagem na lista de resultados. Sem WhatsApp nem Pix do motorista (RN07). */
@@ -20,11 +22,15 @@ export interface ViagemEncontrada {
   precoCentavos: number
   /** Nulo nas viagens anunciadas antes de o campo existir */
   pontoDeEncontro: string | null
+  /** true = ponto fixo; false = combinável com o motorista */
+  pontoDeEncontroFixo?: boolean
+  tipoConfirmacao?: TipoConfirmacao
   nomeDoMotorista: string
   /** Curso e cidade natal: para escolher por afinidade sem abrir cada viagem */
   cursoDoMotorista: string | null
   cidadeNatalDoMotorista: CidadeResumo | null
   verificacaoUniversitariaDoMotorista: SeloUniversitario | null
+  tempoMedioRespostaMinutos?: number | null
   motoristaId: number
 }
 

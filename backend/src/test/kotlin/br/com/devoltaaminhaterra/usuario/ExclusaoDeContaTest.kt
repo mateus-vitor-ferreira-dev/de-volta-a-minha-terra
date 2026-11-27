@@ -21,7 +21,15 @@ class ExclusaoDeContaTest : TesteDeReserva() {
         val sessao = entrarComo("bruno@email.com", whatsapp = "35988887777", nome = "Bruno Lima")
         val outroAparelho = entrar(email = "bruno@email.com").cookieDeSessao()
         jdbcTemplate.update(
-            "update usuarios set foto_url = 'https://exemplo.com/b.jpg', curso = 'Agronomia', cidade_natal_id = 3128105",
+            """
+            update usuarios
+            set foto_url = 'https://exemplo.com/b.jpg',
+                curso = 'Agronomia',
+                cidade_natal_id = 3128105,
+                veiculo_modelo = 'Fiat Argo',
+                veiculo_cor = 'Prata',
+                veiculo_placa = 'ABC1D23'
+            """.trimIndent(),
         )
 
         excluir(sessao).andExpect { status { isNoContent() } }
@@ -33,7 +41,18 @@ class ExclusaoDeContaTest : TesteDeReserva() {
         val linha = jdbcTemplate.queryForMap("select * from usuarios where id = 1")
         assertEquals("Conta excluída", linha["nome"])
         assertEquals("excluida-1@conta-excluida.invalid", linha["email"])
-        for (campo in listOf("whatsapp", "chave_pix", "foto_url", "curso", "cidade_natal_id")) {
+        val camposApagados =
+            listOf(
+                "whatsapp",
+                "chave_pix",
+                "foto_url",
+                "curso",
+                "cidade_natal_id",
+                "veiculo_modelo",
+                "veiculo_cor",
+                "veiculo_placa",
+            )
+        for (campo in camposApagados) {
             assertNull(linha[campo], campo)
         }
         assertNotNull(linha["removido_em"])

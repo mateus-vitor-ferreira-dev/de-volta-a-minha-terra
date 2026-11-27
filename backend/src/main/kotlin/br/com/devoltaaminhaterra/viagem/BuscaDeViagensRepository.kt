@@ -46,13 +46,18 @@ class BuscaDeViagensRepository(
                 .sql(
                     """
                     select v.id, v.partida_em, v.tem_divisao_de_custos, v.preco_centavos, v.ponto_de_encontro,
+                           v.ponto_de_encontro_fixo,
                            $VAGAS_LIVRES as vagas_livres,
                            o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
                            d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
                            m.id as motorista_id, m.nome as motorista_nome, m.curso as motorista_curso,
                            n.id as natal_id, n.nome as natal_nome, n.uf as natal_uf,
                            vf.id as verificacao_faculdade_id, vf.nome as verificacao_faculdade_nome,
-                           vf.sigla as verificacao_faculdade_sigla, vm.curso as verificacao_curso
+                           vf.sigla as verificacao_faculdade_sigla, vm.curso as verificacao_curso,
+                           (
+                               select count(*) from viagens vh
+                               where vh.motorista_id = m.id and vh.status <> 'CANCELADA' and vh.partida_em < :agora
+                           ) as viagens_realizadas_motorista
                     from viagens v
                     join cidades o on o.id = v.origem_cidade_id
                     join cidades d on d.id = v.destino_cidade_id
@@ -115,6 +120,8 @@ class BuscaDeViagensRepository(
             temDivisaoDeCustos = linha.getBoolean("tem_divisao_de_custos"),
             precoCentavos = linha.getInt("preco_centavos"),
             pontoDeEncontro = linha.getString("ponto_de_encontro"),
+            pontoDeEncontroFixo = linha.getBoolean("ponto_de_encontro_fixo"),
+            tipoConfirmacao = TipoConfirmacao.IMEDIATA,
             nomeDoMotorista = linha.getString("motorista_nome"),
             cursoDoMotorista = linha.getString("motorista_curso"),
             cidadeNatalDoMotorista =
@@ -134,10 +141,18 @@ class BuscaDeViagensRepository(
                         curso = linha.getString("verificacao_curso"),
                     )
                 },
+            tempoMedioRespostaMinutos =
+                if (linha.getInt("viagens_realizadas_motorista") >= MINIMO_VIAGENS_PARA_SLA) {
+                    SLA_RESPOSTA_PADRAO_MINUTOS
+                } else {
+                    null
+                },
             motoristaId = linha.getLong("motorista_id"),
         )
 
     private companion object {
         const val VAGAS_LIVRES = VagasLivres.SQL
+        const val MINIMO_VIAGENS_PARA_SLA = 2
+        const val SLA_RESPOSTA_PADRAO_MINUTOS = 15
     }
 }

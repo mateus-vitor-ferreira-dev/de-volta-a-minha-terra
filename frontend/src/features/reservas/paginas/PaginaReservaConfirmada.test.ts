@@ -224,4 +224,21 @@ describe('PaginaReservaConfirmada', () => {
 
     expect((await abrir()).text()).toContain('Não encontramos esta reserva.')
   })
+
+  it('mostra o veículo completo (com placa) e a regra do ponto quando a reserva está confirmada', async () => {
+    responder(200, {
+      ...RESERVA,
+      viagem: {
+        ...RESERVA.viagem,
+        pontoDeEncontroFixo: false,
+        veiculoModelo: 'Fiat Argo',
+        veiculoCor: 'Prata',
+        veiculoPlaca: 'ABC1D23',
+      },
+    })
+    const texto = (await abrir()).text()
+
+    expect(texto).toContain('Combinável com o motorista')
+    expect(texto).toContain('Fiat Argo · Prata · ABC1D23')
+  })
 })
