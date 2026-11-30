@@ -6,7 +6,7 @@ data: 30/11/2026
 
 # Registro das contribuições dos integrantes
 
-Item 21 do pacote final (enunciado, seção 18.2). A fonte é o [board do projeto](https://github.com/users/mateus-vitor-ferreira-dev/projects/6): o campo **Responsável** de cada tarefa. O registro cruza o board com o estado real das issues, os pull requests mesclados, os commits na `develop` e as fichas de pesquisa e de teste. Situação em 30/11/2026.
+Item 21 do pacote final (enunciado, seção 18.2). A fonte é o [board do projeto](https://github.com/users/mateus-vitor-ferreira-dev/projects/6): o campo **Responsável** de cada tarefa, corrigido em 30/11/2026 (ver o fim deste documento). O registro cruza o board com o estado das issues, os pull requests mesclados, os commits na `develop` e as fichas de pesquisa e de teste.
 
 ## Resumo
 
@@ -75,10 +75,11 @@ PRs e commits medem só o que entrou no repositório pelo GitHub. Pesquisa, entr
 - **Software:** verificação universitária e selo no perfil (RF09, [#6](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/6)); veículo do motorista, ponto de encontro combinável e correções dos testes da Entrega 4 (PR #143).
 - **Pitch:** narra o que aprendemos, a validação do MVP, a formalização e a marca.
 
-## Onde o board e o repositório não batem
+## Correções no board em 30/11/2026
 
-- **Status desatualizados no board:** a análise de viabilidade (#46), a simulação financeira (#50), a formalização (#47), a marca (#48), a verificação universitária (#6), a viagem recorrente (#15) e a release v1.0.0 (#22) estão fechadas, mas a coluna do board ainda mostra **Backlog**. O registro acima usa o estado da issue.
-- **Formalização (#47):** o board põe o Carlos como responsável; quem fez e fechou a tarefa foi o Thales.
-- **Responsável desatualizado:** a verificação universitária (#6), a viagem recorrente (#15) e as notificações por e-mail (#17) estão com o Mateus no campo Responsável do board, mas foram feitas pelo Thales, pelo Gabriel e pelo Maike, que aparecem como designados nas issues.
-- **Avaliação de usuários (RF16, #25) e chat interno (RF17, #26):** as issues foram fechadas, mas o código está em branches que não entraram na `develop` (`feature/rf16-avaliacao-de-usuarios` e `feature/rf17-chat-interno`) e não faz parte do MVP publicado.
-- **Entrevistas de Maike (#35) e Thales (#32):** concluídas no board, sem ficha de participante no repositório. As 6 fichas em `pesquisa/entrevistas/` são do Carlos (5) e do Mateus (1).
+Ao montar este registro, o board estava desatualizado em relação ao repositório. Estas correções foram feitas no board e nas issues:
+
+- **Status:** a verificação universitária (#6), a viagem recorrente (#15), as notificações por e-mail (#17), os testes do MVP (#21), a release v1.0.0 (#22), a vaga cativa (#23), a análise de viabilidade (#46), a formalização (#47), a marca (#48), a simulação financeira (#50), o ponto de encontro nos cartões (#101) e as correções dos testes da Entrega 4 (#142) estavam em **Backlog** ou sem status e passaram para **Concluído**, como as issues. A vaga cativa (#23) estava aberta, mas entrou no PR #116: a issue foi fechada.
+- **Responsável:** a formalização (#47) estava com o Carlos e passou para o Thales, que fez a tarefa; a verificação universitária (#6) passou do Mateus para o Thales, a viagem recorrente (#15) para o Gabriel, as notificações por e-mail (#17) e o ponto de encontro nos cartões (#101) para o Maike, e as correções da Entrega 4 (#142) para o Thales. As tarefas sem responsável ganharam o designado na issue.
+- **Avaliação de usuários (RF16, #25) e chat interno (RF17, #26):** as issues estavam fechadas, mas o código está em branches que não entraram na `develop` (`feature/rf16-avaliacao-de-usuarios` e `feature/rf17-chat-interno`) e não faz parte do app publicado. As issues foram reabertas e seguem no Backlog.
+- **Entrevistas de Maike (#35) e Thales (#32):** concluídas no board, sem ficha de participante no repositório. As 6 fichas em `pesquisa/entrevistas/` são do Carlos (5) e do Mateus (1). Isso não se corrige no board: depende de as fichas serem acrescentadas.
