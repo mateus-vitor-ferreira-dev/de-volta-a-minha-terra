@@ -21,4 +21,9 @@ O modelo de receita propõe que a empresa ganhe dinheiro com uma **taxa de reser
 
 O registro de cada teste segue [`testes/modelo.md`](testes/modelo.md).
 
+## Documento da entrega
+
+- [PDF entregue em 10/11](<Entrega 04 — MVP Funcional e Validação da Solução.pdf>), como foi enviado.
+- [PDF revisado em 30/11](<Entrega 04 — MVP Funcional e Validação da Solução (revisada em 30-11).pdf>), gerado de [`entrega_04_mvp_funcional_e_validacao.md`](entrega_04_mvp_funcional_e_validacao.md). O Teste 01 segue a ficha registrada em [`testes/teste-01.md`](testes/teste-01.md), e a consolidação e os achados mudam com ele. O que mudou está na seção "Revisão de 30/11/2026" do documento.
+
 Os testes automatizados do código ficam junto do código, em `backend/src/test/` e ao lado de cada arquivo do `frontend/src/`.
