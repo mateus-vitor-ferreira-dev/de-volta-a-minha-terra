@@ -2,6 +2,16 @@
 
 Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documentos da E5 conforme ficam prontos.
 
+## Relatório final (item 1 do pacote)
+
+| Documento | O que tem |
+|---|---|
+| [`relatorio-final.pdf`](relatorio-final.pdf) | Relatório final em PDF, com as 45 seções da seção 19 do enunciado, a seção de uso de IA e o registro de contribuições |
+| [`relatorio-final.md`](relatorio-final.md) | Fonte Markdown do relatório |
+| [`fontes/gerar-relatorio.py`](fontes/gerar-relatorio.py) | Script que gera o PDF com o Chrome a partir do Markdown |
+
+- Tarefa: [#51](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/51) (Responsável: Maike Gabriel Rosa · [@oMaike](https://github.com/oMaike))
+
 ## Análise de viabilidade (item 11 do pacote · seções 21 a 24 do relatório)
 
 | Documento | O que tem |
