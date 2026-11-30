@@ -31,6 +31,11 @@ class Viagem(
     var criadoEm: Instant,
     var atualizadoEm: Instant,
     var viagemRecorrenteId: Long? = null,
+    /** true = ponto fixo; false = combinável com o motorista */
+    var pontoDeEncontroFixo: Boolean = true,
+    var veiculoModelo: String? = null,
+    var veiculoCor: String? = null,
+    var veiculoPlaca: String? = null,
 ) {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

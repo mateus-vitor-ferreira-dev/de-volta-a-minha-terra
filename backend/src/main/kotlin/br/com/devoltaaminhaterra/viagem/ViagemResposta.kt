@@ -20,10 +20,21 @@ data class ViagemResposta(
     val precoCentavos: Int,
     /** Público, como a rota: ajuda o passageiro a escolher. `null` nas viagens anteriores ao campo. */
     val pontoDeEncontro: String?,
+    /** true = ponto fixo; false = combinável com o motorista */
+    val pontoDeEncontroFixo: Boolean = true,
+    val tipoConfirmacao: TipoConfirmacao = TipoConfirmacao.IMEDIATA,
+    val veiculoModelo: String? = null,
+    val veiculoCor: String? = null,
+    val veiculoPlaca: String? = null,
     val status: StatusViagem,
     val motorista: MotoristaResposta,
     val viagemRecorrenteId: Long? = null,
 )
+
+enum class TipoConfirmacao {
+    IMEDIATA,
+    APROVACAO,
+}
 
 /**
  * O que o passageiro vê de quem leva, para escolher por afinidade (RF06). Foto, curso e cidade natal
@@ -36,4 +47,6 @@ data class MotoristaResposta(
     val curso: String?,
     val cidadeNatal: CidadeResposta?,
     val verificacaoUniversitaria: SeloUniversitario?,
+    /** Tempo médio estimado de resposta em minutos; `null` quando ainda não há histórico ("Novo motorista"). */
+    val tempoMedioRespostaMinutos: Int? = null,
 )

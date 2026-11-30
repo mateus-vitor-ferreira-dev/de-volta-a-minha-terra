@@ -32,10 +32,19 @@ function respostaJson(status: number, corpo: unknown): Response {
   })
 }
 
-async function abrir(consumoKmPorLitro: number | null = 12.5) {
+async function abrir(
+  consumoKmPorLitro: number | null = 12.5,
+  veiculoPerfil: {
+    veiculoModelo?: string | null
+    veiculoCor?: string | null
+    veiculoPlaca?: string | null
+  } = {},
+) {
   fetchFalso.mockImplementation(async (entrada, opcoes) => {
     const url = String(entrada)
-    if (url === '/api/usuarios/eu') return respostaJson(200, { id: 7, consumoKmPorLitro })
+    if (url === '/api/usuarios/eu') {
+      return respostaJson(200, { id: 7, consumoKmPorLitro, ...veiculoPerfil })
+    }
     if (url === '/api/viagens' && opcoes?.method === 'POST') return respostaJson(201, { id: 5 })
     if (url === '/api/cidades/distancia?origem=3138203&destino=3128105')
       return respostaJson(200, { km: 142, estimada: true })
@@ -226,5 +235,63 @@ describe('PaginaAnunciarViagem: distância e pedágios', () => {
     expect(endereco.searchParams.get('origin')).toBe('Lavras, MG')
     expect(endereco.searchParams.get('destination')).toBe('Guapé, MG')
     expect(link!.attributes('rel')).toContain('noopener')
+  })
+})
+
+describe('PaginaAnunciarViagem: ponto de encontro e veículo padrão', () => {
+  beforeEach(() => vi.stubGlobal('fetch', fetchFalso))
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    fetchFalso.mockReset()
+  })
+
+  it('pré-preenche o veículo salvo no perfil e permite trocar a regra do ponto de encontro', async () => {
+    const pagina = await abrir(12.5, {
+      veiculoModelo: 'Fiat Argo 1.0',
+      veiculoCor: 'Prata',
+      veiculoPlaca: 'ABC1D23',
+    })
+
+    expect(pagina.get<HTMLInputElement>('input[name="veiculoModelo"]').element.value).toBe(
+      'Fiat Argo 1.0',
+    )
+    expect(pagina.get<HTMLInputElement>('input[name="veiculoCor"]').element.value).toBe('Prata')
+    expect(pagina.get<HTMLInputElement>('input[name="veiculoPlaca"]').element.value).toBe('ABC1D23')
+    expect(pagina.find('input[name="salvarVeiculoNoPerfil"]').exists()).toBe(false)
+
+    await pagina.get('input[name="valor"]').setValue('25,00')
+    const radioCombinavel = pagina
+      .findAll<HTMLInputElement>('input[name="pontoDeEncontroFixo"]')
+      .find((r) => r.element.value === 'false')!
+    await radioCombinavel.setValue(true)
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    const corpo = JSON.parse(String(publicacoes()[0]![1]!.body))
+    expect(corpo.pontoDeEncontroFixo).toBe(false)
+    expect(corpo.veiculoModelo).toBe('Fiat Argo 1.0')
+    expect(corpo.veiculoPlaca).toBe('ABC1D23')
+    expect(corpo.salvarVeiculoNoPerfil).toBe(false)
+  })
+
+  it('sem veículo no perfil, oferece salvar como padrão e envia a placa normalizada', async () => {
+    const pagina = await abrir(12.5)
+    expect(pagina.find('input[name="salvarVeiculoNoPerfil"]').exists()).toBe(false)
+
+    await pagina.get('input[name="veiculoModelo"]').setValue('Hyundai HB20')
+    await pagina.get('input[name="veiculoCor"]').setValue('Branco')
+    await pagina.get('input[name="veiculoPlaca"]').setValue('abc-1d23')
+    await pagina.get('input[name="valor"]').setValue('25,00')
+
+    expect(pagina.find('input[name="salvarVeiculoNoPerfil"]').exists()).toBe(true)
+    await pagina.get('form').trigger('submit')
+    await flushPromises()
+
+    const corpo = JSON.parse(String(publicacoes()[0]![1]!.body))
+    expect(corpo.veiculoModelo).toBe('Hyundai HB20')
+    expect(corpo.veiculoCor).toBe('Branco')
+    expect(corpo.veiculoPlaca).toBe('ABC1D23')
+    expect(corpo.salvarVeiculoNoPerfil).toBe(true)
   })
 })

@@ -23,6 +23,9 @@ data class PerfilResposta(
     val tipoChavePix: TipoChavePix?,
     /** Km por litro do carro; preenche a calculadora de divisão de custos ao anunciar */
     val consumoKmPorLitro: BigDecimal?,
+    val veiculoModelo: String?,
+    val veiculoCor: String?,
+    val veiculoPlaca: String?,
     val verificacaoUniversitaria: SeloUniversitario?,
 ) {
     companion object {
@@ -43,6 +46,9 @@ data class PerfilResposta(
             chavePix = usuario.chavePix,
             tipoChavePix = usuario.tipoChavePix,
             consumoKmPorLitro = usuario.consumoKmPorLitro,
+            veiculoModelo = usuario.veiculoModelo,
+            veiculoCor = usuario.veiculoCor,
+            veiculoPlaca = usuario.veiculoPlaca,
             verificacaoUniversitaria = verificacaoUniversitaria,
         )
     }

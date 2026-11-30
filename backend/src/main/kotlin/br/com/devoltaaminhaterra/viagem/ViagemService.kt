@@ -2,6 +2,7 @@ package br.com.devoltaaminhaterra.viagem
 
 import br.com.devoltaaminhaterra.compartilhado.erro.ErroDeNegocio
 import br.com.devoltaaminhaterra.compartilhado.tempo.HorarioDeBrasilia
+import br.com.devoltaaminhaterra.usuario.PlacaVeiculo
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -53,6 +54,17 @@ class ViagemService(
         } else if (precoCentavos != null && precoCentavos > PRECO_MAXIMO_CENTAVOS) {
             erros["precoCentavos"] = "O valor por passageiro pode ser no máximo R$ 1.000,00"
         }
+        val veiculoModelo = entrada.veiculoModelo?.trim()?.ifEmpty { null }
+        val veiculoCor = entrada.veiculoCor?.trim()?.ifEmpty { null }
+        val placaBruta = entrada.veiculoPlaca?.trim()?.ifEmpty { null }
+        val veiculoPlaca =
+            if (placaBruta != null) {
+                PlacaVeiculo.normalizar(placaBruta).also {
+                    if (it == null) erros["veiculoPlaca"] = PlacaVeiculo.MENSAGEM_DE_ERRO
+                }
+            } else {
+                null
+            }
         if (erros.isNotEmpty()) {
             throw ErroDeNegocio(HttpStatus.BAD_REQUEST, "DADOS_INVALIDOS", "Confira os campos destacados", erros)
         }
@@ -74,6 +86,18 @@ class ViagemService(
             )
         }
 
+        if (entrada.salvarVeiculoNoPerfil &&
+            (veiculoModelo != null || veiculoCor != null || veiculoPlaca != null)
+        ) {
+            viagemConsultaRepository.atualizarVeiculoPadraoDoMotorista(
+                motoristaId = motoristaId,
+                modelo = veiculoModelo,
+                cor = veiculoCor,
+                placa = veiculoPlaca,
+                agora = agora,
+            )
+        }
+
         val viagem =
             viagemRepository.saveAndFlush(
                 Viagem(
@@ -87,6 +111,10 @@ class ViagemService(
                     pontoDeEncontro = entrada.pontoDeEncontro!!.trim(),
                     criadoEm = agora,
                     atualizadoEm = agora,
+                    pontoDeEncontroFixo = entrada.pontoDeEncontroFixo,
+                    veiculoModelo = veiculoModelo,
+                    veiculoCor = veiculoCor,
+                    veiculoPlaca = veiculoPlaca,
                 ),
             )
         return buscarPorId(viagem.id!!)

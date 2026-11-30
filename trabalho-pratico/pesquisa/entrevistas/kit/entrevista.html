@@ -12,7 +12,7 @@
  * Folha de entrevista da E2 (roteiro.md). Abre direto do arquivo, sem servidor.
  * As anotações ficam só no localStorage deste navegador, por participante, e saem
  * como participante-NN.md (formato de _modelo-participante.md), que o entrevistador manda
- * no WhatsApp para o Mateus, (35) 99746-0058, colocar no repositório. O PDF é só para ler ou guardar.
+ * no WhatsApp para o Mateus colocar no repositório. O PDF é só para ler ou guardar.
  */
 :root {
   --placa: #0a5c3c;
@@ -386,9 +386,9 @@ pre#previa {
 
   <section class="bloco" aria-labelledby="t-fim">
     <h2 id="t-fim">Terminou? Gere a ficha</h2>
-    <p class="dica">Mande a ficha para o Mateus no WhatsApp, <strong>(35) 99746-0058</strong>: o botão verde abre a conversa com ela já escrita, é só enviar. Ele coloca na pasta certa.<span class="so-arquivo"> Se preferir, baixe o <code>.md</code> e anexe na conversa como documento. O PDF é só se você quiser ler ou guardar a ficha.</span> As anotações ficam salvas só neste navegador até você limpar.</p>
+    <p class="dica">Mande a ficha para o Mateus no WhatsApp: o botão verde abre o WhatsApp com ela já escrita, é só escolher a conversa com ele e enviar. Ele coloca na pasta certa.<span class="so-arquivo"> Se preferir, baixe o <code>.md</code> e anexe na conversa como documento. O PDF é só se você quiser ler ou guardar a ficha.</span> As anotações ficam salvas só neste navegador até você limpar.</p>
     <div class="acoes">
-      <a class="botao principal" id="whatsapp" href="https://wa.me/5535997460058" target="_blank" rel="noopener">Enviar para o Mateus no WhatsApp</a>
+      <a class="botao principal" id="whatsapp" href="https://wa.me/" target="_blank" rel="noopener">Enviar para o Mateus no WhatsApp</a>
       <button type="button" class="botao so-arquivo" id="baixar">Baixar participante-01.md</button>
       <button type="button" class="botao so-arquivo" id="baixar-pdf">Baixar PDF</button>
       <button type="button" class="botao" id="copiar">Copiar ficha</button>
@@ -427,7 +427,8 @@ const HIPOTESES = [
 const RESULTADOS = ['Confirma', 'Enfraquece', 'Não apareceu'];
 const DURACAO_ALVO = 5 * 60;
 const PREFIXO = 'entrevista-e2:';
-const WHATSAPP_MATEUS = '5535997460058';
+// Sem número fixo: o WhatsApp abre a lista de conversas para escolher a do Mateus.
+const WHATSAPP_MATEUS = '';
 
 const $ = (id) => document.getElementById(id);
 

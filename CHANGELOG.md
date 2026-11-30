@@ -2,6 +2,27 @@
 
 Mudanças do De volta à minha terra por versão. As versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] — 30/11/2026
+
+Veículo do motorista, ponto de encontro combinável, materiais do vídeo do pitch e o repositório público.
+
+### Adicionado
+
+- Veículo do motorista (modelo, cor e placa) no perfil, copiado para cada viagem e viagem recorrente.
+- Ponto de encontro fixo ou combinável com o motorista, na viagem e na viagem recorrente.
+- Roteiro do vídeo do pitch cena a cena, documento de falas para o grupo e scripts que gravam os slides e a demonstração e montam o vídeo com a voz de cada integrante (`trabalho-pratico/entrega-05/pitch/`).
+- Documentos de formalização da Entrega 5 (dossiê, contrato social, acordo de fundadores), conclusão de marca e propriedade intelectual e registro das contribuições dos integrantes.
+
+### Alterado
+
+- Busca de faculdade num campo só, e correções no selo de verificação.
+- E-mail enviado fica marcado com a data de envio, e o corpo, que tem dados pessoais, é apagado depois do envio.
+- Slide de validação com os cinco testes da Entrega 4 e PDF revisado da Entrega 4.
+
+### Removido
+
+- Número de WhatsApp pessoal do kit de entrevistas e dos testes, antes de o repositório ficar público.
+
 ## [1.0.1] — 26/11/2026
 
 Ajustes do teste manual em produção. A partir desta versão, produção é publicada a partir da `main`.

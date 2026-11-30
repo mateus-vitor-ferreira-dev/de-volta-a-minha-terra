@@ -47,6 +47,13 @@ class Usuario(
     /** Quantos km o carro faz por litro, para a calculadora sugerir o valor justo por passageiro. */
     var consumoKmPorLitro: BigDecimal? = null
 
+    /** Veículo padrão do motorista, preenchido automaticamente ao anunciar uma carona. */
+    var veiculoModelo: String? = null
+
+    var veiculoCor: String? = null
+
+    var veiculoPlaca: String? = null
+
     var tentativasLoginFalhas: Short = 0
 
     var bloqueadoAte: Instant? = null

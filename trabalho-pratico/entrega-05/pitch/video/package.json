@@ -1,0 +1,15 @@
+{
+  "name": "pitch-video",
+  "private": true,
+  "description": "Grava os slides e a demonstração do app para o vídeo do pitch da Entrega 5.",
+  "type": "module",
+  "scripts": {
+    "gravar": "node gravar.mjs",
+    "falas": "node falas.mjs para-gravar",
+    "montar": "node montar.mjs",
+    "instalar": "npx playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  }
+}

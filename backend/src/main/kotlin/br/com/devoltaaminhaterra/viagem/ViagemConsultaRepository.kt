@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.sql.Timestamp
+import java.time.Clock
 import java.time.Instant
 
 /**
@@ -15,11 +16,13 @@ import java.time.Instant
 @Repository
 class ViagemConsultaRepository(
     private val jdbcClient: JdbcClient,
+    private val relogio: Clock,
 ) {
     fun buscarPorId(id: Long): ViagemResposta? =
         jdbcClient
             .sql("$SELECAO_DA_VIAGEM where v.id = :id")
             .param("id", id)
+            .param("agora", Timestamp.from(Instant.now(relogio)))
             .query { linha, _ -> paraResposta(linha) }
             .optional()
             .orElse(null)
@@ -80,9 +83,36 @@ class ViagemConsultaRepository(
             .query(Boolean::class.java)
             .single()
 
+    /** Atualiza o veículo padrão no perfil do motorista quando ele opta por salvar na oferta. */
+    fun atualizarVeiculoPadraoDoMotorista(
+        motoristaId: Long,
+        modelo: String?,
+        cor: String?,
+        placa: String?,
+        agora: Instant,
+    ) {
+        jdbcClient
+            .sql(
+                """
+                update usuarios
+                set veiculo_modelo = :modelo,
+                    veiculo_cor = :cor,
+                    veiculo_placa = :placa,
+                    atualizado_em = :agora
+                where id = :id and removido_em is null
+                """.trimIndent(),
+            ).param("modelo", modelo)
+            .param("cor", cor)
+            .param("placa", placa)
+            .param("agora", Timestamp.from(agora))
+            .param("id", motoristaId)
+            .update()
+    }
+
     private fun paraResposta(linha: ResultSet): ViagemResposta {
         val cidadeNatalId = linha.getLong("cidade_natal_id").takeUnless { linha.wasNull() }
         val viagemRecorrenteId = linha.getLong("viagem_recorrente_id").takeUnless { linha.wasNull() }
+        val viagensRealizadas = linha.getInt("viagens_realizadas_motorista")
         return ViagemResposta(
             id = linha.getLong("id"),
             origem =
@@ -103,6 +133,11 @@ class ViagemConsultaRepository(
             temDivisaoDeCustos = linha.getBoolean("tem_divisao_de_custos"),
             precoCentavos = linha.getInt("preco_centavos"),
             pontoDeEncontro = linha.getString("ponto_de_encontro"),
+            pontoDeEncontroFixo = linha.getBoolean("ponto_de_encontro_fixo"),
+            tipoConfirmacao = TipoConfirmacao.IMEDIATA,
+            veiculoModelo = linha.getString("veiculo_modelo"),
+            veiculoCor = linha.getString("veiculo_cor"),
+            veiculoPlaca = linha.getString("veiculo_placa"),
             status = StatusViagem.valueOf(linha.getString("status")),
             motorista =
                 MotoristaResposta(
@@ -123,12 +158,17 @@ class ViagemConsultaRepository(
                         cidadeNatalId?.let {
                             CidadeResposta(it, linha.getString("cidade_natal_nome"), linha.getString("cidade_natal_uf"))
                         },
+                    tempoMedioRespostaMinutos =
+                        if (viagensRealizadas >= MINIMO_VIAGENS_PARA_SLA) SLA_RESPOSTA_PADRAO_MINUTOS else null,
                 ),
             viagemRecorrenteId = viagemRecorrenteId,
         )
     }
 
     private companion object {
+        const val MINIMO_VIAGENS_PARA_SLA = 2
+        const val SLA_RESPOSTA_PADRAO_MINUTOS = 15
+
         /**
          * Viagem com origem, destino e o que o passageiro pode ver do motorista. Nunca selecione
          * aqui e-mail, WhatsApp ou chave Pix (RN07). Campo em branco do perfil sai como `null`.
@@ -138,6 +178,10 @@ class ViagemConsultaRepository(
             select v.id, v.partida_em, v.vagas_total, ${VagasLivres.SQL} as vagas_livres,
                    v.tem_divisao_de_custos, v.preco_centavos, v.status,
                    nullif(trim(v.ponto_de_encontro), '') as ponto_de_encontro,
+                   v.ponto_de_encontro_fixo,
+                   nullif(trim(v.veiculo_modelo), '') as veiculo_modelo,
+                   nullif(trim(v.veiculo_cor), '') as veiculo_cor,
+                   nullif(trim(v.veiculo_placa), '') as veiculo_placa,
                    v.viagem_recorrente_id,
                    o.id as origem_id, o.nome as origem_nome, o.uf as origem_uf,
                    d.id as destino_id, d.nome as destino_nome, d.uf as destino_uf,
@@ -146,7 +190,11 @@ class ViagemConsultaRepository(
                    nullif(trim(m.curso), '') as motorista_curso,
                    vf.id as verificacao_faculdade_id, vf.nome as verificacao_faculdade_nome,
                    vf.sigla as verificacao_faculdade_sigla, vu.curso as verificacao_curso,
-                   cn.id as cidade_natal_id, cn.nome as cidade_natal_nome, cn.uf as cidade_natal_uf
+                   cn.id as cidade_natal_id, cn.nome as cidade_natal_nome, cn.uf as cidade_natal_uf,
+                   (
+                       select count(*) from viagens vh
+                       where vh.motorista_id = m.id and vh.status <> 'CANCELADA' and vh.partida_em < :agora
+                   ) as viagens_realizadas_motorista
             from viagens v
             join cidades o on o.id = v.origem_cidade_id
             join cidades d on d.id = v.destino_cidade_id

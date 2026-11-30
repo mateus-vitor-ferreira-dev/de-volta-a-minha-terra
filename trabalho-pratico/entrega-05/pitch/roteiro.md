@@ -5,7 +5,7 @@ data: 26/11/2026
 tarefa: "#52"
 ---
 
-# Roteiro do pitch (cerca de 13 min 45 s)
+# Roteiro do pitch (cerca de 14 min)
 
 Estrutura do Anexo D do enunciado, com os 17 itens da seção 20.2. Todos aparecem no vídeo (seção 20.1), e a demonstração mostra o software em uso (seção 20.3). Os números vêm das entregas: **não acrescente número que não esteja nelas**. Os slides estão no deck do pitch; as falas abaixo são um ponto de partida, para dizer com as próprias palavras.
 
@@ -57,7 +57,7 @@ Por pessoa, a apresentação fica dividida entre os cinco: Mateus 3 min, Carlos 
 
 **10. Demonstração (Carlos e Mateus).** Começar dizendo: “As pessoas e viagens que vocês vão ver são de demonstração, criadas para esta gravação.” Seguir o roteiro de `deploy/demonstracao/README.md`: Carlos, como a passageira Helena, mostra a Minha rota, a busca de sexta, a busca de quinta com as datas próximas, os detalhes e a reserva com Pix e WhatsApp. Mateus, como a motorista Ana, mostra Minhas viagens com a recorrência e a Helena entre os passageiros, e anuncia uma viagem com a calculadora e a mensagem para o grupo.
 
-**11. Validação do MVP (Thales).** “Testamos com 5 estudantes no campus em 10/11. Por falta de tempo, só o primeiro teste foi anotado na ficha. Nele, a pessoa concluiu a reserva sozinha, mas levou 8 minutos, porque ficou em dúvida se buscava a cidade dela ou Guapé, e disse que, para ela, o grupo ainda é melhor. Aprendemos duas coisas: a busca precisa deixar mais claro o que é origem e destino, e a próxima rodada precisa de registro na hora.” Se lembrar de algo dos outros 4 testes, diga como lembrança, sem números.
+**11. Validação do MVP (Thales).** “Testamos com 5 estudantes no campus em 10/11: três passageiros e dois motoristas, e todos concluíram sem ajuda. A primeira passageira levou 8 minutos, porque ficou em dúvida se buscava a cidade dela ou Guapé, e disse que, com a taxa, voltaria para o grupo. Os outros foram bem mais rápidos, entre 50 segundos e 1 minuto e 40. Dos três passageiros, dois aceitariam a taxa. Um motorista travou na vírgula do preço e pediu o carro salvo no perfil, e isso já entrou no app.”
 
 **12. Modelo de negócio (Gabriel).** “Buscar e anunciar são grátis. O passageiro paga uma taxa de 10% do valor da vaga, com mínimo de R$ 2,00: numa vaga de R$ 35, são R$ 3,50. A taxa é somada, nunca sai da parte do motorista, e volta se ele cancelar. Quem paga é o passageiro porque o motorista é o lado mais difícil de conseguir.”
 
@@ -65,9 +65,9 @@ Por pessoa, a apresentação fica dividida entre os cinco: Mateus 3 min, Carlos 
 
 **14. Viabilidade técnica e operacional (Mateus).** “O software está no ar, com testes automáticos antes de cada publicação. A operação é autoatendimento: motorista e passageiro combinam pelo WhatsApp e o Pix vai direto, sem a empresa guardar dinheiro. E seguimos a LGPD: WhatsApp e Pix só aparecem para quem reservou.”
 
-**15. Formalização simulada (Thales).** “Seria uma sociedade limitada, com o CNAE 6319-4/00, de portais e serviços de informação na internet, que não pode ser MEI, no Simples Nacional, Anexo III, com 6% sobre a receita.” Completar com o contrato social e o acordo de fundadores (#47).
+**15. Formalização simulada (Thales).** “Seria uma sociedade limitada, com o CNAE 6319-4/00, de portais e serviços de informação na internet, que não pode ser MEI, no Simples Nacional, Anexo III, com 6% sobre a receita. Nós cinco somos sócios com 20% cada, num capital simulado de 20 mil reais. O Mateus e o Maike administram, e o acordo de fundadores prevê vesting: três quartos das quotas de cada um só ficam com a pessoa ao longo de três anos, para quem sair cedo não levar a parte inteira.”
 
-**16. Marca, software e dados (Thales).** “Pesquisamos no INPI e não há registro de ‘De volta à minha terra’, o que não garante o registro, mas mostra o caminho. O código está no GitHub, e os documentos de privacidade estão prontos.”
+**16. Marca, software e dados (Thales).** “Pesquisamos no INPI e não há registro de ‘De volta à minha terra’, o que não garante o registro, mas mostra o caminho. O código pertence à empresa, como diz o contrato social, e o repositório é público, mas sem licença aberta: dá para ler o código, não para usar. E, pela lei do software, ele já é protegido sem registro. E os documentos de privacidade estão prontos.”
 
 **17. Primeiros clientes (Maike).** “Começamos por uma rota só, Lavras–Guapé, a mais citada nas entrevistas. Primeiro os motoristas, convidando quem já oferece carona nos grupos; depois a divulgação em grupos por cidade, DCE, centros acadêmicos e repúblicas.”
 
@@ -78,6 +78,7 @@ Por pessoa, a apresentação fica dividida entre os cinco: Mateus 3 min, Carlos 
 ## Antes de publicar o vídeo
 
 - [ ] Rodar `deploy/demonstracao/semear.sh` antes da gravação e `deploy/demonstracao/apagar.sh` logo depois.
-- [ ] Preencher o quadro amarelo do slide de validação ou apagá-lo, e os campos entre colchetes dos slides de formalização (#47) e de marca e software (#48).
+- [x] Preencher os campos entre colchetes dos slides de formalização (#47) e de marca e software (#48).
+- [x] Preencher o slide de validação com os testes 2 a 5 da Entrega 4.
 - [ ] Conferir que todos aparecem de forma identificável.
 - [ ] Publicar no YouTube como público ou não listado e pôr o link no README.

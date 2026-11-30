@@ -344,6 +344,43 @@ class ViagemControllerTest : TesteDeApi() {
     }
 
     @Test
+    fun `anuncio grava politica de ponto combinavel e veiculo, salva no perfil e recusa placa invalida`() {
+        val sessao = entrarComo(email = "ana@email.com", chavePix = "ana-pix-ficticia")
+
+        anunciar(
+            sessao,
+            anuncio(
+                pontoDeEncontroFixo = false,
+                veiculoModelo = "Fiat Argo 1.0",
+                veiculoCor = "Prata",
+                veiculoPlaca = "abc-1d23",
+                salvarVeiculoNoPerfil = true,
+            ),
+        ).andExpect {
+            status { isCreated() }
+            jsonPath("$.pontoDeEncontroFixo") { value(false) }
+            jsonPath("$.tipoConfirmacao") { value("IMEDIATA") }
+            jsonPath("$.veiculoModelo") { value("Fiat Argo 1.0") }
+            jsonPath("$.veiculoCor") { value("Prata") }
+            jsonPath("$.veiculoPlaca") { value("ABC1D23") }
+            jsonPath("$.motorista.tempoMedioRespostaMinutos") { value(null) }
+        }
+
+        mockMvc.get("/api/usuarios/eu") { cookie(sessao) }.andExpect {
+            status { isOk() }
+            jsonPath("$.veiculoModelo") { value("Fiat Argo 1.0") }
+            jsonPath("$.veiculoCor") { value("Prata") }
+            jsonPath("$.veiculoPlaca") { value("ABC1D23") }
+        }
+
+        anunciar(sessao, anuncio(veiculoPlaca = "1234")).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.codigo") { value("DADOS_INVALIDOS") }
+            jsonPath("$.campos.veiculoPlaca") { exists() }
+        }
+    }
+
+    @Test
     fun `viagem inexistente devolve 404`() {
         mockMvc.get("/api/viagens/999").andExpect {
             status { isNotFound() }
@@ -390,6 +427,11 @@ class ViagemControllerTest : TesteDeApi() {
         temDivisaoDeCustos: Boolean = true,
         precoCentavos: Int? = 2500,
         pontoDeEncontro: String? = "Portaria da UFLA",
+        pontoDeEncontroFixo: Boolean = true,
+        veiculoModelo: String? = null,
+        veiculoCor: String? = null,
+        veiculoPlaca: String? = null,
+        salvarVeiculoNoPerfil: Boolean = false,
     ): String =
         """
         {
@@ -400,7 +442,12 @@ class ViagemControllerTest : TesteDeApi() {
           "vagasTotal": $vagasTotal,
           "temDivisaoDeCustos": $temDivisaoDeCustos,
           "precoCentavos": $precoCentavos,
-          "pontoDeEncontro": ${pontoDeEncontro?.let { "\"$it\"" }}
+          "pontoDeEncontro": ${pontoDeEncontro?.let { "\"$it\"" }},
+          "pontoDeEncontroFixo": $pontoDeEncontroFixo,
+          "veiculoModelo": ${veiculoModelo?.let { "\"$it\"" }},
+          "veiculoCor": ${veiculoCor?.let { "\"$it\"" }},
+          "veiculoPlaca": ${veiculoPlaca?.let { "\"$it\"" }},
+          "salvarVeiculoNoPerfil": $salvarVeiculoNoPerfil
         }
         """.trimIndent()
 

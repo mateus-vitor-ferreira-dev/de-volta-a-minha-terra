@@ -182,6 +182,38 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
     }
 
     @Test
+    fun `traz politica do ponto de encontro, tipo de confirmacao e tempo de resposta do motorista`() {
+        val motoristaExperiente = inserirMotorista("Carlos Silva", "carlos@email.com")
+        // Duas viagens passadas não canceladas habilitam o indicador de SLA de resposta
+        inserirViagem("2026-09-20T20:00:00Z", motoristaId = motoristaExperiente)
+        inserirViagem("2026-09-25T20:00:00Z", motoristaId = motoristaExperiente)
+
+        inserirViagem(
+            "2026-10-16T19:00:00Z",
+            pontoDeEncontro = "Portaria principal da UFLA",
+            pontoDeEncontroFixo = false,
+            motoristaId = motoristaId,
+        )
+        inserirViagem(
+            "2026-10-16T20:00:00Z",
+            pontoDeEncontro = "Posto da saída",
+            pontoDeEncontroFixo = true,
+            motoristaId = motoristaExperiente,
+        )
+
+        buscar(data = "2026-10-16").andExpect {
+            status { isOk() }
+            jsonPath("$.noDia.length()") { value(2) }
+            jsonPath("$.noDia[0].pontoDeEncontroFixo") { value(false) }
+            jsonPath("$.noDia[0].tipoConfirmacao") { value("IMEDIATA") }
+            jsonPath("$.noDia[0].tempoMedioRespostaMinutos") { value(null) }
+            jsonPath("$.noDia[1].pontoDeEncontroFixo") { value(true) }
+            jsonPath("$.noDia[1].tipoConfirmacao") { value("IMEDIATA") }
+            jsonPath("$.noDia[1].tempoMedioRespostaMinutos") { value(15) }
+        }
+    }
+
+    @Test
     fun `filtro de faculdade mostra somente motoristas verificados no mesmo dominio`() {
         val sessaoPassageiro = cadastrar(email = "passageira@email.com").cookieDeSessao()
         val passageiroId =
@@ -260,6 +292,51 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
             }.andExpect {
                 status { isForbidden() }
                 jsonPath("$.codigo") { value("FACULDADE_NAO_VERIFICADA") }
+            }
+    }
+
+    @Test
+    fun `filtro de faculdade sem sessao devolve 401`() {
+        mockMvc
+            .get("/api/viagens") {
+                param("origem", "$LAVRAS")
+                param("destino", "$GUAPE")
+                param("data", "2026-10-16")
+                param("soDaMinhaFaculdade", "true")
+            }.andExpect {
+                status { isUnauthorized() }
+                jsonPath("$.codigo") { value("NAO_AUTENTICADO") }
+            }
+    }
+
+    @Test
+    fun `filtro de faculdade oculta motorista sem selo e inclui subdominio da mesma faculdade`() {
+        val sessao = cadastrar(email = "passageira@email.com").cookieDeSessao()
+        val passageiroId =
+            jdbcTemplate.queryForObject(
+                "select id from usuarios where email = 'passageira@email.com'",
+                Long::class.java,
+            )!!
+        val faculdadeUfla = faculdadeId("ufla.br")
+        inserirVerificacao(passageiroId, "passageira@ufla.br", "ufla.br", faculdadeUfla, "h")
+
+        val motoristaSubdominio = inserirMotorista("Carla Lima", "carla@email.com")
+        inserirVerificacao(motoristaSubdominio, "carla@estudante.ufla.br", "estudante.ufla.br", faculdadeUfla, "i")
+        // motoristaId (Ana) não tem verificação universitária
+        inserirViagem("2026-10-16T19:00:00Z", motoristaId = motoristaId)
+        val viagemMesmaFaculdade = inserirViagem("2026-10-16T20:00:00Z", motoristaId = motoristaSubdominio)
+
+        mockMvc
+            .get("/api/viagens") {
+                cookie(sessao)
+                param("origem", "$LAVRAS")
+                param("destino", "$GUAPE")
+                param("data", "2026-10-16")
+                param("soDaMinhaFaculdade", "true")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.noDia.length()") { value(1) }
+                jsonPath("$.noDia[0].id") { value(viagemMesmaFaculdade) }
             }
     }
 
@@ -353,13 +430,15 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
         vagasTotal: Int = 3,
         precoCentavos: Int = 2500,
         pontoDeEncontro: String? = null,
+        pontoDeEncontroFixo: Boolean = true,
         motoristaId: Long = this.motoristaId,
     ): Long =
         jdbcTemplate.queryForObject(
             """
             insert into viagens (motorista_id, origem_cidade_id, destino_cidade_id, partida_em, vagas_total,
-                                 tem_divisao_de_custos, preco_centavos, status, ponto_de_encontro)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                 tem_divisao_de_custos, preco_centavos, status, ponto_de_encontro,
+                                 ponto_de_encontro_fixo)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             returning id
             """.trimIndent(),
             Long::class.java,
@@ -372,6 +451,7 @@ class BuscaDeViagensControllerTest : TesteDeApi() {
             precoCentavos,
             status,
             pontoDeEncontro,
+            pontoDeEncontroFixo,
         )!!
 
     private fun faculdadeId(dominio: String): Long =

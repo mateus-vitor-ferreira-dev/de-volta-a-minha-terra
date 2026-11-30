@@ -10,8 +10,10 @@ services:
       DATABASE_USERNAME: postgres
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?defina DATABASE_PASSWORD no deploy/.env}
       URL_PUBLICA: https://${DOMINIO:?defina DOMINIO no deploy/.env}
-      # E-mails: sem estas variáveis o app funciona, mas não envia nada (deploy/README.md)
+      # E-mails: sem remetente/provedor o app usa o enviador falso (deploy/README.md)
+      EMAIL_MODO: ${EMAIL_MODO:-auto}
       EMAIL_REMETENTE: ${EMAIL_REMETENTE:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
       SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
       SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
       SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}

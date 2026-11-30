@@ -3,13 +3,15 @@ import type { SeloUniversitario } from '../api'
 
 defineProps<{
   selo: SeloUniversitario | null
+  /** Exibe estado neutro explícito quando o perfil não possui verificação universitária */
+  mostrarNaoVerificado?: boolean
 }>()
 </script>
 
 <template>
   <span
     v-if="selo"
-    class="inline-flex w-fit items-center gap-1 rounded-full bg-placa/10 px-2.5 py-1 text-[0.8125rem] font-bold text-placa-texto"
+    class="inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border border-placa-texto/40 bg-placa/15 px-2.5 py-0.5 text-[0.8125rem] leading-snug font-extrabold text-placa-texto"
     :aria-label="`Estudante verificado: ${selo.faculdadeNome}`"
     title="E-mail universitário confirmado"
   >
@@ -20,6 +22,12 @@ defineProps<{
         clip-rule="evenodd"
       />
     </svg>
-    Estudante · {{ selo.faculdadeNome }}
+    <span class="min-w-0 break-words">Estudante · {{ selo.faculdadeNome }}</span>
+  </span>
+  <span
+    v-else-if="mostrarNaoVerificado"
+    class="inline-flex w-fit items-center rounded-full border border-linha bg-neblina px-2.5 py-0.5 text-[0.8125rem] leading-snug font-semibold text-apoio"
+  >
+    Sem selo universitário
   </span>
 </template>

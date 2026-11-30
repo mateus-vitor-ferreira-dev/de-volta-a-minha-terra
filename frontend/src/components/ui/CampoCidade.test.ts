@@ -121,4 +121,15 @@ describe('CampoCidade', () => {
     expect(campo.text()).toContain('Nenhuma cidade encontrada')
     expect(campo.get('input').attributes('aria-expanded')).toBe('false')
   })
+
+  it('Esc fecha a lista de sugestões', async () => {
+    const campo = montar()
+    await digitar(campo, 'lav')
+    const input = campo.get('input')
+    expect(input.attributes('aria-expanded')).toBe('true')
+
+    await input.trigger('keydown', { key: 'Escape' })
+
+    expect(input.attributes('aria-expanded')).toBe('false')
+  })
 })

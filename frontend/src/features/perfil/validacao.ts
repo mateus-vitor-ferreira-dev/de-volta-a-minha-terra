@@ -7,6 +7,24 @@ export const NOME_MAXIMO = 120
 export const CURSO_MAXIMO = 120
 export const CHAVE_PIX_MAXIMO = 140
 export const FOTO_URL_MAXIMO = 500
+export const VEICULO_MODELO_MAXIMO = 80
+export const VEICULO_COR_MAXIMO = 40
+export const VEICULO_PLACA_MAXIMO = 10
+
+/** Normaliza placa brasileira removendo espaços/hífens e convertendo para maiúsculas. */
+export function normalizarPlaca(texto: string): string {
+  return texto.toUpperCase().replace(/[\s-]/g, '')
+}
+
+/** Opcional. Aceita padrão antigo (ABC-1234) ou Mercosul (ABC1D23). */
+export function validarPlaca(placa: string): string | undefined {
+  const limpa = normalizarPlaca(placa)
+  if (!limpa) return undefined
+  if (!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(limpa)) {
+    return 'Informe uma placa válida, como ABC1D23 ou ABC-1234'
+  }
+  return undefined
+}
 
 export function validarNome(nome: string): string | undefined {
   return nome.trim() ? undefined : 'Informe o seu nome'

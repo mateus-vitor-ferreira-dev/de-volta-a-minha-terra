@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { validarFotoUrl, validarNome, validarWhatsapp } from './validacao'
+import {
+  normalizarPlaca,
+  validarFotoUrl,
+  validarNome,
+  validarPlaca,
+  validarWhatsapp,
+} from './validacao'
 
 describe('validação do perfil', () => {
   it('exige o nome', () => {
@@ -24,5 +30,13 @@ describe('validação do perfil', () => {
     expect(validarFotoUrl('')).toBeUndefined()
     expect(validarFotoUrl('https://exemplo.com/ana.jpg')).toBeUndefined()
     expect(validarFotoUrl('javascript:alert(1)')).toBeDefined()
+  })
+
+  it('normaliza e valida placa brasileira antiga e Mercosul', () => {
+    expect(normalizarPlaca('abc-1d23')).toBe('ABC1D23')
+    expect(validarPlaca('')).toBeUndefined()
+    expect(validarPlaca('abc-1d23')).toBeUndefined()
+    expect(validarPlaca('ABC-1234')).toBeUndefined()
+    expect(validarPlaca('12345')).toBeDefined()
   })
 })

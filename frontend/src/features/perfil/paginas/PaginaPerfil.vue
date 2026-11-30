@@ -29,10 +29,15 @@ import {
   CURSO_MAXIMO,
   FOTO_URL_MAXIMO,
   NOME_MAXIMO,
+  normalizarPlaca,
   validarConsumo,
   validarFotoUrl,
   validarNome,
+  validarPlaca,
   validarWhatsapp,
+  VEICULO_COR_MAXIMO,
+  VEICULO_MODELO_MAXIMO,
+  VEICULO_PLACA_MAXIMO,
 } from '../validacao'
 
 /** Meu perfil (RF02): nome, foto, WhatsApp, curso, cidade natal e, para quem dá carona, a chave Pix. */
@@ -45,6 +50,9 @@ type Campo =
   | 'cidadeEstudo'
   | 'chavePix'
   | 'consumoKmPorLitro'
+  | 'veiculoModelo'
+  | 'veiculoCor'
+  | 'veiculoPlaca'
 
 const sessao = useSessao()
 const router = useRouter()
@@ -61,6 +69,9 @@ const formulario = reactive({
   chavePix: '',
   /** Como a pessoa digitou, com vírgula: "12,5" */
   consumo: '',
+  veiculoModelo: '',
+  veiculoCor: '',
+  veiculoPlaca: '',
 })
 const errosDosCampos = reactive<Partial<Record<Campo, string>>>({})
 const situacao = ref<'carregando' | 'falha' | 'pronto'>('carregando')
@@ -132,6 +143,9 @@ function preencher(perfil: Perfil) {
   formulario.chavePix = mascararChavePix(formulario.tipoChavePix, chave)
   formulario.consumo =
     perfil.consumoKmPorLitro === null ? '' : String(perfil.consumoKmPorLitro).replace('.', ',')
+  formulario.veiculoModelo = perfil.veiculoModelo ?? ''
+  formulario.veiculoCor = perfil.veiculoCor ?? ''
+  formulario.veiculoPlaca = perfil.veiculoPlaca ?? ''
 }
 
 async function irParaEntrar() {
@@ -160,6 +174,9 @@ function validar(): boolean {
   errosDosCampos.cidadeEstudo = undefined
   errosDosCampos.chavePix = validarChavePix(formulario.tipoChavePix, formulario.chavePix)
   errosDosCampos.consumoKmPorLitro = validarConsumo(formulario.consumo)
+  errosDosCampos.veiculoModelo = undefined
+  errosDosCampos.veiculoCor = undefined
+  errosDosCampos.veiculoPlaca = validarPlaca(formulario.veiculoPlaca)
   return Object.values(errosDosCampos).every((erro) => !erro)
 }
 
@@ -195,6 +212,9 @@ async function salvar() {
       chavePix: formulario.chavePix.trim(),
       tipoChavePix: formulario.chavePix.trim() ? formulario.tipoChavePix || null : null,
       consumoKmPorLitro: lerConsumo(formulario.consumo) ?? null,
+      veiculoModelo: formulario.veiculoModelo.trim(),
+      veiculoCor: formulario.veiculoCor.trim(),
+      veiculoPlaca: normalizarPlaca(formulario.veiculoPlaca),
     })
     preencher(perfil)
     if (sessao.usuario) sessao.usuario = { ...sessao.usuario, nome: perfil.nome }
@@ -211,6 +231,9 @@ async function salvar() {
       errosDosCampos.curso = erro.campos.curso
       errosDosCampos.chavePix = erro.campos.chavePix ?? erro.campos.tipoChavePix
       errosDosCampos.consumoKmPorLitro = erro.campos.consumoKmPorLitro
+      errosDosCampos.veiculoModelo = erro.campos.veiculoModelo
+      errosDosCampos.veiculoCor = erro.campos.veiculoCor
+      errosDosCampos.veiculoPlaca = erro.campos.veiculoPlaca
       errosDosCampos.cidadeEstudo = erro.campos.cidadeEstudoId
       await focarPrimeiroErro()
     } else if (erro.codigo === 'CIDADE_NAO_ENCONTRADA') {
@@ -376,6 +399,35 @@ async function salvar() {
             autocomplete="off"
             maxlength="4"
           />
+          <CampoTexto
+            v-model="formulario.veiculoModelo"
+            rotulo="Modelo do veículo (opcional)"
+            :erro="errosDosCampos.veiculoModelo"
+            dica="Salvo como veículo padrão para preencher automaticamente ao anunciar uma carona."
+            name="veiculoModelo"
+            placeholder="Ex.: Fiat Argo 1.0"
+            :maxlength="VEICULO_MODELO_MAXIMO"
+          />
+          <div class="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 min-[360px]:gap-3">
+            <CampoTexto
+              v-model="formulario.veiculoCor"
+              rotulo="Cor (opcional)"
+              :erro="errosDosCampos.veiculoCor"
+              name="veiculoCor"
+              placeholder="Ex.: Prata"
+              :maxlength="VEICULO_COR_MAXIMO"
+            />
+            <CampoTexto
+              v-model="formulario.veiculoPlaca"
+              rotulo="Placa (opcional)"
+              :erro="errosDosCampos.veiculoPlaca"
+              name="veiculoPlaca"
+              placeholder="Ex.: ABC1D23"
+              autocapitalize="characters"
+              spellcheck="false"
+              :maxlength="VEICULO_PLACA_MAXIMO"
+            />
+          </div>
         </fieldset>
 
         <p class="text-[0.9375rem] text-apoio">

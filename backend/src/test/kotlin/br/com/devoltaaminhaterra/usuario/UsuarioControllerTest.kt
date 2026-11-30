@@ -250,8 +250,8 @@ class UsuarioControllerTest : TesteDeApi() {
         atualizarPerfil(sessao, """{"chavePix":"11.222.333/0001-81","tipoChavePix":"CNPJ"}""").andExpect {
             jsonPath("$.chavePix") { value("11222333000181") }
         }
-        atualizarPerfil(sessao, """{"chavePix":"(35) 99746-0058","tipoChavePix":"TELEFONE"}""").andExpect {
-            jsonPath("$.chavePix") { value("+5535997460058") }
+        atualizarPerfil(sessao, """{"chavePix":"(35) 99999-1234","tipoChavePix":"TELEFONE"}""").andExpect {
+            jsonPath("$.chavePix") { value("+5535999991234") }
         }
         atualizarPerfil(
             sessao,
@@ -289,6 +289,39 @@ class UsuarioControllerTest : TesteDeApi() {
             status { isOk() }
             jsonPath("$.cidadeNatal.id") { value(PERDOES) }
             jsonPath("$.cidadeEstudo.id") { value(PERDOES) }
+        }
+    }
+
+    @Test
+    fun `edicao do perfil grava veiculo padrao com placa normalizada e recusa placa invalida`() {
+        val sessao = cadastrar().cookieDeSessao()
+
+        atualizarPerfil(
+            sessao,
+            """{"veiculoModelo":"  Fiat Argo 1.0 ","veiculoCor":" Prata ","veiculoPlaca":"abc-1d23"}""",
+        ).andExpect {
+            status { isOk() }
+            jsonPath("$.veiculoModelo") { value("Fiat Argo 1.0") }
+            jsonPath("$.veiculoCor") { value("Prata") }
+            jsonPath("$.veiculoPlaca") { value("ABC1D23") }
+        }
+
+        mockMvc.get("/api/usuarios/eu") { cookie(sessao) }.andExpect {
+            status { isOk() }
+            jsonPath("$.veiculoModelo") { value("Fiat Argo 1.0") }
+            jsonPath("$.veiculoCor") { value("Prata") }
+            jsonPath("$.veiculoPlaca") { value("ABC1D23") }
+        }
+
+        atualizarPerfil(sessao, """{"veiculoPlaca":"12345"}""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.codigo") { value("DADOS_INVALIDOS") }
+            jsonPath("$.campos.veiculoPlaca") { exists() }
+        }
+
+        atualizarPerfil(sessao, """{"veiculoPlaca":""}""").andExpect {
+            status { isOk() }
+            jsonPath("$.veiculoPlaca") { value(null) }
         }
     }
 

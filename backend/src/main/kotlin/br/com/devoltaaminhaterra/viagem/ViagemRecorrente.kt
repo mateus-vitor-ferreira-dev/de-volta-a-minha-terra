@@ -34,6 +34,10 @@ class ViagemRecorrente(
     var pontoDeEncontro: String,
     var criadoEm: Instant,
     var atualizadoEm: Instant,
+    var pontoDeEncontroFixo: Boolean = true,
+    var veiculoModelo: String? = null,
+    var veiculoCor: String? = null,
+    var veiculoPlaca: String? = null,
 ) {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
