@@ -2,6 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { ErroDaApi } from '@/lib/api'
+
 import { buscarViagens, type ResultadoDaBusca, type ViagemEncontrada } from '../busca'
 import PaginaResultadosDaBusca from './PaginaResultadosDaBusca.vue'
 
@@ -133,5 +135,107 @@ describe('PaginaResultadosDaBusca', () => {
     expect(buscarViagensFalso).not.toHaveBeenCalled()
     expect(pagina.get('[role="alert"]').text()).toContain('incompleto')
     expect(pagina.text()).toContain('Fazer nova busca')
+  })
+
+  it('mostra o filtro ativo quando a busca é só da mesma faculdade', async () => {
+    buscarViagensFalso.mockResolvedValue(
+      resultado({
+        soDaMinhaFaculdade: true,
+        noDia: [viagem(9, '2026-10-16T20:00:00Z')],
+      }),
+    )
+
+    const pagina = await montar(
+      '?origem=3138203&destino=3128105&data=2026-10-16&soDaMinhaFaculdade=true',
+    )
+
+    expect(buscarViagensFalso).toHaveBeenCalledWith({
+      origem: 3138203,
+      destino: 3128105,
+      data: '2026-10-16',
+      soDaMinhaFaculdade: true,
+    })
+    expect(pagina.text()).toContain('Só da minha faculdade')
+    expect(pagina.text()).toContain('Ver viagens de todas as faculdades')
+  })
+
+  it('sem viagem da mesma faculdade, permite remover o filtro direto nos resultados', async () => {
+    buscarViagensFalso
+      .mockResolvedValueOnce(resultado({ soDaMinhaFaculdade: true }))
+      .mockResolvedValueOnce(resultado({ noDia: [viagem(10, '2026-10-16T20:00:00Z')] }))
+
+    const pagina = await montar(
+      '?origem=3138203&destino=3128105&data=2026-10-16&soDaMinhaFaculdade=true',
+    )
+
+    expect(pagina.text()).toContain('Nenhuma viagem da sua faculdade')
+    await pagina
+      .findAll('button')
+      .find((b) => b.text().includes('Ver viagens de todas as faculdades'))!
+      .trigger('click')
+    await flushPromises()
+
+    expect(buscarViagensFalso).toHaveBeenLastCalledWith({
+      origem: 3138203,
+      destino: 3128105,
+      data: '2026-10-16',
+    })
+    expect(pagina.findAll('li')).toHaveLength(1)
+  })
+
+  it('quando usuário sem selo abre link filtrado, avisa e permite buscar sem o filtro', async () => {
+    buscarViagensFalso
+      .mockRejectedValueOnce(
+        new ErroDaApi(403, 'FACULDADE_NAO_VERIFICADA', 'Confirme seu e-mail universitário'),
+      )
+      .mockResolvedValueOnce(resultado({ noDia: [viagem(11, '2026-10-16T20:00:00Z')] }))
+
+    const pagina = await montar(
+      '?origem=3138203&destino=3128105&data=2026-10-16&soDaMinhaFaculdade=true',
+    )
+
+    expect(pagina.get('[role="alert"]').text()).toContain('e-mail universitário')
+    await pagina
+      .findAll('button')
+      .find((b) => b.text().includes('Ver viagens de todas as faculdades'))!
+      .trigger('click')
+    await flushPromises()
+
+    expect(buscarViagensFalso).toHaveBeenLastCalledWith({
+      origem: 3138203,
+      destino: 3128105,
+      data: '2026-10-16',
+    })
+    expect(pagina.findAll('li')).toHaveLength(1)
+  })
+
+  it('mostra política do ponto, estado sem selo, tipo de confirmação e SLA nos cartões', async () => {
+    buscarViagensFalso.mockResolvedValue(
+      resultado({
+        noDia: [
+          viagem(12, '2026-10-16T20:00:00Z', {
+            pontoDeEncontroFixo: true,
+            tipoConfirmacao: 'IMEDIATA',
+            tempoMedioRespostaMinutos: null,
+          }),
+          viagem(13, '2026-10-16T21:00:00Z', {
+            pontoDeEncontroFixo: false,
+            tipoConfirmacao: 'IMEDIATA',
+            tempoMedioRespostaMinutos: 15,
+          }),
+        ],
+      }),
+    )
+
+    const pagina = await montar()
+    const cartoes = pagina.findAll('li')
+
+    expect(cartoes[0]?.text()).toContain('Ponto fixo')
+    expect(cartoes[0]?.text()).toContain('Sem selo universitário')
+    expect(cartoes[0]?.text()).toContain('Reserva imediata')
+    expect(cartoes[0]?.text()).toContain('Novo motorista')
+
+    expect(cartoes[1]?.text()).toContain('Combinável com o motorista')
+    expect(cartoes[1]?.text()).toContain('Costuma responder em até 15 min')
   })
 })

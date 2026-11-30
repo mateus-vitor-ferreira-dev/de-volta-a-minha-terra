@@ -10,6 +10,27 @@ Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documento
 
 - Tarefa: [#46](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/46) (Responsável: Gabriel Luis Moreira Cantanhede · [@gabrlcant](https://github.com/gabrlcant))
 
+## Formalização empresarial simulada (itens 12 a 15 do pacote)
+
+| Documento | O que tem |
+|---|---|
+| [`dossie-de-formalizacao.pdf`](dossie-de-formalizacao.pdf) | Estrutura escolhida (Ltda) e por que não MEI, EI, SLU ou S.A.; quadro societário com 20% para cada sócio e capital simulado de R$ 20.000; pesquisa de CNAEs (principal 6319-4/00, secundários 6202-3/00, 6201-5/01 e 6209-1/00); fluxo de abertura pela REDESIM e pela JUCEMG |
+| [`contrato-social.pdf`](contrato-social.pdf) | Contrato social acadêmico simulado, com 13 cláusulas: sede, objeto, capital e fórmula de valor das quotas, administração (Mateus e Maike), cessão, saída e exclusão de sócio, propriedade intelectual e foro |
+| [`acordo-de-fundadores.pdf`](acordo-de-fundadores.pdf) | Acordo de fundadores simulado: dedicação, vesting de 36 meses com cliff de 12, good e bad leaver, tag along e drag along, governança das contas técnicas |
+
+- Tarefa: [#47](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/47) (Responsável: Thales Maia Mendonça Negrão · [@Thalesbjp](https://github.com/Thalesbjp))
+- RG, CPF, datas de nascimento e endereços dos sócios são fictícios.
+
+## Marca e propriedade intelectual (item 16 do pacote)
+
+| Documento | O que tem |
+|---|---|
+| [`marca-e-propriedade-intelectual.md`](marca-e-propriedade-intelectual.md) | Conclusão: marca livre no INPI na data da busca, titularidade do código pela empresa, repositório sem licença aberta, situação das licenças das dependências |
+| [`pesquisa-no-inpi.png`](pesquisa-no-inpi.png) | Print da busca no INPI em 06/11/2026, sem resultado para "De volta a minha terra" |
+| [`../../docs/Licenças das dependencias.md`](../../docs/Licenças%20das%20dependencias.md) | Levantamento das licenças das dependências npm |
+
+- Tarefa: [#48](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/48) (Responsável: Thales Maia Mendonça Negrão · [@Thalesbjp](https://github.com/Thalesbjp))
+
 ## Privacidade e LGPD (item 17 do pacote · seções 33 e 40 do relatório)
 
 | Documento | O que tem |
@@ -44,9 +65,9 @@ Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documento
 | Arquivo | O que tem |
 |---|---|
 | [`pitch/slides.pdf`](pitch/slides.pdf) | Os 19 slides do pitch, na ordem do Anexo D |
-| [`pitch/roteiro.md`](pitch/roteiro.md) | Quem fala cada parte, o tempo (cerca de 13 min 45 s, dividido entre os cinco) e um ponto de partida para cada fala |
+| [`pitch/roteiro.md`](pitch/roteiro.md) | Quem fala cada parte, o tempo (14 min 05 s, dividido entre os cinco) e um ponto de partida para cada fala |
 | [`pitch/slides.html`](pitch/slides.html) | Os mesmos slides numa página só, para abrir no navegador |
 | [`pitch/fontes/`](pitch/fontes/) | Os slides em HTML e CSS, com as falas nas notas (`<aside>`), e o script que gera o PDF (`python3 pitch/fontes/gerar-pdf.py`) |
 
 - Tarefa: [#52](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/52). Os dados mostrados na demonstração são fictícios e vêm de [`deploy/demonstracao/`](../../deploy/demonstracao/).
-- Antes de gravar, preencher os campos entre colchetes dos slides de validação, formalização (#47) e marca e software (#48), e gerar o PDF de novo.
+- Antes de gravar, o Thales preenche ou apaga o quadro amarelo do slide de validação, e o PDF é gerado de novo. Os slides de formalização e de marca já usam o contrato social e a conclusão de marca.

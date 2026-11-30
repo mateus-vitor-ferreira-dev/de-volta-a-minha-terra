@@ -32,8 +32,12 @@ app:
   url-publica: ${URL_PUBLICA:http://localhost:5173}
   email:
     envio-habilitado: ${EMAIL_ENVIO_HABILITADO:true}
-    # Sem remetente (de um domínio verificado no provedor), nada é enviado e a fila fica parada
+    # auto: usa SMTP se houver remetente + provedor (RESEND_API_KEY ou SPRING_MAIL_HOST); senão, enviador falso
+    # falso: só registra no log sem sair para a internet (padrão nos testes e em dev sem SMTP)
+    # smtp: exige remetente e provedor configurado
+    modo: ${EMAIL_MODO:auto}
     remetente: ${EMAIL_REMETENTE:}
+    resend-api-key: ${RESEND_API_KEY:}
     intervalo-ms: ${EMAIL_INTERVALO_MS:60000}
 
 server:

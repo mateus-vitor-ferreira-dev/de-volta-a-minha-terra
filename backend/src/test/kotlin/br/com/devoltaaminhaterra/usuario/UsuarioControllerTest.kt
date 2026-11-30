@@ -292,6 +292,39 @@ class UsuarioControllerTest : TesteDeApi() {
         }
     }
 
+    @Test
+    fun `edicao do perfil grava veiculo padrao com placa normalizada e recusa placa invalida`() {
+        val sessao = cadastrar().cookieDeSessao()
+
+        atualizarPerfil(
+            sessao,
+            """{"veiculoModelo":"  Fiat Argo 1.0 ","veiculoCor":" Prata ","veiculoPlaca":"abc-1d23"}""",
+        ).andExpect {
+            status { isOk() }
+            jsonPath("$.veiculoModelo") { value("Fiat Argo 1.0") }
+            jsonPath("$.veiculoCor") { value("Prata") }
+            jsonPath("$.veiculoPlaca") { value("ABC1D23") }
+        }
+
+        mockMvc.get("/api/usuarios/eu") { cookie(sessao) }.andExpect {
+            status { isOk() }
+            jsonPath("$.veiculoModelo") { value("Fiat Argo 1.0") }
+            jsonPath("$.veiculoCor") { value("Prata") }
+            jsonPath("$.veiculoPlaca") { value("ABC1D23") }
+        }
+
+        atualizarPerfil(sessao, """{"veiculoPlaca":"12345"}""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.codigo") { value("DADOS_INVALIDOS") }
+            jsonPath("$.campos.veiculoPlaca") { exists() }
+        }
+
+        atualizarPerfil(sessao, """{"veiculoPlaca":""}""").andExpect {
+            status { isOk() }
+            jsonPath("$.veiculoPlaca") { value(null) }
+        }
+    }
+
     private fun atualizarPerfil(
         sessao: Cookie,
         corpo: String,

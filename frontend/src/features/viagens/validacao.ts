@@ -1,3 +1,8 @@
+import {
+  validarPlaca,
+  VEICULO_COR_MAXIMO,
+  VEICULO_MODELO_MAXIMO,
+} from '@/features/perfil/validacao'
 import type { CidadeResumo } from '@/lib/cidades'
 import { reaisParaCentavos } from '@/lib/utils/moeda'
 
@@ -20,6 +25,11 @@ export interface FormularioDeViagem {
   /** Valor por passageiro como a pessoa digitou, em reais */
   valor: string
   pontoDeEncontro: string
+  pontoDeEncontroFixo?: boolean
+  veiculoModelo?: string
+  veiculoCor?: string
+  veiculoPlaca?: string
+  salvarVeiculoNoPerfil?: boolean
   frequencia?: FrequenciaFormulario
 }
 
@@ -32,6 +42,9 @@ export type CampoDaViagem =
   | 'pontoDeEncontro'
   | 'vagasTotal'
   | 'precoCentavos'
+  | 'veiculoModelo'
+  | 'veiculoCor'
+  | 'veiculoPlaca'
 
 export type ErrosDaViagem = Partial<Record<CampoDaViagem, string>>
 
@@ -69,5 +82,15 @@ export function validarAnuncio(formulario: FormularioDeViagem, hoje: string): Er
       erros.precoCentavos = 'O valor por passageiro pode ser no máximo R$ 1.000,00'
     }
   }
+
+  if ((formulario.veiculoModelo ?? '').trim().length > VEICULO_MODELO_MAXIMO) {
+    erros.veiculoModelo = `O modelo do veículo pode ter no máximo ${VEICULO_MODELO_MAXIMO} caracteres`
+  }
+  if ((formulario.veiculoCor ?? '').trim().length > VEICULO_COR_MAXIMO) {
+    erros.veiculoCor = `A cor do veículo pode ter no máximo ${VEICULO_COR_MAXIMO} caracteres`
+  }
+  const erroPlaca = validarPlaca(formulario.veiculoPlaca ?? '')
+  if (erroPlaca) erros.veiculoPlaca = erroPlaca
+
   return erros
 }

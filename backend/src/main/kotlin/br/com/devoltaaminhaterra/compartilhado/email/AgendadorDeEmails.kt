@@ -2,13 +2,9 @@ package br.com.devoltaaminhaterra.compartilhado.email
 
 import jakarta.mail.AuthenticationFailedException
 import jakarta.mail.MessagingException
-import jakarta.mail.internet.InternetAddress
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.mail.MailSendException
-import org.springframework.mail.javamail.JavaMailSender
-import org.springframework.mail.javamail.MimeMessageHelper
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionTemplate
@@ -17,21 +13,20 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Esvazia a fila de e-mails. Roda a cada minuto, envia até 20 por vez e, se o provedor falhar, tenta
- * de novo mais tarde: a falha nunca chega a quem gerou o evento.
+ * Esvazia a fila `emails_pendentes`. Roda a cada minuto, envia até 20 por vez e, se o provedor
+ * falhar, tenta de novo com espera crescente (1, 5, 15 e 60 minutos) até desistir na 5ª tentativa:
+ * a falha nunca derruba a requisição que gerou o evento.
  *
- * Sem SMTP configurado ou sem remetente, não envia nada e deixa a fila como está. E-mail que passou
- * de um dia na fila é descartado em vez de enviado, para ninguém receber de uma vez os avisos
- * acumulados no dia em que o envio for ligado.
+ * Em desenvolvimento e nos testes o [EnviadorDeEmail] é [EnviadorDeEmailFalso], que só registra o
+ * envio no log (sem o endereço do destinatário) e não faz chamadas de rede.
  */
 @Component
 class AgendadorDeEmails(
     private val emailPendenteRepository: EmailPendenteRepository,
-    private val javaMailSender: ObjectProvider<JavaMailSender>,
+    private val enviadorDeEmail: EnviadorDeEmail,
     private val transactionTemplate: TransactionTemplate,
     private val relogio: Clock,
     @Value("\${app.email.envio-habilitado:true}") private val envioHabilitado: Boolean,
-    @Value("\${app.email.remetente:}") private val remetente: String,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -40,20 +35,20 @@ class AgendadorDeEmails(
         initialDelayString = "\${app.email.intervalo-ms:60000}",
     )
     fun enviarPendentes() {
-        if (!envioHabilitado || remetente.isBlank()) return
-        val provedor = javaMailSender.getIfAvailable() ?: return
+        if (!envioHabilitado) return
         val agora = Instant.now(relogio)
 
         emailPendenteRepository
             .findTop20ByStatusAndProximaTentativaEmLessThanEqualOrderById(StatusEmail.PENDENTE, agora)
             .forEach { pendente ->
+                val id = pendente.id ?: return@forEach
                 transactionTemplate.executeWithoutResult {
-                    enviar(pendente.id!!, provedor, agora)
+                    enviar(id, agora)
                 }
             }
     }
 
-    /** Uma vez por hora: tira da tabela o que não vai mais ser enviado e já passou do prazo. */
+    /** Uma vez por hora: tira da tabela o que já foi encerrado (enviado, falhou ou descartado) há >7 dias. */
     @Scheduled(fixedDelay = 3_600_000, initialDelay = 60_000)
     fun apagarEncerrados() {
         val limite = Instant.now(relogio).minus(PRAZO_DOS_ENCERRADOS)
@@ -64,7 +59,6 @@ class AgendadorDeEmails(
 
     private fun enviar(
         id: Long,
-        provedor: JavaMailSender,
         agora: Instant,
     ) {
         val email = emailPendenteRepository.buscarParaEnvio(id) ?: return
@@ -77,43 +71,27 @@ class AgendadorDeEmails(
         }
 
         try {
-            val mensagem = provedor.createMimeMessage()
-            val helper = MimeMessageHelper(mensagem, true, "UTF-8")
-            helper.setFrom(enderecoDoRemetente(remetente))
-            helper.setTo(email.destinatario)
-            helper.setSubject(email.assunto)
-            helper.setText(email.corpoTexto, email.corpoHtml)
-            provedor.send(mensagem)
-
-            // Enviado, o corpo com Pix e WhatsApp não precisa mais ficar guardado
-            emailPendenteRepository.delete(email)
+            enviadorDeEmail.enviar(email)
+            // Marca enviado_em e limpa o corpo com Pix/WhatsApp/token (LGPD)
+            email.marcarComoEnviado(agora)
         } catch (excecao: Exception) {
             email.tentativas = (email.tentativas + 1).toShort()
-            // Só o tipo do erro: a mensagem do servidor SMTP costuma repetir o endereço do destinatário
-            email.ultimoErro = excecao.javaClass.name.take(TAMANHO_MAXIMO_DO_ERRO)
+            // Só o tipo e código SMTP: a mensagem crua do servidor costuma repetir o endereço do destinatário
+            email.ultimoErro = descreverFalha(excecao).take(TAMANHO_MAXIMO_DO_ERRO)
             email.atualizadoEm = agora
             if (email.tentativas >= MAXIMO_DE_TENTATIVAS) {
                 email.status = StatusEmail.FALHOU
             } else {
-                email.proximaTentativaEm = agora.plus(ATRASO_ENTRE_TENTATIVAS.multipliedBy(email.tentativas.toLong()))
+                val atraso = ATRASOS_DE_TENTATIVA[email.tentativas - 1]
+                email.proximaTentativaEm = agora.plus(atraso)
             }
             log.warn(
                 "Falha ao enviar o e-mail {} (tentativa {}): {}",
                 id,
                 email.tentativas,
-                descreverFalha(excecao),
+                email.ultimoErro,
             )
         }
-    }
-
-    /**
-     * `EMAIL_REMETENTE` vale como "avisos@x.com" ou como "Nome <avisos@x.com>". Sem nome, usa o do app.
-     * Mandar o texto inteiro como endereço faz o servidor SMTP recusar o remetente.
-     */
-    private fun enderecoDoRemetente(texto: String): InternetAddress {
-        val endereco = InternetAddress.parse(texto.trim(), true).single()
-        if (endereco.personal.isNullOrBlank()) endereco.setPersonal(NOME_DO_REMETENTE, "UTF-8")
-        return endereco
     }
 
     /**
@@ -142,8 +120,13 @@ class AgendadorDeEmails(
         val CODIGO_SMTP = Regex("^[2-5]\\d{2}(?=[ -])")
         const val MAXIMO_DE_TENTATIVAS: Short = 5
         const val TAMANHO_MAXIMO_DO_ERRO = 500
-        const val NOME_DO_REMETENTE = "De volta à minha terra"
-        val ATRASO_ENTRE_TENTATIVAS: Duration = Duration.ofMinutes(1)
+        val ATRASOS_DE_TENTATIVA: List<Duration> =
+            listOf(
+                Duration.ofMinutes(1),
+                Duration.ofMinutes(5),
+                Duration.ofMinutes(15),
+                Duration.ofMinutes(60),
+            )
         val VALIDADE_NA_FILA: Duration = Duration.ofHours(24)
         val PRAZO_DOS_ENCERRADOS: Duration = Duration.ofDays(7)
     }

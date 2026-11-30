@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { nextTick, onMounted, reactive, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import BotaoPrincipal from '@/components/ui/BotaoPrincipal.vue'
+import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 import CampoCidade from '@/components/ui/CampoCidade.vue'
 import CampoTexto from '@/components/ui/CampoTexto.vue'
 import { useSessao } from '@/features/autenticacao/composables/useSessao'
 import { buscarPerfil } from '@/features/perfil/api'
+import type { SeloUniversitario } from '@/features/verificacao/api'
 import { hojeNoFuso } from '@/lib/utils/data'
 
 import { atalhosDeData } from '../atalhos-de-data'
-
 import {
   paraQuery,
   ultimaBusca,
@@ -24,7 +25,6 @@ import {
   limparBuscasRecentes,
   type RotaBuscada,
 } from '../buscas-recentes'
-import CabecalhoDaTela from '@/components/ui/CabecalhoDaTela.vue'
 
 /**
  * Busca de carona por rota e data (wireframe 03, RF05). Pública: não exige login. Os atalhos de
@@ -35,9 +35,17 @@ const sessao = useSessao()
 const hoje = hojeNoFuso()
 const atalhos = atalhosDeData(hoje)
 const recentes = ref<RotaBuscada[]>(lerBuscasRecentes())
-const podeFiltrarPorFaculdade = ref(false)
+const seloUniversitario = ref<SeloUniversitario | null>(null)
 const erroAoVerificarPerfil = ref(false)
-const soDaMinhaFaculdade = ref(ultimaBusca.value?.soDaMinhaFaculdade ?? false)
+// Só pode ficar ativo depois de confirmar que o perfil logado possui selo universitário
+const soDaMinhaFaculdade = ref(false)
+
+const podeFiltrarPorFaculdade = computed(() =>
+  Boolean(sessao.usuario && seloUniversitario.value !== null),
+)
+const rotuloDaFaculdade = computed(
+  () => seloUniversitario.value?.faculdadeSigla || seloUniversitario.value?.faculdadeNome || '',
+)
 
 // "Mudar a busca" volta com a busca anterior; uma data que já passou vira hoje
 const formulario = reactive<FormularioDeBusca>({
@@ -48,20 +56,37 @@ const formulario = reactive<FormularioDeBusca>({
 const erros = reactive<ErrosDaBusca>({})
 
 const formularioEl = useTemplateRef<HTMLFormElement>('formularioEl')
+let numeroDaVerificacao = 0
+
+async function carregarVerificacaoDoPerfil() {
+  const numero = ++numeroDaVerificacao
+  erroAoVerificarPerfil.value = false
+  if (!sessao.usuario) {
+    seloUniversitario.value = null
+    soDaMinhaFaculdade.value = false
+    return
+  }
+  try {
+    const perfil = await buscarPerfil()
+    if (numero !== numeroDaVerificacao) return
+    seloUniversitario.value = perfil.verificacaoUniversitaria
+    soDaMinhaFaculdade.value =
+      perfil.verificacaoUniversitaria !== null && Boolean(ultimaBusca.value?.soDaMinhaFaculdade)
+  } catch {
+    if (numero !== numeroDaVerificacao) return
+    seloUniversitario.value = null
+    soDaMinhaFaculdade.value = false
+    erroAoVerificarPerfil.value = true
+  }
+}
+
+watch(() => sessao.usuario?.id ?? null, carregarVerificacaoDoPerfil, { immediate: true })
 
 onMounted(async () => {
   try {
     if (!sessao.verificada) await sessao.carregar()
-    if (sessao.usuario) {
-      const perfil = await buscarPerfil()
-      podeFiltrarPorFaculdade.value = perfil.verificacaoUniversitaria !== null
-      soDaMinhaFaculdade.value =
-        podeFiltrarPorFaculdade.value && (ultimaBusca.value?.soDaMinhaFaculdade ?? false)
-    }
   } catch {
-    erroAoVerificarPerfil.value = Boolean(sessao.usuario)
-  } finally {
-    if (!podeFiltrarPorFaculdade.value) soDaMinhaFaculdade.value = false
+    // Sem conexão na carga da sessão: segue como visitante sem ativar o filtro
   }
 })
 
@@ -99,9 +124,10 @@ async function buscar() {
     return
   }
 
+  const filtrarPorFaculdade = podeFiltrarPorFaculdade.value && soDaMinhaFaculdade.value
   ultimaBusca.value = {
     ...formulario,
-    soDaMinhaFaculdade: soDaMinhaFaculdade.value,
+    soDaMinhaFaculdade: filtrarPorFaculdade,
   }
   recentes.value = guardarBuscaRecente({ origem: formulario.origem, destino: formulario.destino })
   await router.push({
@@ -110,7 +136,7 @@ async function buscar() {
       origem: formulario.origem.id,
       destino: formulario.destino.id,
       data: formulario.data,
-      soDaMinhaFaculdade: soDaMinhaFaculdade.value,
+      soDaMinhaFaculdade: filtrarPorFaculdade,
     }),
   })
 }
@@ -218,7 +244,9 @@ async function buscar() {
           <span>
             <span class="block font-bold">Só da minha faculdade</span>
             <span class="text-apoio">
-              Mostrar viagens de estudantes verificados da mesma instituição.
+              Mostrar apenas viagens de motoristas verificados da mesma faculdade{{
+                rotuloDaFaculdade ? ` (${rotuloDaFaculdade})` : ''
+              }}.
             </span>
           </span>
         </label>

@@ -1,9 +1,13 @@
 package br.com.devoltaaminhaterra.compartilhado.email
 
 import br.com.devoltaaminhaterra.TesteDeApi
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import jakarta.mail.internet.InternetAddress
 import jakarta.mail.internet.MimeMessage
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.support.DefaultListableBeanFactory
 import org.springframework.mail.MailSendException
@@ -14,6 +18,8 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -24,26 +30,39 @@ class AgendadorDeEmailsTest : TesteDeApi() {
     @Autowired
     private lateinit var transactionTemplate: TransactionTemplate
 
+    @Autowired
+    private lateinit var enviadorInjetadoNosTestes: EnviadorDeEmail
+
     private val provedor = ProvedorFalso()
 
     @Test
-    fun `envia com o remetente configurado e tira o e-mail da fila`() {
+    fun `nos testes o bean ativo e o enviador falso e nada sai para a internet`() {
+        assertIs<EnviadorDeEmailFalso>(enviadorInjetadoNosTestes)
+    }
+
+    @Test
+    fun `envia via SMTP com o remetente configurado, marca enviado_em e limpa o corpo sensivel`() {
         enfileirar("bruno@email.com")
 
-        agendador().enviarPendentes()
+        agendadorSmtp().enviarPendentes()
 
         assertEquals(1, provedor.enviados.size)
         val enviado = provedor.enviados.single()
         assertEquals(InternetAddress("avisos@devolta.app", "De volta à minha terra"), enviado.from.single())
         assertEquals("bruno@email.com", enviado.allRecipients.single().toString())
-        assertEquals(0, emailPendenteRepository.count())
+
+        val registro = emailPendenteRepository.findAll().single()
+        assertEquals(StatusEmail.ENVIADO, registro.status)
+        assertEquals(relogio.instant(), registro.enviadoEm)
+        assertEquals("", registro.corpoHtml)
+        assertEquals("", registro.corpoTexto)
     }
 
     @Test
     fun `remetente com nome, como Nome mais endereco, vale como endereco e nome`() {
         enfileirar("bruno@email.com")
 
-        agendador(remetente = "Carona da UFLA <avisos@devolta.app>").enviarPendentes()
+        agendadorSmtp(remetente = "Carona da UFLA <avisos@devolta.app>").enviarPendentes()
 
         assertEquals(
             InternetAddress("avisos@devolta.app", "Carona da UFLA"),
@@ -55,106 +74,168 @@ class AgendadorDeEmailsTest : TesteDeApi() {
     }
 
     @Test
-    fun `falha do provedor deixa o e-mail na fila para tentar de novo, sem guardar a mensagem do servidor`() {
-        provedor.falhar = true
-        enfileirar("bruno@email.com")
+    fun `enviador falso marca enviado_em, registra no log sem o endereco e nao usa rede`() {
+        enfileirar("segredo@email.com")
 
-        agendador().enviarPendentes()
+        val logs =
+            capturarLogs(EnviadorDeEmailFalso::class.java, AgendadorDeEmails::class.java) {
+                agendador(EnviadorDeEmailFalso()).enviarPendentes()
+            }
 
-        val email = emailPendenteRepository.findAll().single()
-        assertEquals(StatusEmail.PENDENTE, email.status)
-        assertEquals(1, email.tentativas.toInt())
-        assertEquals(relogio.instant().plus(Duration.ofMinutes(1)), email.proximaTentativaEm)
-        assertFalse(email.ultimoErro.orEmpty().contains("bruno@email.com"))
+        val registro = emailPendenteRepository.findAll().single()
+        assertEquals(StatusEmail.ENVIADO, registro.status)
+        assertNotNull(registro.enviadoEm)
+        assertEquals("", registro.corpoHtml)
+        assertEquals("", registro.corpoTexto)
+        assertTrue(provedor.enviados.isEmpty())
+        assertTrue(logs.any { it.contains("enviado") })
+        assertTrue(logs.none { it.contains("segredo@email.com") })
     }
 
     @Test
-    fun `antes da hora da próxima tentativa, não tenta de novo`() {
-        provedor.falhar = true
-        enfileirar("bruno@email.com")
-        agendador().enviarPendentes()
-
-        relogio.avancar(Duration.ofSeconds(30))
-        agendador().enviarPendentes()
-
-        assertEquals(
-            1,
-            emailPendenteRepository
-                .findAll()
-                .single()
-                .tentativas
-                .toInt(),
-        )
-    }
-
-    @Test
-    fun `desiste depois de 5 tentativas`() {
+    fun `falha do provedor usa espera crescente de 1, 5, 15 e 60 minutos e nao vaza email nos logs`() {
         provedor.falhar = true
         enfileirar("bruno@email.com")
 
-        repeat(5) {
-            agendador().enviarPendentes()
-            relogio.avancar(Duration.ofMinutes(10))
-        }
-        agendador().enviarPendentes()
+        val logs =
+            capturarLogs(AgendadorDeEmails::class.java, EnviadorDeEmailSmtp::class.java) {
+                val esperasEsperadas = listOf(1L, 5L, 15L, 60L)
+                for ((indice, minutos) in esperasEsperadas.withIndex()) {
+                    val instanteDaTentativa = relogio.instant()
+                    agendadorSmtp().enviarPendentes()
 
-        val email = emailPendenteRepository.findAll().single()
-        assertEquals(StatusEmail.FALHOU, email.status)
-        assertEquals(5, email.tentativas.toInt())
+                    val email = emailPendenteRepository.findAll().single()
+                    assertEquals(StatusEmail.PENDENTE, email.status)
+                    assertEquals(indice + 1, email.tentativas.toInt())
+                    assertNull(email.enviadoEm)
+                    assertEquals(instanteDaTentativa.plus(Duration.ofMinutes(minutos)), email.proximaTentativaEm)
+                    assertFalse(email.ultimoErro.orEmpty().contains("bruno@email.com"))
+
+                    // Antes do prazo, o agendador não tenta novamente
+                    relogio.avancar(Duration.ofSeconds(30))
+                    agendadorSmtp().enviarPendentes()
+                    assertEquals(
+                        indice + 1,
+                        emailPendenteRepository
+                            .findAll()
+                            .single()
+                            .tentativas
+                            .toInt(),
+                    )
+
+                    // Avança até o momento da próxima tentativa
+                    relogio.avancar(Duration.ofMinutes(minutos))
+                }
+
+                // 5ª tentativa falha: desiste definitivamente
+                agendadorSmtp().enviarPendentes()
+                val final = emailPendenteRepository.findAll().single()
+                assertEquals(StatusEmail.FALHOU, final.status)
+                assertEquals(5, final.tentativas.toInt())
+                assertNull(final.enviadoEm)
+
+                // Execuções seguintes não tentam mais
+                relogio.avancar(Duration.ofHours(2))
+                agendadorSmtp().enviarPendentes()
+                assertEquals(
+                    5,
+                    emailPendenteRepository
+                        .findAll()
+                        .single()
+                        .tentativas
+                        .toInt(),
+                )
+            }
+
+        assertTrue(logs.isNotEmpty())
+        assertTrue(logs.none { it.contains("bruno@email.com") })
     }
 
     @Test
-    fun `e-mail com mais de um dia na fila é descartado em vez de enviado`() {
+    fun `e-mail com mais de um dia na fila e descartado em vez de enviado`() {
         enfileirar("bruno@email.com", criadoEm = relogio.instant().minus(Duration.ofHours(25)))
 
-        agendador().enviarPendentes()
+        agendadorSmtp().enviarPendentes()
 
         assertTrue(provedor.enviados.isEmpty())
         assertEquals(StatusEmail.DESCARTADO, emailPendenteRepository.findAll().single().status)
     }
 
     @Test
-    fun `sem remetente ou sem SMTP, não envia e deixa a fila como está`() {
+    fun `envio desabilitado deixa a fila intacta`() {
         enfileirar("bruno@email.com")
 
-        agendador(remetente = "").enviarPendentes()
-        agendador(comProvedor = false).enviarPendentes()
+        agendador(EnviadorDeEmailFalso(), envioHabilitado = false).enviarPendentes()
 
-        assertTrue(provedor.enviados.isEmpty())
         val email = emailPendenteRepository.findAll().single()
         assertEquals(StatusEmail.PENDENTE, email.status)
         assertEquals(0, email.tentativas.toInt())
+        assertNull(email.enviadoEm)
     }
 
     @Test
-    fun `falhados e descartados saem da tabela depois de 7 dias e os pendentes ficam`() {
+    fun `enviados, falhados e descartados saem da tabela depois de 7 dias e os pendentes ficam`() {
         val antigo = relogio.instant().minus(Duration.ofDays(8))
+        enfileirar("enviado@email.com", status = StatusEmail.ENVIADO, atualizadoEm = antigo)
         enfileirar("falhou@email.com", status = StatusEmail.FALHOU, atualizadoEm = antigo)
-        enfileirar("recente@email.com", status = StatusEmail.FALHOU)
+        enfileirar("recente@email.com", status = StatusEmail.ENVIADO)
         enfileirar("pendente@email.com", criadoEm = antigo, atualizadoEm = antigo)
 
-        agendador().apagarEncerrados()
+        agendadorSmtp().apagarEncerrados()
 
         val restantes = emailPendenteRepository.findAll().map { it.destinatario }.toSet()
         assertEquals(setOf("recente@email.com", "pendente@email.com"), restantes)
+        assertNull(emailPendenteRepository.findAll().find { it.destinatario == "enviado@email.com" })
         assertNull(emailPendenteRepository.findAll().find { it.destinatario == "falhou@email.com" })
     }
 
+    @Test
+    fun `configuracao escolhe enviador falso em dev e SMTP da Resend quando RESEND_API_KEY esta definida`() {
+        val config = EmailConfig()
+        val beansVazios = DefaultListableBeanFactory().getBeanProvider(JavaMailSender::class.java)
+
+        assertIs<EnviadorDeEmailFalso>(
+            config.enviadorDeEmail(beansVazios, modo = "auto", remetente = "", resendApiKey = ""),
+        )
+        assertIs<EnviadorDeEmailFalso>(
+            config.enviadorDeEmail(
+                beansVazios,
+                modo = "falso",
+                remetente = "avisos@devolta.app",
+                resendApiKey = "re_teste",
+            ),
+        )
+        assertIs<EnviadorDeEmailSmtp>(
+            config.enviadorDeEmail(
+                beansVazios,
+                modo = "auto",
+                remetente = "avisos@devolta.app",
+                resendApiKey = "re_teste",
+            ),
+        )
+
+        val senderResend = config.criarSenderResend("re_teste")
+        assertEquals("smtp.resend.com", senderResend.host)
+        assertEquals(587, senderResend.port)
+        assertEquals("resend", senderResend.username)
+        assertEquals("re_teste", senderResend.password)
+        assertEquals("true", senderResend.javaMailProperties["mail.smtp.starttls.required"])
+    }
+
+    private fun agendadorSmtp(remetente: String = "avisos@devolta.app"): AgendadorDeEmails =
+        agendador(EnviadorDeEmailSmtp(provedor, remetente))
+
     private fun agendador(
-        remetente: String = "avisos@devolta.app",
-        comProvedor: Boolean = true,
-    ): AgendadorDeEmails {
-        val beans = DefaultListableBeanFactory()
-        if (comProvedor) beans.registerSingleton("provedor", provedor)
-        return AgendadorDeEmails(
+        enviador: EnviadorDeEmail,
+        envioHabilitado: Boolean = true,
+    ): AgendadorDeEmails =
+        AgendadorDeEmails(
             emailPendenteRepository = emailPendenteRepository,
-            javaMailSender = beans.getBeanProvider(JavaMailSender::class.java),
+            enviadorDeEmail = enviador,
             transactionTemplate = transactionTemplate,
             relogio = relogio,
-            envioHabilitado = true,
-            remetente = remetente,
+            envioHabilitado = envioHabilitado,
         )
-    }
 
     private fun enfileirar(
         destinatario: String,
@@ -173,6 +254,30 @@ class AgendadorDeEmailsTest : TesteDeApi() {
                 atualizadoEm = atualizadoEm,
             ).also { it.status = status },
         )
+    }
+
+    private fun capturarLogs(
+        vararg classes: Class<*>,
+        bloco: () -> Unit,
+    ): List<String> {
+        val mensagens = mutableListOf<String>()
+        val appender =
+            object : ListAppender<ILoggingEvent>() {
+                override fun append(eventObject: ILoggingEvent) {
+                    super.append(eventObject)
+                    mensagens += eventObject.formattedMessage
+                }
+            }
+        appender.start()
+        val loggers = classes.map { LoggerFactory.getLogger(it) as Logger }
+        loggers.forEach { it.addAppender(appender) }
+        try {
+            bloco()
+        } finally {
+            loggers.forEach { it.detachAppender(appender) }
+            appender.stop()
+        }
+        return mensagens
     }
 
     /** SMTP de mentira: guarda o que seria enviado ou falha como um servidor fora do ar. */

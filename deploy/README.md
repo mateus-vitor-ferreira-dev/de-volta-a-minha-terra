@@ -70,7 +70,7 @@ jdbc:postgresql://<host-interno>:5432/<banco>
 
 O Flyway aplica as migrations na subida, então não há comando de pré-deploy.
 
-**E-mails (opcional):** `EMAIL_REMETENTE`, `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` e `SPRING_MAIL_PASSWORD`, de qualquer provedor SMTP na porta 587 (o app liga o STARTTLS). Hoje o envio sai por uma conta do Gmail; a Resend é a alternativa com domínio próprio. As duas estão na seção [E-mail](#e-mail). Sem essas variáveis, o app funciona e não envia nada.
+**E-mails (opcional):** para Resend com domínio próprio, basta `EMAIL_REMETENTE` e `RESEND_API_KEY` (o app configura `smtp.resend.com:587` com STARTTLS automaticamente). Para outro provedor SMTP (como o Gmail usado hoje), configure `EMAIL_REMETENTE` + `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` e `SPRING_MAIL_PASSWORD`. Veja a seção [E-mail](#e-mail). Sem essas variáveis (como em desenvolvimento e nos testes), o app usa o enviador falso: só registra no log sem o endereço, sem sair nada para a internet.
 
 ## 3. Domínio
 
@@ -109,20 +109,19 @@ O envio de verdade depende de um **domínio verificado na Resend**: o `sslip.io`
 
 1. No painel da Resend, adicione o domínio e crie no Cloudflare os registros que ela mostrar (SPF, DKIM e, de preferência, DMARC), com o proxy desligado. Espere o status ficar **Verified**.
 2. Crie uma **API key** com permissão de envio.
-3. Na aplicação do Coolify, em **Environment Variables** (os valores não vão para o Git):
+3. Na aplicação do Coolify, em **Environment Variables** (ou no `deploy/.env` fora do Git; **nunca comite a chave**):
 
    ```bash
    EMAIL_REMETENTE=De volta à minha terra <avisos@devolta.digitalcodexa.com>
-   SPRING_MAIL_HOST=smtp.resend.com
-   SPRING_MAIL_PORT=587
-   SPRING_MAIL_USERNAME=resend
-   SPRING_MAIL_PASSWORD=re_...
+   RESEND_API_KEY=re_...
    ```
+
+   *(Opcionalmente, também é possível configurar manualmente via `SPRING_MAIL_HOST=smtp.resend.com`, `SPRING_MAIL_PORT=587`, `SPRING_MAIL_USERNAME=resend` e `SPRING_MAIL_PASSWORD=re_...`. Com `EMAIL_MODO=smtp`, a aplicação falha na subida se alguma credencial estiver faltando.)*
 
 4. Faça **Redeploy** da aplicação.
 5. Teste de ponta a ponta: faça uma reserva com um Gmail de verdade e confira se o e-mail chega **na caixa de entrada**, em até 5 minutos. Se cair no spam, confira no painel da Resend se SPF e DKIM estão verificados e se o remetente usa exatamente o domínio verificado.
 
-Sem essas variáveis o app funciona normalmente e só deixa a fila parada; nenhum e-mail sai.
+Sem provedor configurado (desenvolvimento local e testes), o app usa o enviador falso: marca `enviado_em` na fila e registra o ID no log (sem o endereço do destinatário), garantindo que nenhum e-mail real saia para a internet. Em caso de falha do provedor em produção, o agendador tenta novamente após 1, 5, 15 e 60 minutos e desiste na 5ª tentativa (`status = FALHOU`).
 
 ## 4. Ligar o deploy pelo CI
 

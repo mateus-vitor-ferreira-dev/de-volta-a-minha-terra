@@ -19,6 +19,9 @@ export interface Perfil {
   tipoChavePix: TipoChavePix | null
   /** Km por litro do carro; preenche a calculadora de divisão de custos */
   consumoKmPorLitro: number | null
+  veiculoModelo?: string | null
+  veiculoCor?: string | null
+  veiculoPlaca?: string | null
   verificacaoUniversitaria: SeloUniversitario | null
 }
 
@@ -34,6 +37,9 @@ export interface AtualizarPerfilEntrada {
   /** Obrigatório quando há chave Pix */
   tipoChavePix?: TipoChavePix | null
   consumoKmPorLitro?: number | null
+  veiculoModelo?: string | null
+  veiculoCor?: string | null
+  veiculoPlaca?: string | null
 }
 
 export function buscarPerfil(): Promise<Perfil> {

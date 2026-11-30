@@ -86,4 +86,25 @@ class AtualizarPerfilEntrada {
             field = valor
             camposInformados += "consumoKmPorLitro"
         }
+
+    @field:Size(max = 80, message = "O modelo do veículo pode ter no máximo 80 caracteres")
+    var veiculoModelo: String? = null
+        set(valor) {
+            field = valor
+            camposInformados += "veiculoModelo"
+        }
+
+    @field:Size(max = 40, message = "A cor do veículo pode ter no máximo 40 caracteres")
+    var veiculoCor: String? = null
+        set(valor) {
+            field = valor
+            camposInformados += "veiculoCor"
+        }
+
+    @field:Size(max = 10, message = "A placa pode ter no máximo 10 caracteres")
+    var veiculoPlaca: String? = null
+        set(valor) {
+            field = valor
+            camposInformados += "veiculoPlaca"
+        }
 }

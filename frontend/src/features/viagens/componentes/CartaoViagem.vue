@@ -9,9 +9,9 @@ import type { ViagemEncontrada } from '../busca'
 import { descreverValor, descreverVagas } from '../formatacao'
 
 /**
- * Viagem na lista de resultados (wireframe 04): hora, valor, ponto de encontro, quem leva e vagas.
- * Curso e cidade natal ficam no cartão porque a escolha é por afinidade (Entrega 2: P01, P02, P05),
- * e assim a pessoa compara as caronas sem abrir uma por uma. Leva aos detalhes.
+ * Viagem na lista de resultados (wireframe 04): hora, valor, ponto de encontro com regra de
+ * fixação, quem leva, selo, confirmação e vagas. Curso e cidade natal ficam no cartão porque a
+ * escolha é por afinidade (Entrega 2: P01, P02, P05), sem exigir cliques extras para expandir.
  * Nas datas próximas, `mostrarData` põe o dia em destaque no topo do cartão.
  */
 const props = defineProps<{
@@ -26,6 +26,17 @@ const afinidade = computed(() => {
 })
 
 const ultimaVaga = computed(() => props.viagem.vagasLivres === 1)
+const pontoFixo = computed(() => props.viagem.pontoDeEncontroFixo !== false)
+const rotuloConfirmacao = computed(() =>
+  props.viagem.tipoConfirmacao === 'APROVACAO'
+    ? 'Sujeito à aprovação do motorista'
+    : 'Reserva imediata',
+)
+const rotuloResposta = computed(() =>
+  props.viagem.tempoMedioRespostaMinutos != null
+    ? `Costuma responder em até ${props.viagem.tempoMedioRespostaMinutos} min`
+    : 'Novo motorista',
+)
 </script>
 
 <template>
@@ -62,31 +73,51 @@ const ultimaVaga = computed(() => props.viagem.vagasLivres === 1)
     </div>
 
     <div class="flex items-center justify-between gap-3 border-t border-linha pt-3">
-      <div class="grid min-w-0 gap-0.5">
+      <div class="grid min-w-0 gap-1">
         <p class="font-bold break-words">
           <span class="sr-only">Motorista: </span>{{ viagem.nomeDoMotorista }}
         </p>
         <p v-if="afinidade" class="text-[0.9375rem] leading-snug break-words text-apoio">
           {{ afinidade }}
         </p>
-        <SeloUniversitarioBadge :selo="viagem.verificacaoUniversitariaDoMotorista" />
-        <p v-if="viagem.pontoDeEncontro" class="flex min-w-0 items-start gap-1.5 text-[0.9375rem]">
-          <svg
-            viewBox="0 0 24 24"
-            class="mt-0.5 size-4 shrink-0 text-terra"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+        <SeloUniversitarioBadge
+          :selo="viagem.verificacaoUniversitariaDoMotorista"
+          mostrar-nao-verificado
+        />
+        <div v-if="viagem.pontoDeEncontro" class="mt-0.5 grid gap-1">
+          <p class="flex min-w-0 items-start gap-1.5 text-[0.9375rem]">
+            <svg
+              viewBox="0 0 24 24"
+              class="mt-0.5 size-4 shrink-0 text-terra"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+              <circle cx="12" cy="9.5" r="2.5" />
+            </svg>
+            <span class="min-w-0 font-semibold break-words">
+              <span class="sr-only">Ponto de encontro: </span>{{ viagem.pontoDeEncontro }}
+            </span>
+          </p>
+          <span
+            class="inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[0.75rem] font-bold"
+            :class="
+              pontoFixo
+                ? 'border border-placa-texto/30 bg-placa/10 text-placa-texto'
+                : 'border border-ipe bg-ipe/20 text-tinta'
+            "
           >
-            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-            <circle cx="12" cy="9.5" r="2.5" />
-          </svg>
-          <span class="min-w-0 font-semibold break-words">
-            <span class="sr-only">Ponto de encontro: </span>{{ viagem.pontoDeEncontro }}
+            {{ pontoFixo ? 'Ponto fixo' : 'Combinável com o motorista' }}
           </span>
+        </div>
+        <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.8125rem] text-apoio">
+          <span class="font-semibold text-tinta">{{ rotuloConfirmacao }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ rotuloResposta }}</span>
         </p>
       </div>
       <svg

@@ -13,6 +13,14 @@ export interface FaculdadeResumo {
   sigla: string | null
 }
 
+/** A API devolve no máximo 50 faculdades por busca. */
+export const LIMITE_BUSCA_FACULDADE = 50
+
+/** "Universidade Federal de Lavras (UFLA)" ou só o nome quando não há sigla. */
+export function formatarFaculdade(faculdade: FaculdadeResumo): string {
+  return faculdade.sigla ? `${faculdade.nome} (${faculdade.sigla})` : faculdade.nome
+}
+
 export interface SolicitacaoVerificacao {
   emailInstitucional: string
   faculdadeId: number

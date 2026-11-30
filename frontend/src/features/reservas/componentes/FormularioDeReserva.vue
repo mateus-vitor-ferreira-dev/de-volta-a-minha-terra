@@ -46,6 +46,17 @@ const caixaDoWhatsapp = useTemplateRef<HTMLElement>('caixaDoWhatsapp')
 
 const maximo = computed(() => Math.min(VAGAS_MAXIMO_POR_RESERVA, props.viagem.vagasLivres))
 const valorTotal = computed(() => vagas.value * props.viagem.precoCentavos)
+const pontoFixo = computed(() => props.viagem.pontoDeEncontroFixo !== false)
+const rotuloConfirmacao = computed(() =>
+  props.viagem.tipoConfirmacao === 'APROVACAO'
+    ? 'Sujeito à aprovação do motorista'
+    : 'Reserva imediata',
+)
+const rotuloResposta = computed(() =>
+  props.viagem.motorista.tempoMedioRespostaMinutos != null
+    ? `Costuma responder em até ${props.viagem.motorista.tempoMedioRespostaMinutos} min`
+    : 'Novo motorista',
+)
 
 // Só nas sessões de teste da Entrega 4 (taxa-de-teste.ts): lido uma vez, ao abrir a tela
 const mostrarTaxa = sessaoDeTesteAtiva()
@@ -164,6 +175,35 @@ async function reservar() {
         {{ formatarCentavos(taxaPorVaga) }} por vaga: {{ TAXA_DE_TESTE_PERCENTUAL }}% do valor, no
         mínimo {{ formatarCentavos(TAXA_DE_TESTE_MINIMO_CENTAVOS) }}. Paga ao app para garantir a
         vaga; não entra no valor da viagem e volta se o motorista cancelar.
+      </p>
+    </div>
+
+    <!-- Resumo final antes de confirmar: embarque, regra de fixação e tipo de confirmação -->
+    <div
+      class="grid gap-1.5 rounded-placa border border-linha bg-superficie px-4 py-3 text-[0.9375rem]"
+      aria-label="Resumo antes de confirmar"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-apoio">Embarque</span>
+        <span
+          v-if="viagem.pontoDeEncontro"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.75rem] font-bold"
+          :class="
+            pontoFixo
+              ? 'border border-placa-texto/30 bg-placa/10 text-placa-texto'
+              : 'border border-ipe bg-ipe/20 text-tinta'
+          "
+        >
+          {{ pontoFixo ? 'Ponto fixo' : 'Combinável com o motorista' }}
+        </span>
+      </div>
+      <p class="font-bold break-words">
+        {{ viagem.pontoDeEncontro ?? 'A combinar com o motorista pelo WhatsApp' }}
+      </p>
+      <p class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.8125rem] text-apoio">
+        <span class="font-semibold text-placa-texto">{{ rotuloConfirmacao }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ rotuloResposta }}</span>
       </p>
     </div>
 

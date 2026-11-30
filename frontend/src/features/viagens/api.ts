@@ -3,6 +3,7 @@ import type { CidadeResumo } from '@/lib/cidades'
 import type { SeloUniversitario } from '@/features/verificacao/api'
 
 export type StatusViagem = 'PUBLICADA' | 'CANCELADA' | 'CONCLUIDA'
+export type TipoConfirmacao = 'IMEDIATA' | 'APROVACAO'
 export type FrequenciaRecorrencia = 'SEMANAL' | 'QUINZENAL'
 export type StatusViagemRecorrente = 'ATIVA' | 'ENCERRADA'
 export type StatusVagaCativa = 'ATIVA' | 'CANCELADA'
@@ -18,6 +19,8 @@ export interface Motorista {
   curso: string | null
   cidadeNatal: CidadeResumo | null
   verificacaoUniversitaria: SeloUniversitario | null
+  /** Tempo médio de resposta em minutos; `null` quando motorista novo sem histórico */
+  tempoMedioRespostaMinutos?: number | null
 }
 
 /** Chamadas de viagens. Detalhes em rotas-api/viagens/. */
@@ -35,6 +38,12 @@ export interface Viagem {
   precoCentavos: number
   /** Lugar público onde o motorista pega os passageiros; null nas viagens anteriores ao campo */
   pontoDeEncontro: string | null
+  /** true = ponto fixo; false = combinável com o motorista */
+  pontoDeEncontroFixo?: boolean
+  tipoConfirmacao?: TipoConfirmacao
+  veiculoModelo?: string | null
+  veiculoCor?: string | null
+  veiculoPlaca?: string | null
   status: StatusViagem
   motorista: Motorista
   viagemRecorrenteId?: number | null
@@ -51,6 +60,11 @@ export interface AnunciarViagemEntrada {
   temDivisaoDeCustos: boolean
   precoCentavos: number | null
   pontoDeEncontro: string
+  pontoDeEncontroFixo?: boolean
+  veiculoModelo?: string | null
+  veiculoCor?: string | null
+  veiculoPlaca?: string | null
+  salvarVeiculoNoPerfil?: boolean
 }
 
 export interface ViagemRecorrente {
@@ -67,6 +81,10 @@ export interface ViagemRecorrente {
   temDivisaoDeCustos: boolean
   precoCentavos: number
   pontoDeEncontro: string | null
+  pontoDeEncontroFixo?: boolean
+  veiculoModelo?: string | null
+  veiculoCor?: string | null
+  veiculoPlaca?: string | null
   status: StatusViagemRecorrente
   criadoEm: string
 }
@@ -83,6 +101,11 @@ export interface AnunciarViagemRecorrenteEntrada {
   temDivisaoDeCustos: boolean
   precoCentavos: number | null
   pontoDeEncontro: string
+  pontoDeEncontroFixo?: boolean
+  veiculoModelo?: string | null
+  veiculoCor?: string | null
+  veiculoPlaca?: string | null
+  salvarVeiculoNoPerfil?: boolean
 }
 
 export interface VagaCativa {
