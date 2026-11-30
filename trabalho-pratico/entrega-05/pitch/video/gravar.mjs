@@ -11,7 +11,7 @@
 //
 // Os dois celulares são sessões separadas do navegador (cada uma com o próprio login); as telas
 // delas são transmitidas para o palco, que é a única página gravada. Saída em video/saida/: o
-// vídeo, os marcadores (início de cada cena) e as falas de cada parte com esses tempos.
+// vídeo, os marcadores (início de cada cena) e as falas de cada integrante com esses tempos.
 //
 // Opções (variáveis de ambiente):
 //   APP=https://…    endereço do app (padrão: produção no sslip.io, que abre na rede da UFLA)
@@ -417,7 +417,7 @@ async function main() {
   const arquivoMarcadores = path.join(SAIDA, `marcadores-${carimbo}.txt`);
   fs.writeFileSync(arquivoMarcadores, linhas.join("\n") + "\n");
   const falas = gerarFalas(arquivoMarcadores, path.join(SAIDA, `falas-${carimbo}.md`));
-  console.log(`\nvídeo: ${mp4}\nfalas por parte: ${falas}\nmarcadores:\n${linhas.join("\n")}`);
+  console.log(`\nvídeo: ${mp4}\nfalas por integrante: ${falas}\nmarcadores:\n${linhas.join("\n")}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
