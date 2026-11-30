@@ -128,7 +128,7 @@ Não é obrigatório nesta entrega: sistema completo, arquitetura de produção,
 | **Slides e vídeo de 10 a 15 min no YouTube**, com todos aparecendo e o software em uso | [#52](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/52) | Todos |
 | Software: recorrência, verificação universitária, e-mails, cancelamento, calculadora, LGPD e release | [#6](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/6) · [#7](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/7) · [#9](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/9) · [#15](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/15) · [#16](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/16) · [#17](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/17) · [#18](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/18) · [#19](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/19) · [#22](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/22) | — |
 
-O pacote final tem 21 itens (enunciado, seção 18.2). O relatório final e o registro das contribuições dos integrantes fecham o trabalho.
+O pacote final tem 21 itens (enunciado, seção 18.2). O relatório final e o [registro das contribuições dos integrantes](contribuicoes.md) (item 21) fecham o trabalho.
 
 ## 5. Regras que não podem ser quebradas
 
