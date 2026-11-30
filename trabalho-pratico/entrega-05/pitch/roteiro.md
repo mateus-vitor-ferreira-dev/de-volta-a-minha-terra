@@ -67,7 +67,7 @@ Por pessoa, a apresentação fica dividida entre os cinco: Mateus 3 min, Carlos 
 
 **15. Formalização simulada (Thales).** “Seria uma sociedade limitada, com o CNAE 6319-4/00, de portais e serviços de informação na internet, que não pode ser MEI, no Simples Nacional, Anexo III, com 6% sobre a receita. Nós cinco somos sócios com 20% cada, num capital simulado de 20 mil reais. O Mateus e o Maike administram, e o acordo de fundadores prevê vesting: três quartos das quotas de cada um só ficam com a pessoa ao longo de três anos, para quem sair cedo não levar a parte inteira.”
 
-**16. Marca, software e dados (Thales).** “Pesquisamos no INPI e não há registro de ‘De volta à minha terra’, o que não garante o registro, mas mostra o caminho. O código pertence à empresa, como diz o contrato social, e fica num repositório privado, sem licença aberta; pela lei do software ele já é protegido sem registro. E os documentos de privacidade estão prontos.”
+**16. Marca, software e dados (Thales).** “Pesquisamos no INPI e não há registro de ‘De volta à minha terra’, o que não garante o registro, mas mostra o caminho. O código pertence à empresa, como diz o contrato social, e o repositório é público, mas sem licença aberta: dá para ler o código, não para usar. E, pela lei do software, ele já é protegido sem registro. E os documentos de privacidade estão prontos.”
 
 **17. Primeiros clientes (Maike).** “Começamos por uma rota só, Lavras–Guapé, a mais citada nas entrevistas. Primeiro os motoristas, convidando quem já oferece carona nos grupos; depois a divulgação em grupos por cidade, DCE, centros acadêmicos e repúblicas.”
 
