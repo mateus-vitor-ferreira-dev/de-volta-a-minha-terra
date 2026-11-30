@@ -67,7 +67,10 @@ Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documento
 | [`pitch/slides.pdf`](pitch/slides.pdf) | Os 19 slides do pitch, na ordem do Anexo D |
 | [`pitch/roteiro.md`](pitch/roteiro.md) | Quem fala cada parte, o tempo (14 min 05 s, dividido entre os cinco) e um ponto de partida para cada fala |
 | [`pitch/slides.html`](pitch/slides.html) | Os mesmos slides numa página só, para abrir no navegador |
+| [`pitch/roteiro-video.md`](pitch/roteiro-video.md) | O vídeo cena a cena: quem narra, o que aparece e a fala, e como gravar e montar |
+| [`pitch/falas-para-gravar.md`](pitch/falas-para-gravar.md) | O que cada integrante grava no celular: as partes, o nome dos arquivos e o texto |
+| [`pitch/video/`](pitch/video/) | Scripts do vídeo: `gravar.mjs` grava os slides e a demonstração em produção, `montar.mjs` põe o rosto e a voz de cada um |
 | [`pitch/fontes/`](pitch/fontes/) | Os slides em HTML e CSS, com as falas nas notas (`<aside>`), e o script que gera o PDF (`python3 pitch/fontes/gerar-pdf.py`) |
 
 - Tarefa: [#52](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/52). Os dados mostrados na demonstração são fictícios e vêm de [`deploy/demonstracao/`](../../deploy/demonstracao/).
-- Antes de gravar, o Thales preenche ou apaga o quadro amarelo do slide de validação, e o PDF é gerado de novo. Os slides de formalização e de marca já usam o contrato social e a conclusão de marca.
+- O slide de validação usa as fichas da Entrega 4: o teste 1 do registro no repositório e os testes 2 a 5 do PDF do Thales. Os slides de formalização e de marca usam o contrato social e a conclusão de marca.

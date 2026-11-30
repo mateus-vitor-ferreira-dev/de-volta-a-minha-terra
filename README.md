@@ -98,7 +98,7 @@ O projeto é o trabalho prático de **Empreendedorismo em Sistemas de Informaç�
 | **E1** | 29/09 | Problema e oportunidade — [PDF](trabalho-pratico/entrega-01/entrega-01.pdf) | ✅ entregue |
 | **E2** | 13/10 | Validação do problema e mercado — [PDF](trabalho-pratico/entrega-02/entrega-02.pdf) | ✅ entregue |
 | **E3** | 27/10 | Proposta de valor, Business Model Canvas e escopo do MVP — [PDF](trabalho-pratico/entrega-03/entrega-03.pdf) | ✅ entregue |
-| **E4** | 10/11 | MVP funcional, publicado e testado com ≥ 5 pessoas do público-alvo — [PDF](<trabalho-pratico/entrega-04/Entrega 04 — MVP Funcional e Validação da Solução.pdf>) | ✅ entregue |
+| **E4** | 10/11 | MVP funcional, publicado e testado com ≥ 5 pessoas do público-alvo — [PDF entregue](<trabalho-pratico/entrega-04/Entrega 04 — MVP Funcional e Validação da Solução.pdf>) · [revisado em 30/11](<trabalho-pratico/entrega-04/Entrega 04 — MVP Funcional e Validação da Solução (revisada em 30-11).pdf>) | ✅ entregue |
 | **E5** | 01/12 | Relatório final, formalização simulada, viabilidade, vídeo e pitch — [documentos](trabalho-pratico/entrega-05/README.md) | 🔄 em andamento |
 
 **Situação atual (29/09):** estrutura do software pronta (API, front, CI e deploy em preparação); Entrega 1 escrita, com evidências secundárias; entrevistas da Entrega 2 começam na semana 2. **Aplicação online:** ainda não publicada — o deploy é a tarefa [#3] da semana 1.

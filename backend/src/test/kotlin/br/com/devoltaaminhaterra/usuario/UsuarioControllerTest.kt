@@ -250,8 +250,8 @@ class UsuarioControllerTest : TesteDeApi() {
         atualizarPerfil(sessao, """{"chavePix":"11.222.333/0001-81","tipoChavePix":"CNPJ"}""").andExpect {
             jsonPath("$.chavePix") { value("11222333000181") }
         }
-        atualizarPerfil(sessao, """{"chavePix":"(35) 99746-0058","tipoChavePix":"TELEFONE"}""").andExpect {
-            jsonPath("$.chavePix") { value("+5535997460058") }
+        atualizarPerfil(sessao, """{"chavePix":"(35) 99999-1234","tipoChavePix":"TELEFONE"}""").andExpect {
+            jsonPath("$.chavePix") { value("+5535999991234") }
         }
         atualizarPerfil(
             sessao,

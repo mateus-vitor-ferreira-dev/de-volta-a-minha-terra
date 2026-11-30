@@ -13,7 +13,7 @@ A planilha e a edição só abrem para quem foi adicionado no **Compartilhar** d
 
 1. Chegou uma linha nova com WhatsApp? Coloque o seu nome em **Quem vai chamar** e marque **A chamar**.
 2. Chamou e combinou dia e hora: mude para **Marcada**.
-3. Fez a conversa (até 5 minutos, anotando na [folha de entrevista](https://claude.ai/artifact/RjPjbq848k7fQNij4JJxtP)): mude para **Feita** e, no mesmo dia, baixe o `participante-NN.md` pela própria página e mande no WhatsApp para o Mateus, **(35) 99746-0058**, que coloca no repositório. O botão **Enviar para o Mateus no WhatsApp** da página já abre a conversa com a ficha escrita.
+3. Fez a conversa (até 5 minutos, anotando na [folha de entrevista](https://claude.ai/artifact/RjPjbq848k7fQNij4JJxtP)): mude para **Feita** e, no mesmo dia, baixe o `participante-NN.md` pela própria página e mande no WhatsApp para o Mateus, que coloca no repositório. O botão **Enviar para o Mateus no WhatsApp** da página já abre a conversa com a ficha escrita.
 4. A pessoa sumiu ou desistiu: **Não respondeu**.
 
 **Quem chamar primeiro:** quem vai para casa a cada 15 dias ou mais, quem **deixou de ir** nos últimos 3 meses e quem marcou mais coisas em **O que deu trabalho**. São os relatos que mais ensinam. Para os motoristas, prefira quem respondeu **Quando você leva gente**. As colunas de distância, gasto e "como foi" servem para comparar com as entrevistas depois.
