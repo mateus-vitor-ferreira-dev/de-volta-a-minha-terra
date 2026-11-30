@@ -6,7 +6,7 @@ Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documento
 
 | # | Item (seção 18.2) | Onde está |
 |---|---|---|
-| 1 | Relatório final em PDF | ⏳ `relatorio-final.pdf` ([#51](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/51)) |
+| 1 | Relatório final em PDF | [`relatorio-final.pdf`](relatorio-final.pdf) (21 páginas de corpo) · [fonte em Markdown](relatorio-final.md) |
 | 2 | Link do repositório | [github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra) |
 | 3 | Código-fonte | [`backend/`](../../backend/) (API em Kotlin e Spring Boot) e [`frontend/`](../../frontend/) (app web) |
 | 4 | MVP funcional | [App em produção](https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io) (abre no Wi-Fi da UFLA) · [devolta.digitalcodexa.com](https://devolta.digitalcodexa.com) (fora da UFLA) · release [`v1.1.0`](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/releases/tag/v1.1.0) |
@@ -28,7 +28,17 @@ Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documento
 | 20 | Link do vídeo no YouTube | [https://youtu.be/rRDeVXUiVns](https://youtu.be/rRDeVXUiVns) (não listado, 10:27) |
 | 21 | Registro das contribuições dos integrantes | [`contribuicoes.md`](../contribuicoes.md) · [uso de IA](../uso-de-ia.md) |
 
-⏳ = ainda não publicado. O detalhe de cada documento da E5 está nas seções abaixo.
+O detalhe de cada documento da E5 está nas seções abaixo.
+
+## Relatório final (item 1 do pacote)
+
+| Documento | O que tem |
+|---|---|
+| [`relatorio-final.pdf`](relatorio-final.pdf) | Relatório final em PDF, com as 45 seções da seção 19 do enunciado, a seção de uso de IA e o registro de contribuições |
+| [`relatorio-final.md`](relatorio-final.md) | Fonte Markdown do relatório |
+| [`fontes/gerar-relatorio.py`](fontes/gerar-relatorio.py) | Script que gera o PDF com o Chrome a partir do Markdown |
+
+- Tarefa: [#51](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/51) (Responsável: Maike Gabriel Rosa · [@oMaike](https://github.com/oMaike))
 
 ## Análise de viabilidade (item 11 do pacote · seções 21 a 24 do relatório)
 
