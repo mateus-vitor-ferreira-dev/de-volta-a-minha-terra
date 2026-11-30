@@ -298,7 +298,7 @@ O MVP foi publicado na **release v1.0.0**, em 26/11/2026, e recebeu a **v1.1.0**
 | **Infra** | Imagem Docker única, HTTPS, healthcheck, backup diário |
 | **Documentação** | Requisitos, arquitetura, ADRs, rotas da API, deploy e demonstração |
 
-O app foi validado tecnicamente em produção: login, perfil, anúncio, busca, reserva, e-mail e recorrência funcionaram. O teste manual em produção encontrou e corrigiu problemas de subdomínio de faculdade, máscara de Pix e WhatsApp, mesma cidade natal/estudo, data de início da recorrência e STARTTLS do e-mail. Esses ajustes mostram que o deploy real revela problemas que o ambiente local não mostra. O MVP não é um protótipo de tela: é uma aplicação com banco, autenticação, fila de e-mail e operação.
+O app foi validado tecnicamente em produção: login, perfil, anúncio, busca, reserva, e-mail e recorrência funcionaram. O teste manual em produção encontrou e corrigiu problemas de subdomínio de faculdade, máscara de Pix e WhatsApp, mesma cidade natal/estudo, data de início da recorrência e STARTTLS do e-mail. O envio real também foi testado: uma reserva gerou a mensagem “Reserva confirmada” e ela chegou a uma caixa externa em menos de um minuto. Esses ajustes mostram que o deploy real revela problemas que o ambiente local não mostra. O MVP não é um protótipo de tela: é uma aplicação com banco, autenticação, fila de e-mail e operação.
 
 ## 19. Validação do MVP
 
@@ -673,7 +673,7 @@ O próximo passo mais importante é **jurídico**, não técnico: consultar um a
 | **9** | Registrar a marca no INPI e o software, se necessário | Proteger ativos |
 | **10** | Abrir a empresa de verdade | Formalizar a operação |
 
-A release **v1.0.0** já foi publicada e a **v1.1.0** acrescentou veículo e ponto combinável. A issue #7 (e-mails em produção) ainda depende de domínio próprio, SPF/DKIM e teste real no Gmail; o código está pronto. A issue #22 (release) está concluída. O próximo ciclo deve priorizar **clareza da busca**, **densidade de motoristas** e **cobrança real**, não novas funcionalidades.
+A release **v1.0.0** já foi publicada e a **v1.1.0** acrescentou veículo e ponto combinável. A issue #7 (e-mails em produção) foi concluída com o envio real pelo Gmail/Workspace; o domínio próprio com Resend e SPF/DKIM fica como melhoria futura. A issue #22 (release) está concluída. O próximo ciclo deve priorizar **clareza da busca**, **densidade de motoristas** e **cobrança real**, não novas funcionalidades.
 
 ## 43. Conclusão
 
