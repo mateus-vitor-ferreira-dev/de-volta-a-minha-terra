@@ -25,7 +25,7 @@ Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documento
 | 17 | Inventário de dados e documentos de privacidade simulados | [`inventario-de-dados.md`](inventario-de-dados.md) · [`analise-lgpd.md`](analise-lgpd.md) · [`politica-de-privacidade.md`](politica-de-privacidade.md) · [`termos-de-uso.md`](termos-de-uso.md) |
 | 18 | Simulação financeira e comercial | [`simulacao-financeira.md`](simulacao-financeira.md) · [planilha](simulacao-financeira.xlsx) |
 | 19 | Slides | [`pitch/slides.pdf`](pitch/slides.pdf) · [versão HTML](pitch/slides.html) · [roteiro](pitch/roteiro.md) |
-| 20 | Link do vídeo no YouTube | ⏳ ([#148](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/issues/148)) |
+| 20 | Link do vídeo no YouTube | [https://youtu.be/rRDeVXUiVns](https://youtu.be/rRDeVXUiVns) (não listado, 10:27) |
 | 21 | Registro das contribuições dos integrantes | [`contribuicoes.md`](../contribuicoes.md) · [uso de IA](../uso-de-ia.md) |
 
 ⏳ = ainda não publicado. O detalhe de cada documento da E5 está nas seções abaixo.
@@ -92,6 +92,7 @@ Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documento
 
 | Arquivo | O que tem |
 |---|---|
+| [**Vídeo no YouTube**](https://youtu.be/rRDeVXUiVns) | O pitch de 10:27, não listado: os cinco integrantes, os slides e a demonstração do app em produção |
 | [`pitch/slides.pdf`](pitch/slides.pdf) | Os 19 slides do pitch, na ordem do Anexo D |
 | [`pitch/roteiro.md`](pitch/roteiro.md) | Quem fala cada parte, o tempo (14 min 05 s, dividido entre os cinco) e um ponto de partida para cada fala |
 | [`pitch/slides.html`](pitch/slides.html) | Os mesmos slides numa página só, para abrir no navegador |
