@@ -20,7 +20,8 @@ tarefa: "#51"
   </div>
   <p class="data">Lavras, 1º de dezembro de 2026</p>
   <p class="links">Repositório: github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra<br>
-  Aplicação: devolta.digitalcodexa.com · Board: github.com/users/mateus-vitor-ferreira-dev/projects/6</p>
+  Aplicação: devolta.digitalcodexa.com · Board: github.com/users/mateus-vitor-ferreira-dev/projects/6<br>
+  Vídeo do pitch: youtu.be/rRDeVXUiVns</p>
 </section>
 
 ## 2. Resumo executivo
@@ -762,5 +763,5 @@ O registro completo, com issues, PRs, commits e correções do board, está em `
 | Inventário de dados e privacidade | Entregue |
 | Simulação financeira | Entregue |
 | Slides | Entregue |
-| Link do vídeo | A publicar no YouTube |
+| Link do vídeo | youtu.be/rRDeVXUiVns (não listado, 10:27) |
 | Registro de contribuições | Entregue |

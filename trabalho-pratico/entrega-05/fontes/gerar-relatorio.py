@@ -181,7 +181,7 @@ def main() -> int:
         tmp_html = pathlib.Path(tmp) / "corpo.html"
         tmp_md.write_text(texto, encoding="utf-8")
         subprocess.run(
-            ["cmd", "/c", "npx", "--yes", "marked@18", "--gfm", str(tmp_md), "-o", str(tmp_html)],
+            [*(["cmd", "/c"] if sys.platform == "win32" else []), "npx", "--yes", "marked@18", "--gfm", str(tmp_md), "-o", str(tmp_html)],
             check=True,
         )
         corpo = tmp_html.read_text(encoding="utf-8")
