@@ -45,17 +45,6 @@ export function lerCenas(roteiro = ROTEIRO) {
   return cenas;
 }
 
-/** Partes: os trechos seguidos de cenas com o mesmo narrador, numeradas a partir de 1. */
-export function lerPartes(cenas = lerCenas()) {
-  const partes = [];
-  for (const c of cenas) {
-    const ultima = partes.at(-1);
-    if (ultima && ultima.quem === c.quem) ultima.cenas.push(c);
-    else partes.push({ n: partes.length + 1, quem: c.quem, nome: nome(c.quem), slug: slug(nome(c.quem)), cenas: [c] });
-  }
-  return partes;
-}
-
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 const segundosDeFala = (cenas) => cenas.reduce((s, c) => s + c.palavras / PALAVRAS_POR_SEGUNDO, 0);
 
@@ -72,10 +61,9 @@ function lerMarcadores(arquivo) {
   return { tempos, fim };
 }
 
-/** Falas de cada parte com os minutos de uma gravação das telas. */
+/** Falas de cada integrante, na ordem em que ele grava, com o minuto de cada uma numa gravação das telas. */
 export function gerarFalas(arquivoMarcadores, destino) {
   const cenas = lerCenas();
-  const partes = lerPartes(cenas);
   const { tempos, fim } = lerMarcadores(arquivoMarcadores);
   const faltando = cenas.filter((c) => tempos[c.id] === undefined).map((c) => c.id);
   if (faltando.length) throw new Error(`cenas sem tempo nos marcadores: ${faltando.join(", ")}`);
@@ -83,29 +71,32 @@ export function gerarFalas(arquivoMarcadores, destino) {
     c.inicio = tempos[c.id];
     c.fim = i + 1 < cenas.length ? tempos[cenas[i + 1].id] : fim ?? c.inicio + 10;
   });
+  const pessoas = [...new Set(cenas.map((c) => c.quem))];
   const video = path.basename(arquivoMarcadores).replace(/^marcadores-/, "pitch-telas-").replace(/\.txt$/, ".mp4");
   const o = [];
-  o.push("# Falas por parte, sincronizadas com o vídeo das telas");
+  o.push("# Falas de cada integrante, com os minutos do vídeo das telas");
   o.push("");
-  o.push(`Gerado a partir de \`roteiro-video.md\` e dos tempos da gravação \`${video}\` (${mmss(fim ?? cenas.at(-1).fim)} de vídeo). Para outra gravação: \`node video/falas.mjs video/saida/marcadores-<data>.txt\`. Para gravar as falas, use [\`falas-para-gravar.md\`](falas-para-gravar.md).`);
+  o.push(`Gerado a partir de \`roteiro-video.md\` e dos tempos da gravação \`${video}\` (${mmss(fim ?? cenas.at(-1).fim)} de vídeo). Cada integrante grava **um vídeo só**, com as falas abaixo na ordem e 2 segundos de silêncio entre elas; o \`montar.mjs\` corta esse vídeo e põe cada fala no minuto indicado. Para gravar, use [\`falas-para-gravar.md\`](../falas-para-gravar.md).`);
   o.push("");
-  o.push("| Parte | Quem narra | Cenas | Do minuto | Até | Fala |");
-  o.push("| --- | --- | --- | --- | --- | --- |");
-  for (const p of partes) {
-    o.push(`| ${p.n} | ${p.nome} | ${p.cenas[0].id} a ${p.cenas.at(-1).id} | ${mmss(p.cenas[0].inicio)} | ${mmss(p.cenas.at(-1).fim)} | ~${mmss(segundosDeFala(p.cenas))} |`);
+  o.push("| Integrante | Arquivo | Falas | Tempo de fala | Cenas no vídeo |");
+  o.push("| --- | --- | --- | --- | --- |");
+  for (const quem of pessoas) {
+    const minhas = cenas.filter((c) => c.quem === quem);
+    o.push(`| ${nome(quem)} | \`${slug(nome(quem))}.mp4\` | ${minhas.length} | ~${mmss(segundosDeFala(minhas))} | ${minhas.map((c) => `${c.id} (${mmss(c.inicio)})`).join(", ")} |`);
   }
-  for (const p of partes) {
+  for (const quem of pessoas) {
+    const minhas = cenas.filter((c) => c.quem === quem);
     o.push("");
-    o.push(`## Parte ${p.n} · ${p.nome}`);
-    for (const c of p.cenas) {
+    o.push(`## ${nome(quem)} · \`${slug(nome(quem))}.mp4\``);
+    minhas.forEach((c, k) => {
       o.push("");
-      o.push(`### ${mmss(c.inicio)} a ${mmss(c.fim)} · cena ${c.id} · ${c.titulo}`);
+      o.push(`### ${k + 1}. ${c.titulo} · cena ${c.id} · no vídeo de ${mmss(c.inicio)} a ${mmss(c.fim)}`);
       o.push("");
       o.push(`- **Na tela:** ${c.tela}`);
       o.push(`- **Tamanho:** ${c.palavras} palavras, cerca de ${Math.round(c.palavras / PALAVRAS_POR_SEGUNDO)} s de fala em ${c.fim - c.inicio} s de cena.`);
       o.push("");
       o.push(`> ${c.fala}`);
-    }
+    });
   }
   o.push("");
   fs.writeFileSync(destino, o.join("\n"));
