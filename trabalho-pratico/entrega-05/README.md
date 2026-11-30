@@ -1,6 +1,34 @@
 # Entrega 5 — Entrega final e pitch (01/12/2026)
 
-Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documentos da E5 conforme ficam prontos.
+Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documentos da E5. Os itens das entregas anteriores continuam nas pastas delas, e o índice abaixo aponta para cada um.
+
+## Índice do pacote final
+
+| # | Item (seção 18.2) | Onde está |
+|---|---|---|
+| 1 | Relatório final em PDF | [`relatorio-final.pdf`](relatorio-final.pdf) (21 páginas de corpo) · [fonte em Markdown](relatorio-final.md) |
+| 2 | Link do repositório | [github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra) |
+| 3 | Código-fonte | [`backend/`](../../backend/) (API em Kotlin e Spring Boot) e [`frontend/`](../../frontend/) (app web) |
+| 4 | MVP funcional | [App em produção](https://elgditmwh6ckrzqhgxqu5xne.49.12.249.23.sslip.io) (abre no Wi-Fi da UFLA) · [devolta.digitalcodexa.com](https://devolta.digitalcodexa.com) (fora da UFLA) · release [`v1.1.0`](https://github.com/mateus-vitor-ferreira-dev/de-volta-a-minha-terra/releases/tag/v1.1.0) |
+| 5 | Instruções de execução | [README, seção "Rodando localmente"](../../README.md#-rodando-localmente) |
+| 6 | Business Model Canvas | [Entrega 3, seção 3](../entrega-03/entrega-03.md#3-parte-b--business-model-canvas) · [PDF](../entrega-03/entrega-03.pdf) |
+| 7 | Personal Business Model Canvas | [Entrega 3, seção 4](../entrega-03/entrega-03.md#4-parte-c--personal-business-model-canvas-da-equipe) · [PDF](../entrega-03/entrega-03.pdf) |
+| 8 | Evidências de validação do problema | [Entrega 2](../entrega-02/entrega-02.md) ([PDF](../entrega-02/entrega-02.pdf)) · [fichas das entrevistas](../pesquisa/entrevistas/) · [questionário e respostas](../pesquisa/questionario/) · [evidências da realização](../entrega-02/fontes/evidencias/) |
+| 9 | Evidências de validação do MVP | [Entrega 4](../entrega-04/README.md) ([PDF revisado em 30/11](../entrega-04/Entrega%2004%20%E2%80%94%20MVP%20Funcional%20e%20Valida%C3%A7%C3%A3o%20da%20Solu%C3%A7%C3%A3o%20%28revisada%20em%2030-11%29.pdf)) · [registros dos testes](../entrega-04/testes/) |
+| 10 | Análise de concorrentes | [Entrega 2, seção 17](../entrega-02/entrega-02.md#17-análise-de-concorrentes) |
+| 11 | Análise de viabilidade | [`analise-de-viabilidade.md`](analise-de-viabilidade.md) |
+| 12 | Dossiê de formalização empresarial simulada | [`dossie-de-formalizacao.pdf`](dossie-de-formalizacao.pdf) |
+| 13 | Contrato social acadêmico simulado | [`contrato-social.pdf`](contrato-social.pdf) |
+| 14 | Acordo de fundadores simulado | [`acordo-de-fundadores.pdf`](acordo-de-fundadores.pdf) |
+| 15 | Pesquisa de CNAEs | No [dossiê de formalização](dossie-de-formalizacao.pdf): principal 6319-4/00, secundários 6202-3/00, 6201-5/01 e 6209-1/00 |
+| 16 | Pesquisa de marca e propriedade intelectual | [`marca-e-propriedade-intelectual.md`](marca-e-propriedade-intelectual.md) · [print do INPI](pesquisa-no-inpi.png) · [licenças das dependências](../../docs/Licen%C3%A7as%20das%20dependencias.md) |
+| 17 | Inventário de dados e documentos de privacidade simulados | [`inventario-de-dados.md`](inventario-de-dados.md) · [`analise-lgpd.md`](analise-lgpd.md) · [`politica-de-privacidade.md`](politica-de-privacidade.md) · [`termos-de-uso.md`](termos-de-uso.md) |
+| 18 | Simulação financeira e comercial | [`simulacao-financeira.md`](simulacao-financeira.md) · [planilha](simulacao-financeira.xlsx) |
+| 19 | Slides | [`pitch/slides.pdf`](pitch/slides.pdf) · [versão HTML](pitch/slides.html) · [roteiro](pitch/roteiro.md) |
+| 20 | Link do vídeo no YouTube | [https://youtu.be/rRDeVXUiVns](https://youtu.be/rRDeVXUiVns) (não listado, 10:27) |
+| 21 | Registro das contribuições dos integrantes | [`contribuicoes.md`](../contribuicoes.md) · [uso de IA](../uso-de-ia.md) |
+
+O detalhe de cada documento da E5 está nas seções abaixo.
 
 ## Relatório final (item 1 do pacote)
 
@@ -74,6 +102,7 @@ Pacote final: 21 itens (enunciado, seção 18.2). Esta pasta reúne os documento
 
 | Arquivo | O que tem |
 |---|---|
+| [**Vídeo no YouTube**](https://youtu.be/rRDeVXUiVns) | O pitch de 10:27, não listado: os cinco integrantes, os slides e a demonstração do app em produção |
 | [`pitch/slides.pdf`](pitch/slides.pdf) | Os 19 slides do pitch, na ordem do Anexo D |
 | [`pitch/roteiro.md`](pitch/roteiro.md) | Quem fala cada parte, o tempo (14 min 05 s, dividido entre os cinco) e um ponto de partida para cada fala |
 | [`pitch/slides.html`](pitch/slides.html) | Os mesmos slides numa página só, para abrir no navegador |

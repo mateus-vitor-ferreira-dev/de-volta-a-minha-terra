@@ -80,5 +80,5 @@ Por pessoa, a apresentação fica dividida entre os cinco: Mateus 3 min, Carlos 
 - [ ] Rodar `deploy/demonstracao/semear.sh` antes da gravação e `deploy/demonstracao/apagar.sh` logo depois.
 - [x] Preencher os campos entre colchetes dos slides de formalização (#47) e de marca e software (#48).
 - [x] Preencher o slide de validação com os testes 2 a 5 da Entrega 4.
-- [ ] Conferir que todos aparecem de forma identificável.
-- [ ] Publicar no YouTube como público ou não listado e pôr o link no README.
+- [x] Conferir que todos aparecem de forma identificável.
+- [x] Publicar no YouTube como público ou não listado e pôr o link no README: [https://youtu.be/rRDeVXUiVns](https://youtu.be/rRDeVXUiVns).
