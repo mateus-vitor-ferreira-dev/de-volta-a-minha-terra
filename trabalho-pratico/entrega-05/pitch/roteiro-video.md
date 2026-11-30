@@ -33,7 +33,7 @@ npm install && npm run instalar
    Opções: `APP=https://…` (endereço do app, padrão: produção), `RITMO=1.8` (cenas mais longas), `MOSTRAR=sim` (abre o navegador na tela, para ensaiar), `LEGENDA=nao`.
 3. Logo depois: `deploy/demonstracao/apagar.sh`, que termina com "Contas de demonstração restantes: 0".
 
-Saem em `video/saida/`: `pitch-telas-<data>.mp4`, `marcadores-<data>.txt` (início de cada cena) e `falas-<data>.md` (as falas de cada parte com os minutos desta gravação).
+Saem em `video/saida/`: `pitch-telas-<data>.mp4`, `marcadores-<data>.txt` (início de cada cena) e `falas-<data>.md` (as falas de cada integrante, na ordem em que ele grava, com o minuto de cada uma nesta gravação).
 
 ## 2. Gravar as falas e montar o vídeo final
 

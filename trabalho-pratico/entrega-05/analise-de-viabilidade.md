@@ -48,8 +48,8 @@ A análise competitiva ([Entrega 2, seção 17](../entrega-02/entrega-02.md)) ev
 
 A viabilidade de adoção foi comprovada nos testes presenciais de usabilidade do MVP ([Entrega 4, seções 6 a 8](../entrega-04/entrega_04_mvp_funcional_e_validacao.md)) com 5 representantes reais do público-alvo (3 passageiros e 2 motoristas):
 
-1. **Conclusão Autônoma e Rápida:** **100% dos participantes** concluíram a tarefa principal sem auxílio do facilitador, com tempo médio de **1m 18s** (bem abaixo da meta de 2 minutos).
-2. **Aceitação da Taxa de Reserva (100%):** Todos os passageiros testados prosseguiram e confirmaram a reserva ao visualizar a taxa de **10% (R$ 2,50 a R$ 3,50)**. Os relatos confirmaram que o valor é percebido como justo pela garantia imediata da vaga sem depender da demora de resposta no WhatsApp, além de já estarem habituados a pagar taxas de conveniência de R$ 4,00 a R$ 6,00 em passagens online.
+1. **Conclusão Autônoma:** **5 de 5 participantes** concluíram a tarefa principal sem auxílio do facilitador. Quatro terminaram em menos de 2 minutos (1m15, 1m40, 1m02 e 0m50); a primeira passageira levou **8m02**, por uma dúvida de interpretação entre a cidade dela e Guapé. O tempo não é, portanto, uniformemente abaixo da meta: a clareza da busca é o próximo ajuste.
+2. **Aceitação da Taxa de Reserva (2 de 3 passageiros):** Dois dos três passageiros testados prosseguiram e confirmaram a reserva ao visualizar a taxa de **10% (R$ 2,50 a R$ 3,50)**. O terceiro disse que voltaria ao grupo porque prefere não gastar. Os relatos de quem aceitou destacaram a garantia da vaga e a familiaridade com taxas de conveniência de R$ 4,00 a R$ 6,00.
 3. **Alinhamento com o Canal Atual:** Em vez de exigir que o estudante abandone os grupos de WhatsApp, o botão **"Compartilhar no WhatsApp"** (RF18) transforma cada anúncio em um cartão com link direto para a reserva, utilizando os grupos existentes como motor de aquisição viral com Custo de Aquisição de Clientes (**CAC**) próximo de zero.
 
 ---
@@ -164,7 +164,7 @@ O empreendimento combina **baixo investimento inicial**, **custos fixos enxutos*
 
 | Dimensão | Parecer | Principais Evidências que Sustentam o Parecer |
 |---|:---:|---|
-| **Mercadológica** | **Viável** | Dor validada com 81% do público (horário e data); mercado local de ~4.000 estudantes na UFLA; 100% de aceitação da taxa de 10% nos testes do MVP; aquisição orgânica integrada aos grupos de WhatsApp. |
+| **Mercadológica** | **Viável** | Dor validada com 81% do público (horário e data); mercado local de ~4.000 estudantes na UFLA; 2 de 3 passageiros aceitaram a taxa de 10% nos testes do MVP; aquisição orgânica integrada aos grupos de WhatsApp. |
 | **Técnica** | **Viável** | Release `v1.0.0` em produção com HTTPS, CI/CD automatizado, trava transacional contra overbooking, agendador de recorrência e vagas cativas, fila de e-mails e conformidade com LGPD. |
 | **Operacional** | **Viável** | Plataforma 100% self-service; Pix da carona direto ao motorista sem custódia de valores pela empresa; operação e suporte absorvíveis em menos de 10 h/semana pela equipe fundadora. |
 | **Financeira** | **Viável** | Custo fixo enxuto (R$ 327,53/mês), margem líquida de R$ 3,09 por reserva (88,3%), ponto de equilíbrio com apenas 27 passageiros ativos/mês, operação superavitária desde o Mês 1 e payback no Mês 6 no Cenário Base. |

@@ -2,6 +2,22 @@
 
 Mudanças do De volta à minha terra por versão. As versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.1] — 30/11/2026
+
+Fechamento da Entrega 5: relatório final, vídeo do pitch e índice do pacote final. Nada muda no app.
+
+### Adicionado
+
+- Relatório final da Entrega 5 em PDF, com as 45 seções do enunciado, e o script que gera o PDF a partir do Markdown (`trabalho-pratico/entrega-05/`).
+- Índice dos 21 itens do pacote final no README da Entrega 5, com o link de cada item.
+- Link do vídeo do pitch no YouTube (https://youtu.be/rRDeVXUiVns) no README, no índice e no relatório.
+- Opções `--rapido` e `--folga` no montador do vídeo do pitch, para o vídeo ficar com mais de 10 minutos.
+
+### Alterado
+
+- Falas da gravação organizadas por integrante, na ordem em que cada um grava.
+- Análise de viabilidade com os dados do Teste 01 da ficha registrada.
+
 ## [1.1.0] — 30/11/2026
 
 Veículo do motorista, ponto de encontro combinável, materiais do vídeo do pitch e o repositório público.

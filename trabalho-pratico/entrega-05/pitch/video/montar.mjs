@@ -3,6 +3,7 @@
 //
 //   node montar.mjs                                   # usa a gravação mais recente e clipes/
 //   node montar.mjs --video saida/pitch-telas-<data>.mp4 --clipes ~/Downloads/clipes
+//   node montar.mjs --rapido 0.9 --folga 0.8                # vídeo mais longo, se ficar com menos de 10 min
 //
 // Clipes: um vídeo por integrante, gravado de uma vez, com todas as falas dele na ordem do
 // roteiro e uma pausa de uns 2 segundos entre uma cena e outra. O nome do arquivo começa pelo
@@ -35,13 +36,17 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const SAIDA = path.join(AQUI, "saida");
 const EXTENSOES = [".mp4", ".mov", ".m4v", ".3gp", ".webm", ".mkv", ".m4a", ".mp3", ".ogg", ".opus", ".wav", ".aac"];
 const JANELA = 6; // segundos ao redor do corte estimado em que se procura uma pausa
-const FOLGA = 0.4; // segundos depois do fim da fala antes de passar ao próximo trecho
-const [LENTO, RAPIDO] = [1.6, 0.6]; // limites do ajuste de velocidade das telas
 
 function argumento(nome, padrao) {
   const i = process.argv.indexOf(`--${nome}`);
   return i >= 0 ? process.argv[i + 1] : padrao;
 }
+
+// As falas somam menos que as telas, e o vídeo precisa de 10 a 15 min (enunciado, seção 20):
+// --rapido 0.9 --folga 0.8 encurtam menos as telas e alongam a pausa entre as falas.
+const FOLGA = Number(argumento("folga", 0.4)); // segundos depois do fim da fala antes de passar ao próximo trecho
+const LENTO = 1.6; // limite do ajuste de velocidade das telas quando a fala é mais longa
+const RAPIDO = Number(argumento("rapido", 0.6)); // limite quando a fala é mais curta
 
 function maisRecente(padrao) {
   const arquivos = fs.existsSync(SAIDA) ? fs.readdirSync(SAIDA).filter((a) => padrao.test(a)) : [];
